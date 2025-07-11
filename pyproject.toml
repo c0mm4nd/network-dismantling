@@ -1,24 +1,30 @@
-[tool.poetry]
+[project]
 name = "network-dismantling"
 version = "0.0.1"
 description = "Network Dismanling is a Network Dismantling Task Aimedextension library"
-authors = ["Command <me@c0mm4nd.com>"]
-license = "MIT"
+authors = [{ name = "Command", email = "me@c0mm4nd.com" }]
+requires-python = "~=3.10"
 readme = "README.md"
+license = "MIT"
+dependencies = ["networkx~=3.3"]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-networkx = "^3.3"
+[dependency-groups]
+dev = [
+    "black",
+    "mypy",
+]
+docs = [
+    "sphinx>=7.3.7,<8",
+    "sphinx-rtd-theme>=2.0.0,<3",
+    "sphinx-autoapi>=3.1.2,<4",
+]
 
-[tool.poetry.group.dev.dependencies]
-black = "*"
-mypy = "*"
-
-[tool.poetry.group.docs.dependencies]
-sphinx = "^7.3.7"
-sphinx-rtd-theme = "^2.0.0"
-sphinx-autoapi = "^3.1.2"
+[tool.uv]
+default-groups = [
+    "dev",
+    "docs",
+]
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
