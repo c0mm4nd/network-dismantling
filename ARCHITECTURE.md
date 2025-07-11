@@ -1,0 +1,194 @@
+# Network Dismantling Framework Architecture Overview
+
+## Framework Introduction
+
+The Network Dismantling Framework is a comprehensive Python framework specifically designed for network dismantling tasks. It provides a modular, extensible architecture supporting multiple network dismantling strategies, evaluation methods, and custom extensions.
+
+## Core Design Principles
+
+1. **Modular Design**: Components are functionally independent and can be freely combined
+2. **Strategy Pattern**: Support flexible switching between multiple algorithmic strategies
+3. **Extensibility**: Easy to add new algorithms and evaluation methods
+4. **Performance Optimization**: Considers computational efficiency for large-scale networks
+5. **Usability**: Provides clean APIs and rich examples
+
+## Architecture Layers
+
+```
+network_dismantling/
+├── Core Framework Layer
+│   ├── dismantler.py          # Dismantling strategy abstraction and network dismantler
+│   ├── selector.py            # Element selector base class
+│   └── __init__.py           # Framework main entry and overview
+│
+├── Selector Layer
+│   ├── node_selectors/        # Node selection algorithms
+│   │   ├── basic.py          # Basic algorithms like brute force
+│   │   ├── centrality.py     # Centrality algorithms
+│   │   ├── gdm.py           # GDM algorithm series
+│   │   ├── gnd.py           # GND algorithm series
+│   │   ├── influence.py     # Influence algorithms
+│   │   └── __init__.py      # Node selectors module introduction
+│   │
+│   └── edge_selectors/        # Edge selection algorithms
+│       ├── edge_selector.py  # Edge selector base class
+│       └── __init__.py      # Edge selectors module introduction
+│
+├── Operator Layer
+│   ├── operator.py           # Operator abstract base class
+│   ├── basic.py             # Basic operator implementations
+│   └── __init__.py          # Operators module introduction
+│
+├── Evaluator Layer
+│   ├── evaluator.py         # Evaluation framework core
+│   ├── lcc_size.py         # Largest connected component metric
+│   ├── num_components.py   # Number of components metric
+│   ├── avg_path_length.py  # Average path length metric
+│   ├── global_efficiency.py # Global efficiency metric
+│   ├── avg_clustering.py   # Average clustering coefficient metric
+│   └── __init__.py         # Evaluators module introduction
+│
+└── Utils Layer
+    ├── early_stopper.py     # Early stopping mechanisms
+    └── __init__.py         # Utils module introduction
+```
+
+## Module Function Details
+
+### 1. Core Framework Layer
+
+**Primary Responsibility**: Provide unified dismantling interface and abstract definitions
+
+- `NetworkDismantler`: Network dismantler that combines selectors and operators
+- `DismantlingStrategy`: Abstract dismantling strategy (supports PyTorch integration)
+- `ElementSelector`: Element selector abstract base class
+
+### 2. Selector Layer
+
+**Primary Responsibility**: Intelligently select network elements to remove
+
+#### Node Selectors
+- **Basic Algorithms**: Brute force search, random selection
+- **Centrality Algorithms**: Degree centrality, betweenness centrality
+- **Advanced Algorithms**: GDM, GND, CoreHD, CoreGDM
+- **Influence Algorithms**: Collective influence, explosive immunization
+
+#### Edge Selectors  
+- **Basic Framework**: Edge selector abstraction and extension interface
+- **Extensible**: Supports custom edge selection algorithms
+
+### 3. Operator Layer
+
+**Primary Responsibility**: Execute specific network modification operations
+
+- `NodeRemovalOperator`: Node removal operations
+- `EdgeRemovalOperator`: Edge removal operations
+- **Extensibility**: Supports custom operation types
+
+### 4. Evaluator Layer
+
+**Primary Responsibility**: Quantitative evaluation of dismantling effectiveness
+
+#### Network Metrics
+- **Connectivity Metrics**: LCC size, number of connected components
+- **Efficiency Metrics**: Global efficiency, average path length  
+- **Structural Metrics**: Average clustering coefficient
+
+#### Evaluation Strategies
+- **Relative Change Strategy**: Calculate percentage changes
+- **Absolute Value Strategy**: Calculate absolute numerical differences
+
+### 5. Utils Layer
+
+**Primary Responsibility**: Provide auxiliary functions and performance optimization
+
+- **Early Stopping Mechanisms**: Optimize algorithm convergence control
+- **Performance Tools**: Monitoring and optimization support
+- **Extension Space**: Reserved for additional tool functionality
+
+## Data Flow Architecture
+
+```
+Input Network (NetworkX Graph)
+    ↓
+Selector
+    ↓ 
+Selected Elements (Nodes/Edges)
+    ↓
+Operator
+    ↓
+Dismantled Network (Modified Graph)
+    ↓
+Evaluator
+    ↓
+Evaluation Results (Metrics)
+```
+
+## Usage Patterns
+
+### 1. Basic Usage Pattern
+```python
+# Create dismantler
+dismantler = NetworkDismantler(selector=selector, operator=operator)
+
+# Execute dismantling
+result_graph, removed_elements = dismantler.dismantle(G, num_elements)
+
+# Evaluate effectiveness
+evaluator = DismantlingEvaluator(metrics, strategy)
+results = evaluator.evaluate(original_graph, result_graph)
+```
+
+### 2. Strategy Comparison Pattern
+```python
+# Compare multiple strategies
+dismantlers = [dismantler1, dismantler2, dismantler3]
+comparison = DismantlingEvaluator.compare_strategies(G, dismantlers, num_elements, evaluator)
+```
+
+### 3. Custom Extension Pattern
+```python
+# Custom selector
+class MySelector(ElementSelector):
+    def select(self, G, num_elements):
+        # Implement custom selection logic
+        pass
+
+# Custom evaluation metric
+class MyMetric(EvaluationMetric):
+    def compute(self, G):
+        # Implement custom metric calculation
+        pass
+```
+
+## Performance Characteristics
+
+### Algorithm Complexity Comparison
+| Selector Type | Time Complexity | Space Complexity | Suitable Scale |
+|---------------|-----------------|------------------|----------------|
+| Degree | O(n) | O(n) | Large-scale |
+| Betweenness | O(n³) | O(n²) | Small-medium |
+| GND | O(n²) | O(n) | Medium |
+| GDM | O(n³) | O(n²) | Small |
+| BruteForce | O(C(n,k)) | O(n) | Very small |
+
+### Scalability Considerations
+- **Horizontal Scaling**: Support parallel computing and distributed processing
+- **Vertical Scaling**: Optimize algorithm implementation and memory usage
+- **Functional Scaling**: Modular design facilitates adding new functionality
+
+## Application Domains
+
+1. **Network Science Research**: Network robustness and vulnerability analysis
+2. **Network Security**: Critical node protection and attack strategy analysis  
+3. **Infrastructure**: Transportation and power network optimization
+4. **Social Networks**: Influence analysis and information propagation control
+5. **Bioinformatics**: Protein networks and gene regulatory network analysis
+
+## Future Development Directions
+
+1. **Algorithm Enrichment**: Add more advanced selection algorithms
+2. **Performance Optimization**: GPU acceleration and parallel computing support
+3. **Visualization**: Integrate network visualization and result presentation
+4. **Machine Learning**: Deep learning method integration
+5. **Big Data Support**: Ultra-large-scale network processing capabilities

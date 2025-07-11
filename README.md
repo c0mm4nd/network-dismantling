@@ -1,116 +1,230 @@
-# network-dismantling
+# Network Dismantling Framework
 
-`network-dismantling` is a library for network dismantling, which refers to the process of strategically removing nodes from a network to disrupt its functionality. This repository provides implementations of various network dismantling algorithms, leveraging the power of PyTorch for efficient computation and flexibility.
+[![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+A comprehensive Python framework for network dismantling tasks, providing multiple network dismantling strategies, evaluation methods, and extensible architecture design.
+
+## Features
+
+- **Modular Design**: Flexible combination of selectors, operators, and evaluators
+- **Multiple Algorithms**: Support for various dismantling strategies from basic centrality to advanced algorithms
+- **Comprehensive Evaluation**: Built-in metrics and strategies for performance assessment
+- **Extensible Architecture**: Easy to add custom algorithms and evaluation methods
+- **Performance Optimized**: Suitable for networks of different scales
+- **PyTorch Integration**: Support for neural network-based dismantling strategies
 
 ## Installation
 
-To install the dependencies, easily install from PyPI:
+### From PyPI (Recommended)
 
 ```bash
 pip install network-dismantling
 ```
 
-Make sure you have PyTorch installed if you want to run a neural-network model.
-You can install PyTorch from [here](https://pytorch.org/get-started/locally/).
-
-Or directly using conda:
+### From Source
 
 ```bash
-conda install network-dismantling
-```
-
-Alternatively, you can clone the repository and install it locally:
-
-```bash
-git clone https://github.com/njublockchain/network-dismantling.git
+git clone https://github.com/your-username/network-dismantling.git
 cd network-dismantling
 pip install -e .
 ```
 
-## Usage
+### Development Installation
+
+```bash
+git clone https://github.com/your-username/network-dismantling.git
+cd network-dismantling
+pip install -e .[dev]
+```
+
+## Quick Start
+
+### Basic Usage
 
 ```python
-# Create a test graph
+import networkx as nx
+from network_dismantling import NetworkDismantler
+from network_dismantling.node_selectors import GND
+from network_dismantling.operators import NodeRemovalOperator
+from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric
+
+# Create a test network
 G = nx.karate_club_graph()
 
-# Initialize CoreHD strategies
-corehd_strategy = CoreHDDismantling()
+# Create dismantler with GND selector and node removal operator
+dismantler = NetworkDismantler(
+    selector=GND(),
+    operator=NodeRemovalOperator()
+)
 
-# Create NetworkDismantlers with different strategies
-corehd_dismantler = NetworkDismantler(corehd_strategy)
+# Execute dismantling (remove 5 nodes)
+dismantled_graph, removed_nodes = dismantler.dismantle(G, num_elements=5)
 
-# Dismantle the graph using both strategies
-num_nodes_to_remove = int(G.number_of_nodes() * 0.1)  # Remove 10% of nodes
-
-dismantled_G_corehd, removed_nodes_corehd = corehd_dismantler.dismantle(G, num_nodes_to_remove)
-
-print(f"Original graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
-print(f"CoreHD dismantled graph: {dismantled_G_corehd.number_of_nodes()} nodes, {dismantled_G_corehd.number_of_edges()} edges")
-print(f"CoreHD removed nodes: {removed_nodes_corehd}")
+# Evaluate the result
+evaluator = DismantlingEvaluator([LCCSizeMetric()])
+results = evaluator.evaluate(G, dismantled_graph)
+print(f"LCC size reduction: {results['LCCSizeMetric']:.2f}%")
 ```
+
+### Strategy Comparison
 
 ```python
-G = nx.karate_club_graph()
+from network_dismantling.node_selectors import GND, CoreHD, Degree
+from network_dismantling.evaluators import (
+    DismantlingEvaluator, LCCSizeMetric, GlobalEfficiencyMetric,
+    RelativeChangeStrategy
+)
 
-# Initialize CoreGDM strategy
-coregdm_strategy = CoreGDMDismantling()
+# Create multiple dismantling strategies
+dismantlers = [
+    NetworkDismantler(GND(), NodeRemovalOperator()),
+    NetworkDismantler(CoreHD(), NodeRemovalOperator()),
+    NetworkDismantler(Degree(), NodeRemovalOperator()),
+]
 
-# Create NetworkDismantler with CoreGDM strategy
-coregdm_dismantler = NetworkDismantler(coregdm_strategy)
+# Set up evaluation
+metrics = [LCCSizeMetric(), GlobalEfficiencyMetric()]
+evaluator = DismantlingEvaluator(metrics, RelativeChangeStrategy())
 
-# Dismantle the graph using CoreGDM
-num_nodes_to_remove = int(G.number_of_nodes() * 0.1)  # Remove 10% of nodes
+# Compare strategies
+results = DismantlingEvaluator.compare_strategies(
+    G, dismantlers, num_nodes_to_remove=5, evaluator=evaluator
+)
 
-dismantled_G_coregdm, removed_nodes_coregdm = coregdm_dismantler.dismantle(G, num_nodes_to_remove)
-
-print(f"Original graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
-print(f"CoreGDM dismantled graph: {dismantled_G_coregdm.number_of_nodes()} nodes, {dismantled_G_coregdm.number_of_edges()} edges")
-print(f"CoreGDM removed nodes: {removed_nodes_coregdm}")
+# Print results
+for strategy, metrics in results.items():
+    print(f"\n{strategy}:")
+    for metric, value in metrics.items():
+        print(f"  {metric}: {value:.2f}%")
 ```
+
+## Available Algorithms
+
+### Node Selectors
+
+- **Basic Selectors**: `BruteForce` (optimal for small networks)
+- **Centrality-based**: `Degree`, `Betweenness`
+- **Advanced Algorithms**: `GND`, `GDM`, `CoreHD`, `CoreGDM`
+- **Influence-based**: `CollectiveInfluence`, `ExplosiveImmunization`
+
+### Operators
+
+- **Node Removal**: Remove selected nodes and their connections
+- **Edge Removal**: Remove selected edges while preserving nodes
+
+### Evaluation Metrics
+
+- **Connectivity**: `LCCSizeMetric`, `NumComponentsMetric`
+- **Efficiency**: `GlobalEfficiencyMetric`, `AvgPathLengthMetric`
+- **Structure**: `AvgClusteringMetric`
+
+## Architecture
+
+The framework follows a modular design with four main layers:
+
+1. **Core Framework**: Base classes and interfaces
+2. **Selectors**: Algorithms for choosing elements to remove
+3. **Operators**: Methods for executing removal operations  
+4. **Evaluators**: Tools for measuring dismantling effectiveness
+5. **Utils**: Auxiliary tools and optimizations
+
+For detailed architecture information, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Performance Guidelines
+
+| Network Size | Recommended Selectors | Notes |
+|--------------|----------------------|-------|
+| < 100 nodes | `BruteForce` | Optimal solutions |
+| 100-10k nodes | `GND`, `CoreHD` | Good balance of quality/speed |
+| > 10k nodes | `Degree`, `CollectiveInfluence` | Fast execution |
+| High quality needed | `GDM`, `CoreGDM` | Slower but better results |
+
+## Examples
+
+See the `examples/` directory for comprehensive usage examples:
+
+- `examples/nn.py`: Basic usage and strategy comparison
+- `examples/heuristic.py`: Advanced algorithm demonstrations
+- `examples/langchain_llm.ipynb`: Integration with machine learning
+
+## API Reference
+
+### Core Classes
 
 ```python
-    # Create a test graph
-    G = nx.karate_club_graph()
-    
-    # Initialize different dismantling strategies
-    dismantling_strategies = [
-        CollectiveInfluenceDismantling(l=2),
-        ExplosiveImmunizationDismantling(q=0.1, num_iterations=10),
-        CoreGDMDismantling(),
-        GNDDismantling(),
-        CoreHDDismantling()
-    ]
-    
-    # Initialize evaluation metrics
-    metrics = [
-        LCCSizeMetric(),
-        NumComponentsMetric(),
-        AvgPathLengthMetric(),
-        GlobalEfficiencyMetric(),
-        AvgClusteringMetric()
-    ]
-    
-    # Choose evaluation strategy
-    evaluation_strategy = RelativeChangeStrategy()
-    
-    # Create evaluator
-    evaluator = DismantlingEvaluator(metrics, evaluation_strategy)
-    
-    # Compare strategies
-    num_nodes_to_remove = int(G.number_of_nodes() * 0.1)  # Remove 10% of nodes
-    comparison_results = DismantlingEvaluator.compare_strategies(G, dismantling_strategies, num_nodes_to_remove, evaluator)
-    
-    # Print detailed results
-    for strategy_name, metrics in comparison_results.items():
-        print(f"\n{strategy_name}:")
-        for metric, value in metrics.items():
-            print(f"  {metric}: {value:.4f}")
+# Main dismantling interface
+NetworkDismantler(selector, operator)
+
+# Strategy comparison
+DismantlingEvaluator.compare_strategies(graph, dismantlers, num_elements, evaluator)
 ```
 
-## Documentation
+### Extension Points
 
-The full documentation is available at [network-dismantling.readthedocs.io](https://network-dismantling.readthedocs.io).
+```python
+# Custom selector
+class MySelector(ElementSelector):
+    def select(self, G, num_elements):
+        # Your algorithm here
+        return selected_elements
+
+# Custom metric  
+class MyMetric(EvaluationMetric):
+    def compute(self, G):
+        # Your metric calculation
+        return metric_value
+```
 
 ## Contributing
 
-We welcome contributions to the network-dismantling library! If you have an idea for an improvement or a new feature, feel free to open an issue or submit a pull request. Please make sure to follow our contributing guidelines.
+We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+
+### Development Setup
+
+```bash
+git clone https://github.com/your-username/network-dismantling.git
+cd network-dismantling
+pip install -e .[dev]
+```
+
+### Running Tests
+
+```bash
+pytest tests/
+```
+
+### Code Style
+
+We use Black for code formatting:
+
+```bash
+black network_dismantling/
+```
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Citation
+
+If you use this framework in your research, please cite:
+
+```bibtex
+@software{network_dismantling_framework,
+  title={Network Dismantling Framework},
+  author={Command},
+  year={2025},
+  url={https://github.com/your-username/network-dismantling}
+}
+```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for version history and updates.
+
+## Support
+
+- **Documentation**: [Full documentation](https://network-dismantling.readthedocs.io/)
+- **Issues**: [GitHub Issues](https://github.com/your-username/network-dismantling/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/your-username/network-dismantling/discussions)
