@@ -24,6 +24,12 @@ Algorithm Categories
    - `CollectiveInfluence`: Collective influence algorithm
    - `ExplosiveImmunization`: Explosive immunization algorithm
 
+5. **Reinforcement Learning Selectors** (`finder.py`)
+   - `FINDER`: Deep reinforcement learning approach using DQN for network dismantling
+
+6. **Min-Sum Selectors** (`min_sum.py`)
+   - `MinSum`: Three-stage min-sum algorithm for network dismantling based on Braunstein et al. (2016)
+
 Usage Recommendations
 ---------------------
 
@@ -31,6 +37,8 @@ Usage Recommendations
 - **Medium networks** (100-10000 nodes): Recommend `GND` or `CoreHD`
 - **Large networks** (> 10000 nodes): Recommend `Degree` or `CollectiveInfluence`
 - **High-quality solutions needed**: Recommend `GDM` or `CoreGDM` (longer computation time)
+- **Balanced performance and quality**: Recommend `MinSum` (computational complexity depends on parameters)
+- **Deep learning approach**: Use `FINDER` with pre-trained models or custom training
 
 Performance Characteristics
 ---------------------------
@@ -43,13 +51,15 @@ Algorithms sorted by computational complexity (low to high):
 5. `CoreHD` - O(n²)
 6. `GDM` - O(n³)
 7. `CoreGDM` - O(n³)
-8. `BruteForce` - O(C(n,k))
+8. `MinSum` - O(varies, depends on convergence and parameters)
+9. `FINDER` - O(depends on training time and model complexity)
+10. `BruteForce` - O(C(n,k))
 
 Example Code
 ------------
 
 ```python
-from network_dismantling.node_selectors import GND, CoreHD, Degree
+from network_dismantling.node_selectors import GND, CoreHD, Degree, FINDER, MinSum
 import networkx as nx
 
 # Create test network
@@ -59,12 +69,22 @@ G = nx.karate_club_graph()
 selectors = {
     'GND': GND(),
     'CoreHD': CoreHD(), 
-    'Degree': Degree()
+    'Degree': Degree(),
+    'MinSum': MinSum(),  # Note: computationally intensive
+    'FINDER': FINDER()   # Note: requires PyTorch, may need training
 }
 
 for name, selector in selectors.items():
-    selected_nodes = selector.select(G, num_elements=5)
-    print(f"{name} selected nodes: {selected_nodes}")
+    if name == 'MinSum':
+        # MinSum can determine optimal number automatically
+        selected_nodes = selector.select(G, num_nodes=0)  # Let algorithm decide
+        print(f"{name} selected nodes (auto): {selected_nodes}")
+        # Or specify a fixed number
+        selected_nodes = selector.select(G, num_nodes=5)
+        print(f"{name} selected nodes (fixed): {selected_nodes}")
+    else:
+        selected_nodes = selector.select(G, num_nodes=5)
+        print(f"{name} selected nodes: {selected_nodes}")
 ```
 """
 
@@ -73,6 +93,8 @@ from .centrality import Betweenness, Degree
 from .gdm import GDM, CoreGDM
 from .gnd import GND, CoreHD
 from .influence import CollectiveInfluence, ExplosiveImmunization
+from .finder import FINDER
+from .min_sum import MinSum
 
 __all__ = [
     "BruteForce",
@@ -84,4 +106,6 @@ __all__ = [
     "CoreHD",
     "CollectiveInfluence",
     "ExplosiveImmunization",
+    "FINDER",
+    "MinSum",
 ]

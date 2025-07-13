@@ -21,6 +21,9 @@ classifiers = [
 dependencies = [
     "networkx>=3.0,<4",
     "torch>=2.7.0,<3",
+    "numpy>=1.21.0,<2.0",
+    "torch-geometric>=2.6.1",
+    "scipy>=1.15.3",
 ]
 
 [project.urls]

@@ -107,6 +107,8 @@ for strategy, metrics in results.items():
 - **Centrality-based**: `Degree`, `Betweenness`
 - **Advanced Algorithms**: `GND`, `GDM`, `CoreHD`, `CoreGDM`
 - **Influence-based**: `CollectiveInfluence`, `ExplosiveImmunization`
+- **Deep Learning**: `FINDER` (Deep Q-Network based reinforcement learning)
+- **Min-Sum Algorithm**: `MinSum` (Three-stage algorithm based on Braunstein et al. 2016)
 
 ### Operators
 
@@ -136,9 +138,10 @@ For detailed architecture information, see [ARCHITECTURE.md](ARCHITECTURE.md).
 | Network Size | Recommended Selectors | Notes |
 |--------------|----------------------|-------|
 | < 100 nodes | `BruteForce` | Optimal solutions |
-| 100-10k nodes | `GND`, `CoreHD` | Good balance of quality/speed |
+| 100-10k nodes | `GND`, `CoreHD`, `MinSum` | Good balance of quality/speed |
 | > 10k nodes | `Degree`, `CollectiveInfluence` | Fast execution |
-| High quality needed | `GDM`, `CoreGDM` | Slower but better results |
+| High quality needed | `GDM`, `CoreGDM`, `MinSum` | Slower but better results |
+| Deep learning applications | `FINDER` | Requires PyTorch and training |
 
 ## Examples
 
@@ -146,7 +149,13 @@ See the `examples/` directory for comprehensive usage examples:
 
 - `examples/nn.py`: Basic usage and strategy comparison
 - `examples/heuristic.py`: Advanced algorithm demonstrations
+- `examples/finder_demo.py`: FINDER algorithm comprehensive demonstration
+- `examples/min_sum_demo.py`: MinSum algorithm usage and examples
+- `examples/finder_vs_minsum_comparison.py`: Head-to-head comparison of FINDER and MinSum
 - `examples/langchain_llm.ipynb`: Integration with machine learning
+
+For detailed algorithm documentation, see:
+- `docs/FINDER_MINSUM_GUIDE.md`: Comprehensive guide to FINDER and MinSum algorithms
 
 ## API Reference
 

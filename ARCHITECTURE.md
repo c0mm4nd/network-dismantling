@@ -28,6 +28,8 @@ network_dismantling/
 │   │   ├── gdm.py           # GDM algorithm series
 │   │   ├── gnd.py           # GND algorithm series
 │   │   ├── influence.py     # Influence algorithms
+│   │   ├── finder.py       # FINDER (Deep Q-Network) algorithm
+│   │   ├── min_sum.py      # MinSum algorithm implementation
 │   │   └── __init__.py      # Node selectors module introduction
 │   │
 │   └── edge_selectors/        # Edge selection algorithms
@@ -72,6 +74,8 @@ network_dismantling/
 - **Centrality Algorithms**: Degree centrality, betweenness centrality
 - **Advanced Algorithms**: GDM, GND, CoreHD, CoreGDM
 - **Influence Algorithms**: Collective influence, explosive immunization
+- **Deep Learning Algorithms**: FINDER (Deep Q-Network based reinforcement learning)
+- **Min-Sum Algorithms**: MinSum (Three-stage algorithm based on message passing)
 
 #### Edge Selectors  
 - **Basic Framework**: Edge selector abstraction and extension interface
@@ -164,13 +168,16 @@ class MyMetric(EvaluationMetric):
 ## Performance Characteristics
 
 ### Algorithm Complexity Comparison
-| Selector Type | Time Complexity | Space Complexity | Suitable Scale |
-|---------------|-----------------|------------------|----------------|
-| Degree | O(n) | O(n) | Large-scale |
-| Betweenness | O(n³) | O(n²) | Small-medium |
-| GND | O(n²) | O(n) | Medium |
-| GDM | O(n³) | O(n²) | Small |
-| BruteForce | O(C(n,k)) | O(n) | Very small |
+| Selector Type | Time Complexity | Space Complexity | Suitable Scale | Notes |
+|---------------|-----------------|------------------|----------------|-------|
+| Degree | O(n) | O(n) | Large-scale | Fastest |
+| CollectiveInfluence | O(n²) | O(n) | Medium-large | Good balance |
+| GND | O(n²) | O(n) | Medium | Quality focused |
+| Betweenness | O(n³) | O(n²) | Small-medium | Accurate but slow |
+| GDM | O(n³) | O(n²) | Small | High quality |
+| MinSum | O(varies) | O(n²) | Medium | Parameter dependent |
+| FINDER | O(varies) | O(model size) | Any | Requires training |
+| BruteForce | O(C(n,k)) | O(n) | Very small | Optimal but exponential |
 
 ### Scalability Considerations
 - **Horizontal Scaling**: Support parallel computing and distributed processing

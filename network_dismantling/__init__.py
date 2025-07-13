@@ -12,6 +12,8 @@ This framework adopts a modular design with the following core components:
    - Centrality-based selectors (degree centrality, betweenness centrality, etc.)
    - Influence-based selectors (collective influence, explosive immunization, etc.)  
    - Advanced algorithm selectors (GDM, GND, CoreHD, etc.)
+   - Deep learning selectors (FINDER - reinforcement learning approach)
+   - Min-sum selectors (MinSum - three-stage message passing algorithm)
 
 2. **Operators**: Execute specific dismantling operations
    - Node removal operators
@@ -79,8 +81,10 @@ Supported Algorithms
 --------------------
 
 - **Basic Algorithms**: Random selection, degree centrality, betweenness centrality
-- **Advanced Algorithms**: GND, GDM, CoreHD, CoreGDM
+- **Advanced Algorithms**: GND, GDM, CoreHD, CoreGDM  
 - **Influence Algorithms**: Collective influence, explosive immunization
+- **Deep Learning**: FINDER (Deep Q-Network based reinforcement learning)
+- **Message Passing**: MinSum (Three-stage algorithm with min-sum belief propagation)
 - **Machine Learning**: Support for PyTorch-integrated neural network methods
 
 Application Scenarios
