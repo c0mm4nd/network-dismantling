@@ -95,6 +95,7 @@ from .gnd import GND, CoreHD
 from .influence import CollectiveInfluence, ExplosiveImmunization
 from .finder import FINDER
 from .min_sum import MinSum
+from .dcrs import DCRSSelector
 
 __all__ = [
     "BruteForce",
@@ -108,4 +109,5 @@ __all__ = [
     "ExplosiveImmunization",
     "FINDER",
     "MinSum",
+    "DCRSSelector",
 ]
