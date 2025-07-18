@@ -39,7 +39,18 @@ Core Components
   - Supports both directed and undirected graphs
 
 **Concrete Implementations:**
-The framework currently supports extension of various edge selection algorithms, such as:
+The framework currently supports various edge selection algorithms:
+
+**Path Attack Algorithms:**
+- `PathAttackLPSelector`: Linear Programming-based PATHATTACK for optimal edge cutting
+- `PathAttackGreedySelector`: Greedy-based PATHATTACK for efficient edge cutting
+- `NaiveEdgeCutSelector`: Baseline naive edge cutting algorithm
+- `EigenScoreCutSelector`: Eigen score-based edge cutting algorithm
+
+**Deep Learning Algorithms:**
+- `SHEARSelector`: Deep reinforcement learning-based edge selection
+
+**Classical Algorithms:**
 - Edge betweenness centrality selector
 - Edge weight selector  
 - Random edge selector
@@ -143,5 +154,15 @@ Performance Considerations
 
 from .edge_selector import EdgeSelector
 from .shear import SHEARSelector
+from .pathattack import PathAttackLPSelector, PathAttackGreedySelector
+from .eigen_score import EigenScoreCutSelector
+from .naive import NaiveEdgeCutSelector
 
-__all__ = ["EdgeSelector", "SHEARSelector"]
+__all__ = [
+    "EdgeSelector", 
+    "SHEARSelector",
+    "PathAttackLPSelector",
+    "PathAttackGreedySelector", 
+    "NaiveEdgeCutSelector",
+    "EigenScoreCutSelector"
+]
