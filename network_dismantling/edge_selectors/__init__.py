@@ -142,5 +142,6 @@ Performance Considerations
 """
 
 from .edge_selector import EdgeSelector
+from .shear import SHEARSelector
 
-__all__ = ["EdgeSelector"]
+__all__ = ["EdgeSelector", "SHEARSelector"]
