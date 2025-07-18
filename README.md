@@ -5,6 +5,8 @@
 
 A comprehensive Python framework for network dismantling tasks, providing multiple network dismantling strategies, evaluation methods, and extensible architecture design.
 
+NOTICE: All implementations are based on the paper's description and publicly available code, and there may be minor differences. If you have any corrections, optimizations, or improvements, please feel free to submit a PR.
+
 ## Features
 
 - **Modular Design**: Flexible combination of selectors, operators, and evaluators
