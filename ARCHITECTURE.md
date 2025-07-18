@@ -34,6 +34,11 @@ network_dismantling/
 │   │
 │   └── edge_selectors/        # Edge selection algorithms
 │       ├── edge_selector.py  # Edge selector base class
+│       ├── shear.py         # SHEAR (Deep Q-Network) edge selector
+│       ├── pathattack_lp.py # PATHATTACK Linear Programming selector
+│       ├── pathattack_greedy.py # PATHATTACK Greedy selector
+│       ├── pathattack_baselines.py # PATHATTACK baseline selectors
+│       ├── pathattack_utils.py # PATHATTACK utility functions
 │       └── __init__.py      # Edge selectors module introduction
 │
 ├── Operator Layer
@@ -78,6 +83,12 @@ network_dismantling/
 - **Min-Sum Algorithms**: MinSum (Three-stage algorithm based on message passing)
 
 #### Edge Selectors  
+- **Path Attack Algorithms**: PATHATTACK series for shortest path manipulation
+  - **PathAttackLP**: Linear Programming-based optimal edge cutting
+  - **PathAttackGreedy**: Greedy-based efficient edge cutting
+  - **NaiveEdgeCut**: Baseline naive edge cutting algorithm
+  - **EigenScoreCut**: Eigen score-based edge cutting algorithm
+- **Deep Learning Algorithms**: SHEAR (Deep reinforcement learning)
 - **Basic Framework**: Edge selector abstraction and extension interface
 - **Extensible**: Supports custom edge selection algorithms
 
@@ -178,6 +189,11 @@ class MyMetric(EvaluationMetric):
 | MinSum | O(varies) | O(n²) | Medium | Parameter dependent |
 | FINDER | O(varies) | O(model size) | Any | Requires training |
 | BruteForce | O(C(n,k)) | O(n) | Very small | Optimal but exponential |
+| **PathAttackLP** | **O(m³)** | **O(m²)** | **Small-medium** | **Optimal but LP-based** |
+| **PathAttackGreedy** | **O(m²)** | **O(m)** | **Medium-large** | **Efficient greedy** |
+| **NaiveEdgeCut** | **O(m²)** | **O(m)** | **Medium** | **Simple baseline** |
+| **EigenScoreCut** | **O(m²)** | **O(m)** | **Medium** | **SVD-based** |
+| **SHEAR** | **O(varies)** | **O(model size)** | **Any** | **Deep RL-based** |
 
 ### Scalability Considerations
 - **Horizontal Scaling**: Support parallel computing and distributed processing
