@@ -30,6 +30,7 @@ network_dismantling/
 │   │   ├── influence.py     # Influence algorithms
 │   │   ├── finder.py       # FINDER (Deep Q-Network) algorithm
 │   │   ├── min_sum.py      # MinSum algorithm implementation
+│   │   ├── llm.py          # LLM-based node selector
 │   │   └── __init__.py      # Node selectors module introduction
 │   │
 │   └── edge_selectors/        # Edge selection algorithms
@@ -39,6 +40,7 @@ network_dismantling/
 │       ├── pathattack_greedy.py # PATHATTACK Greedy selector
 │       ├── pathattack_baselines.py # PATHATTACK baseline selectors
 │       ├── pathattack_utils.py # PATHATTACK utility functions
+│       ├── llm.py          # LLM-based edge selector
 │       └── __init__.py      # Edge selectors module introduction
 │
 ├── Operator Layer
