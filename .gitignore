@@ -23,3 +23,6 @@ build/
 
 # papers
 papers/
+
+# environments
+.env*
