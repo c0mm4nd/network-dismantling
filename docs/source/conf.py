@@ -78,8 +78,8 @@ master_doc = "index"
 
 # General information about the project.
 project = "network-dismantling"
-copyright = "2024, NJUBlockchain"
-author = "Command M"
+copyright = "2024, Command Mao"
+author = "Command Mao"
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
