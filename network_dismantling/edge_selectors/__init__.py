@@ -157,12 +157,16 @@ from .shear import SHEARSelector
 from .pathattack import PathAttackLPSelector, PathAttackGreedySelector
 from .eigen_score import EigenScoreCutSelector
 from .naive import NaiveEdgeCutSelector
+from .bpdh import BPDH, BPDH_Accurate, HigherOrderMetrics
 
 __all__ = [
-    "EdgeSelector", 
+    "EdgeSelector",
     "SHEARSelector",
     "PathAttackLPSelector",
-    "PathAttackGreedySelector", 
+    "PathAttackGreedySelector",
     "NaiveEdgeCutSelector",
-    "EigenScoreCutSelector"
+    "EigenScoreCutSelector",
+    "BPDH",
+    "BPDH_Accurate",
+    "HigherOrderMetrics",
 ]

@@ -96,6 +96,8 @@ from .influence import CollectiveInfluence, ExplosiveImmunization
 from .finder import FINDER
 from .min_sum import MinSum
 from .dcrs import DCRSSelector
+from .gasc import GASC_BA, GASC_CM
+from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrality
 
 __all__ = [
     "BruteForce",
@@ -110,4 +112,8 @@ __all__ = [
     "FINDER",
     "MinSum",
     "DCRSSelector",
+    "GASC_BA",
+    "GASC_CM",
+    "EntanglementCentrality",
+    "MultiscaleEntanglementCentrality",
 ]
