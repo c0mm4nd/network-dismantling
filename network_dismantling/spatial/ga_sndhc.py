@@ -14,8 +14,13 @@ import numpy as np
 from typing import List, Callable, Optional
 from tqdm import tqdm
 
-from network_dismantling.node_selectors import NodeSelector
+from network_dismantling.selector import ElementSelector
 from .utils import SpatialUtils, Circle
+
+
+class NodeSelector(ElementSelector):
+    """Base class for node selectors - compatibility wrapper."""
+    pass
 
 
 class GA_SNDHC(NodeSelector):
