@@ -280,11 +280,15 @@ If you use this framework in your research, please cite:
 ```bibtex
 @software{network_dismantling_framework,
   title={Network Dismantling Framework},
-  author={Command},
+  author={Command Mao},
   year={2025},
-  url={https://github.com/your-username/network-dismantling}
+  url={https://github.com/c0mm4nd/network-dismantling}
 }
 ```
+
+## Maintainers
+
+[![c0mm4nd](https://img.shields.io/badge/c0mm4nd-blue?style=for-the-badge&logo=github&logoColor=white)](https://github.com/c0mm4nd) ![ChatGPT](https://img.shields.io/badge/ChatGPT-74aa9c?style=for-the-badge&logo=openai&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white) ![Copilot](https://img.shields.io/badge/github%20copilot-000000?style=for-the-badge&logo=githubcopilot&logoColor=white) ...
 
 ## Changelog
 
