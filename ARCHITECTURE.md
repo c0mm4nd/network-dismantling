@@ -25,23 +25,33 @@ network_dismantling/
 │   ├── node_selectors/        # Node selection algorithms
 │   │   ├── basic.py          # Basic algorithms like brute force
 │   │   ├── centrality.py     # Centrality algorithms
-│   │   ├── gdm.py           # GDM algorithm series
-│   │   ├── gnd.py           # GND algorithm series
+│   │   ├── gdm.py           # GDM algorithm series (machine learning)
+│   │   ├── gnd.py           # GND algorithm series (spectral methods)
+│   │   ├── gasc.py          # GASC (state-of-the-art GAT with shortcuts)
+│   │   ├── entanglement.py  # Entanglement centrality (physics-based)
 │   │   ├── influence.py     # Influence algorithms
 │   │   ├── finder.py       # FINDER (Deep Q-Network) algorithm
 │   │   ├── min_sum.py      # MinSum algorithm implementation
 │   │   ├── llm.py          # LLM-based node selector
 │   │   └── __init__.py      # Node selectors module introduction
 │   │
-│   └── edge_selectors/        # Edge selection algorithms
-│       ├── edge_selector.py  # Edge selector base class
-│       ├── shear.py         # SHEAR (Deep Q-Network) edge selector
-│       ├── pathattack_lp.py # PATHATTACK Linear Programming selector
-│       ├── pathattack_greedy.py # PATHATTACK Greedy selector
-│       ├── pathattack_baselines.py # PATHATTACK baseline selectors
-│       ├── pathattack_utils.py # PATHATTACK utility functions
-│       ├── llm.py          # LLM-based edge selector
-│       └── __init__.py      # Edge selectors module introduction
+│   ├── edge_selectors/        # Edge selection algorithms
+│   │   ├── edge_selector.py  # Edge selector base class
+│   │   ├── bpdh.py          # BPDH (higher-order structure dismantling)
+│   │   ├── shear.py         # SHEAR (Deep Q-Network) edge selector
+│   │   ├── pathattack_lp.py # PATHATTACK Linear Programming selector
+│   │   ├── pathattack_greedy.py # PATHATTACK Greedy selector
+│   │   ├── pathattack_baselines.py # PATHATTACK baseline selectors
+│   │   ├── pathattack_utils.py # PATHATTACK utility functions
+│   │   ├── llm.py          # LLM-based edge selector
+│   │   └── __init__.py      # Edge selectors module introduction
+│   │
+│   └── spatial/               # Spatial network algorithms
+│       ├── utils.py          # Spatial utilities and helper classes
+│       ├── circle_model.py   # Disintegration Circle Model (Tabu Search)
+│       ├── region_centrality.py # Region Centrality (RSD/RSE)
+│       ├── ga_sndhc.py      # Genetic Algorithm with heterogeneous costs
+│       └── __init__.py      # Spatial selectors module introduction
 │
 ├── Operator Layer
 │   ├── operator.py           # Operator abstract base class
@@ -78,21 +88,39 @@ network_dismantling/
 
 #### Node Selectors
 - **Basic Algorithms**: Brute force search, random selection
-- **Centrality Algorithms**: Degree centrality, betweenness centrality
-- **Advanced Algorithms**: GDM, GND, CoreHD, CoreGDM
+- **Centrality Algorithms**: Degree centrality, betweenness centrality, closeness centrality
+- **Advanced Algorithms**:
+  - **CoreHD**: Core highest degree (2-core based)
+  - **GND/GNDR**: Generalized network dismantling with spectral bisection
+  - **GDM/CoreGDM**: Machine learning dismantling with Graph Attention Networks
+  - **GASC-BA/GASC-CM**: State-of-the-art GAT with shortcut connections (2025)
+  - **Entanglement Centrality**: Physics-based functional dismantling via von Neumann entropy
 - **Influence Algorithms**: Collective influence, explosive immunization
-- **Deep Learning Algorithms**: FINDER (Deep Q-Network based reinforcement learning)
+- **Deep Learning Algorithms**:
+  - **FINDER**: Deep Q-Network based reinforcement learning
+  - **GASC**: GAT with shortcut connections and cascade-aware loss
 - **Min-Sum Algorithms**: MinSum (Three-stage algorithm based on message passing)
 
-#### Edge Selectors  
+#### Edge Selectors
 - **Path Attack Algorithms**: PATHATTACK series for shortest path manipulation
   - **PathAttackLP**: Linear Programming-based optimal edge cutting
   - **PathAttackGreedy**: Greedy-based efficient edge cutting
   - **NaiveEdgeCut**: Baseline naive edge cutting algorithm
   - **EigenScoreCut**: Eigen score-based edge cutting algorithm
+- **Higher-Order Structure Dismantling**:
+  - **BPDH**: Belief propagation-guided higher-order dismantling (targets k-cores)
+  - **BPDH_Accurate**: More accurate variant with actual k-core testing
 - **Deep Learning Algorithms**: SHEAR (Deep reinforcement learning)
 - **Basic Framework**: Edge selector abstraction and extension interface
 - **Extensible**: Supports custom edge selection algorithms
+
+#### Spatial Network Selectors
+- **Disintegration Circle Model**: Tabu Search optimization for circle placement
+- **Region Centrality**:
+  - **RSD**: Recalculated Sum of Degrees (adaptive greedy)
+  - **RSE**: Recalculated Sum of Edges (adaptive greedy)
+- **GA-SNDHC**: Genetic Algorithm with heterogeneous cost constraints
+- **Utilities**: Coordinate normalization, circle/region operations, spatial metrics
 
 ### 3. Operator Layer
 

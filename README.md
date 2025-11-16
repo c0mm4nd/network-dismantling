@@ -10,11 +10,12 @@ NOTICE: All implementations are based on the paper's description and publicly av
 ## Features
 
 - **Modular Design**: Flexible combination of selectors, operators, and evaluators
-- **Multiple Algorithms**: Support for various dismantling strategies from basic centrality to advanced algorithms
+- **Multiple Algorithms**: Support for various dismantling strategies from basic centrality to state-of-the-art deep learning
+- **Spatial Network Support**: Specialized algorithms for geographic/spatial networks with coordinate-based dismantling
 - **Comprehensive Evaluation**: Built-in metrics and strategies for performance assessment
 - **Extensible Architecture**: Easy to add custom algorithms and evaluation methods
 - **Performance Optimized**: Suitable for networks of different scales
-- **PyTorch Integration**: Support for neural network-based dismantling strategies
+- **PyTorch Integration**: Support for neural network-based dismantling strategies (GAT, GNN, DQN)
 
 ## Installation
 
@@ -101,16 +102,68 @@ for strategy, metrics in results.items():
         print(f"  {metric}: {value:.2f}%")
 ```
 
+### Spatial Networks
+
+For spatial networks with geographic coordinates:
+
+```python
+import networkx as nx
+from network_dismantling.spatial import GA_SNDHC, RegionCentralityRSD, SpatialUtils
+
+# Create a spatial network with coordinates
+G = nx.random_geometric_graph(200, 0.125)
+# Nodes automatically have 'pos' attribute with (x, y) coordinates in [0, 1]
+
+# Option 1: Genetic Algorithm with heterogeneous costs
+selector = GA_SNDHC(
+    num_circles=10,
+    radius=0.02,
+    cost_parameter_p=1.0,        # Cost: c_i = degree^p
+    cost_constraint_alpha=0.5,    # Budget: 50% of total cost
+    population_size=10,
+    num_generations=1000
+)
+nodes_to_remove = selector.select(G, num_nodes=50)
+
+# Option 2: Region Centrality (Sum of Degrees)
+selector = RegionCentralityRSD(num_circles=10, radius=0.02, grid_size=100)
+nodes_to_remove = selector.select(G, num_nodes=50)
+```
+
 ## Available Algorithms
 
 ### Node Selectors
 
-- **Basic Selectors**: `BruteForce` (optimal for small networks)
-- **Centrality-based**: `Degree`, `Betweenness`
-- **Advanced Algorithms**: `GND`, `GDM`, `CoreHD`, `CoreGDM`
+- **Basic Selectors**: `BruteForce` (optimal for small networks), `Random`
+- **Centrality-based**: `Degree`, `Betweenness`, `Closeness`
+- **Advanced Algorithms**:
+  - `CoreHD` - Core highest degree (2-core based, Zdeborová 2016)
+  - `GND`/`GNDR` - Generalized network dismantling with spectral bisection (Ren 2019)
+  - `GDM`/`CoreGDM` - Machine learning dismantling with GAT (Grassia 2021)
+  - `GASC_BA`/`GASC_CM` - **State-of-the-art** GAT with shortcut connections (Hong 2025)
+  - `EntanglementCentrality`/`MultiscaleEntanglementCentrality` - Physics-based functional dismantling (Ghavasieh 2023)
 - **Influence-based**: `CollectiveInfluence`, `ExplosiveImmunization`
-- **Deep Learning**: `FINDER` (Deep Q-Network based reinforcement learning)
-- **Min-Sum Algorithm**: `MinSum` (Three-stage algorithm based on Braunstein et al. 2016)
+- **Deep Learning**:
+  - `FINDER` - Deep Q-Network based reinforcement learning
+  - `GASC_BA` - GAT with shortcut connections, trained on BA networks (fastest)
+  - `GASC_CM` - GAT with shortcut connections, tailored to target network (most accurate)
+- **Min-Sum Algorithm**: `MinSum` - Three-stage message passing algorithm (Braunstein 2016)
+
+### Edge Selectors
+
+- **Path Attack**: `PathAttackLP`, `PathAttackGreedy`, `NaiveEdgeCut`, `EigenScoreCut`
+- **Higher-Order Structure**: `BPDH`, `BPDH_Accurate` - Targets k-cores and higher-order structures (Peng 2024)
+- **Deep Learning**: `SHEAR` - Deep Q-Network for edge removal
+
+### Spatial Network Selectors
+
+For spatial networks with geographic coordinates (nodes have `pos` attribute):
+
+- **Disintegration Circle Model** - Tabu Search optimization for circle placement (Deng 2019)
+- **Region Centrality**:
+  - `RegionCentralityRSD` - Recalculated Sum of Degrees (Wang 2021)
+  - `RegionCentralityRSE` - Recalculated Sum of Edges (Wang 2021)
+- **GA-SNDHC** - Genetic Algorithm with heterogeneous cost constraints (Shen 2026)
 
 ### Operators
 
@@ -142,8 +195,11 @@ For detailed architecture information, see [ARCHITECTURE.md](ARCHITECTURE.md).
 | < 100 nodes | `BruteForce` | Optimal solutions |
 | 100-10k nodes | `GND`, `CoreHD`, `MinSum` | Good balance of quality/speed |
 | > 10k nodes | `Degree`, `CollectiveInfluence` | Fast execution |
-| High quality needed | `GDM`, `CoreGDM`, `MinSum` | Slower but better results |
-| Deep learning applications | `FINDER` | Requires PyTorch and training |
+| High quality needed | `GASC_BA`, `GASC_CM`, `GDM`, `MinSum` | State-of-the-art results |
+| Deep learning applications | `GASC_BA`, `GASC_CM`, `FINDER` | Requires PyTorch |
+| Physics-based / Functional | `EntanglementCentrality` | Based on information flow |
+| Higher-order structures | `BPDH`, `BPDH_Accurate` (edges) | Eliminates k-cores, cliques |
+| Spatial networks | `GA_SNDHC`, `RegionCentralityRSD/RSE` | Requires node coordinates |
 
 ## Examples
 
