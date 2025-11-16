@@ -57,36 +57,77 @@ class GND(NodeSelector):
 
 class CoreHD(NodeSelector):
     """
-    Dismantling strategy that removes nodes based on their core number.
+    CoreHD (Core Highest Degree) dismantling strategy.
 
-    This dismantling strategy removes nodes based on their core number, which is the largest k-core that a node belongs
-    to. The nodes with the highest core number are removed first.
+    This algorithm recursively removes nodes of the highest degree from the 2-core of the network.
+    It is a fast and efficient algorithm for network dismantling and decycling, as described in:
+
+    Zdeborová, L., Zhang, P., & Zhou, H. J. (2016). Fast and simple decycling and dismantling
+    of networks. Scientific Reports, 6(1), 37954. https://doi.org/10.1038/srep37954
+
+    The algorithm works as follows:
+    1. Find the 2-core of the network (subgraph where all nodes have degree >= 2)
+    2. Identify the node with the largest degree in the 2-core (random choice if tied)
+    3. Remove the node and update the 2-core
+    4. Repeat until the 2-core is empty or desired number of nodes removed
     """
+
+    def _get_2core_subgraph(self, G: nx.Graph) -> nx.Graph:
+        """
+        Get the 2-core of the graph.
+
+        The 2-core is the maximal subgraph where all nodes have degree >= 2.
+
+        :param G: The graph.
+        :return: The 2-core subgraph.
+        """
+        # Get the core numbers for all nodes
+        core_numbers = nx.core_number(G)
+
+        # Get nodes that belong to the 2-core or higher
+        nodes_in_2core = [node for node, core in core_numbers.items() if core >= 2]
+
+        # Return the subgraph induced by these nodes
+        return G.subgraph(nodes_in_2core).copy()
 
     def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
         """
-        Dismantle the graph by removing nodes based on their core number.
+        Dismantle the graph by removing nodes based on the CoreHD algorithm.
+
+        Removes nodes of highest degree from the 2-core recursively.
 
         :param G: The graph to dismantle.
         :param num_nodes: The number of nodes to remove.
         :return: A list of node indices to remove.
         """
-        core_numbers = nx.core_number(G)
-        degrees = dict(G.degree())
-
+        # Make a copy of the graph to avoid modifying the original
+        G_work = G.copy()
         nodes_to_remove = []
+
         for _ in tqdm(range(num_nodes), desc="CoreHD Dismantling"):
-            max_core = max(core_numbers.values())
-            candidates = [
-                node for node, core in core_numbers.items() if core == max_core
-            ]
-            node_to_remove = max(candidates, key=lambda n: degrees[n])
+            # Get the 2-core of the current graph
+            two_core = self._get_2core_subgraph(G_work)
 
+            # If the 2-core is empty, the remaining graph is a forest
+            # We can break trees by removing any remaining nodes
+            if two_core.number_of_nodes() == 0:
+                # Get any remaining node
+                remaining_nodes = list(G_work.nodes())
+                if len(remaining_nodes) == 0:
+                    break
+                # For tree-breaking, we can just pick any node (e.g., highest degree)
+                degrees = dict(G_work.degree())
+                if degrees:
+                    node_to_remove = max(degrees, key=degrees.get)
+                else:
+                    break
+            else:
+                # Find the node with highest degree in the 2-core
+                degrees_in_2core = dict(two_core.degree())
+                node_to_remove = max(degrees_in_2core, key=degrees_in_2core.get)
+
+            # Remove the selected node
             nodes_to_remove.append(node_to_remove)
-            G.remove_node(node_to_remove)
-
-            # Update core numbers and degrees
-            core_numbers = nx.core_number(G)
-            degrees = dict(G.degree())
+            G_work.remove_node(node_to_remove)
 
         return nodes_to_remove
