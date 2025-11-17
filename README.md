@@ -50,7 +50,7 @@ import networkx as nx
 from network_dismantling import NetworkDismantler
 from network_dismantling.node_selectors import GND
 from network_dismantling.operators import NodeRemovalOperator
-from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric
+from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric, RelativeChangeStrategy
 
 # Create a test network
 G = nx.karate_club_graph()
@@ -65,9 +65,9 @@ dismantler = NetworkDismantler(
 dismantled_graph, removed_nodes = dismantler.dismantle(G, num_elements=5)
 
 # Evaluate the result
-evaluator = DismantlingEvaluator([LCCSizeMetric()])
+evaluator = DismantlingEvaluator([LCCSizeMetric()], strategy=RelativeChangeStrategy())
 results = evaluator.evaluate(G, dismantled_graph)
-print(f"LCC size reduction: {results['LCCSizeMetric']:.2f}%")
+print(f"LCC size reduction: {results['LCC Size']*100:.2f}%")
 ```
 
 ### Strategy Comparison
