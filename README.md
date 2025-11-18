@@ -3,279 +3,227 @@
 [![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A comprehensive Python framework for network dismantling tasks, providing multiple network dismantling strategies, evaluation methods, and extensible architecture design.
+A comprehensive Python framework for network dismantling with state-of-the-art algorithms from basic centrality to deep learning methods.
 
-NOTICE: All implementations are based on the paper's description and publicly available code, and there may be minor differences. If you have any corrections, optimizations, or improvements, please feel free to submit a PR.
+> **Note**: All implementations are based on published papers and publicly available code. Contributions and corrections are welcome via PR.
 
 ## Features
 
-- **Modular Design**: Flexible combination of selectors, operators, and evaluators
-- **Multiple Algorithms**: Support for various dismantling strategies from basic centrality to state-of-the-art deep learning
-- **Spatial Network Support**: Specialized algorithms for geographic/spatial networks with coordinate-based dismantling
-- **Comprehensive Evaluation**: Built-in metrics and strategies for performance assessment
-- **Extensible Architecture**: Easy to add custom algorithms and evaluation methods
-- **Performance Optimized**: Suitable for networks of different scales
-- **PyTorch Integration**: Support for neural network-based dismantling strategies (GAT, GNN, DQN)
+- **20+ Algorithms**: From basic centrality to state-of-the-art deep learning (GASC, GDM, GND, BPDH, etc.)
+- **Spatial Network Support**: Geographic/coordinate-based algorithms (GA-SNDHC, Circle Model, Region Centrality)
+- **Modular Design**: Mix and match selectors, operators, and evaluators
+- **Production Ready**: Optimized for networks from 10s to 100k+ nodes
+- **PyTorch Integration**: Neural network-based strategies (GAT, GNN, DQN)
 
 ## Installation
-
-### From PyPI (Recommended)
 
 ```bash
 pip install network-dismantling
 ```
 
-### From Source
-
+Or from source:
 ```bash
-git clone https://github.com/your-username/network-dismantling.git
+git clone https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
 pip install -e .
 ```
 
-### Development Installation
-
-```bash
-git clone https://github.com/your-username/network-dismantling.git
-cd network-dismantling
-pip install -e .[dev]
-```
-
 ## Quick Start
-
-### Basic Usage
 
 ```python
 import networkx as nx
 from network_dismantling import NetworkDismantler
-from network_dismantling.node_selectors import GND
+from network_dismantling.node_selectors import GASC_BA, GND, Degree
 from network_dismantling.operators import NodeRemovalOperator
-from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric
 
-# Create a test network
+# Create network
 G = nx.karate_club_graph()
 
-# Create dismantler with GND selector and node removal operator
+# Option 1: State-of-the-art deep learning (best quality)
 dismantler = NetworkDismantler(
-    selector=GND(),
+    selector=GASC_BA(),              # or GASC_CM(G) for better accuracy
     operator=NodeRemovalOperator()
 )
 
-# Execute dismantling (remove 5 nodes)
-dismantled_graph, removed_nodes = dismantler.dismantle(G, num_elements=5)
-
-# Evaluate the result
-evaluator = DismantlingEvaluator([LCCSizeMetric()])
-results = evaluator.evaluate(G, dismantled_graph)
-print(f"LCC size reduction: {results['LCCSizeMetric']:.2f}%")
-```
-
-### Strategy Comparison
-
-```python
-from network_dismantling.node_selectors import GND, CoreHD, Degree
-from network_dismantling.evaluators import (
-    DismantlingEvaluator, LCCSizeMetric, GlobalEfficiencyMetric,
-    RelativeChangeStrategy
+# Option 2: Fast spectral method (good quality)
+dismantler = NetworkDismantler(
+    selector=GND(use_reinsertion=True),
+    operator=NodeRemovalOperator()
 )
 
-# Create multiple dismantling strategies
-dismantlers = [
-    NetworkDismantler(GND(), NodeRemovalOperator()),
-    NetworkDismantler(CoreHD(), NodeRemovalOperator()),
-    NetworkDismantler(Degree(), NodeRemovalOperator()),
-]
-
-# Set up evaluation
-metrics = [LCCSizeMetric(), GlobalEfficiencyMetric()]
-evaluator = DismantlingEvaluator(metrics, RelativeChangeStrategy())
-
-# Compare strategies
-results = DismantlingEvaluator.compare_strategies(
-    G, dismantlers, num_nodes_to_remove=5, evaluator=evaluator
+# Option 3: Fastest baseline
+dismantler = NetworkDismantler(
+    selector=Degree(),
+    operator=NodeRemovalOperator()
 )
 
-# Print results
-for strategy, metrics in results.items():
-    print(f"\n{strategy}:")
-    for metric, value in metrics.items():
-        print(f"  {metric}: {value:.2f}%")
+# Execute dismantling
+G_dismantled, removed_nodes = dismantler.dismantle(G, num_elements=5)
+print(f"Removed nodes: {removed_nodes}")
 ```
 
-### Spatial Networks
+## Algorithm Catalog
 
-For spatial networks with geographic coordinates:
+### Node Selection Algorithms
 
-```python
-import networkx as nx
-from network_dismantling.spatial import GA_SNDHC, RegionCentralityRSD, SpatialUtils
+#### State-of-the-Art (2023-2025)
+- **GASC-BA / GASC-CM** (2025): Graph Attention with shortcut connections - **Best quality**
+- **GDM** (2021): First ML approach using Graph Attention Networks
+- **EntanglementCentrality** (2023): Physics-based functional dismantling
+- **BPDH** (2024): Higher-order structure dismantling (edge-based)
 
-# Create a spatial network with coordinates
-G = nx.random_geometric_graph(200, 0.125)
-# Nodes automatically have 'pos' attribute with (x, y) coordinates in [0, 1]
+#### Classical & Spectral
+- **GND / GNDR** (2019): Spectral bisection with cost support
+- **CoreHD** (2016): Fast 2-core based heuristic
+- **MinSum** (2016): Three-stage belief propagation
+- **CollectiveInfluence**: Non-local influence measure
+- **Degree / Betweenness**: Fast centrality baselines
 
-# Option 1: Genetic Algorithm with heterogeneous costs
-selector = GA_SNDHC(
-    num_circles=10,
-    radius=0.02,
-    cost_parameter_p=1.0,        # Cost: c_i = degree^p
-    cost_constraint_alpha=0.5,    # Budget: 50% of total cost
-    population_size=10,
-    num_generations=1000
-)
-nodes_to_remove = selector.select(G, num_nodes=50)
+#### Deep Learning
+- **FINDER**: DQN-based reinforcement learning
+- **GASC_BA**: Fast, pre-trained on BA networks
+- **GASC_CM**: Network-tailored, best accuracy
 
-# Option 2: Region Centrality (Sum of Degrees)
-selector = RegionCentralityRSD(num_circles=10, radius=0.02, grid_size=100)
-nodes_to_remove = selector.select(G, num_nodes=50)
-```
+### Spatial Network Algorithms
 
-## Available Algorithms
+For networks with geographic coordinates (`pos` attribute):
 
-### Node Selectors
+- **GA-SNDHC** (2026): Genetic algorithm with cost constraints
+- **RegionCentralityRSD/RSE** (2021): Adaptive region selection
+- **DisintegrationCircleModel** (2019): Tabu search optimization
 
-- **Basic Selectors**: `BruteForce` (optimal for small networks), `Random`
-- **Centrality-based**: `Degree`, `Betweenness`, `Closeness`
-- **Advanced Algorithms**:
-  - `CoreHD` - Core highest degree (2-core based, Zdeborová 2016)
-  - `GND`/`GNDR` - Generalized network dismantling with spectral bisection (Ren 2019)
-  - `GDM`/`CoreGDM` - Machine learning dismantling with GAT (Grassia 2021)
-  - `GASC_BA`/`GASC_CM` - **State-of-the-art** GAT with shortcut connections (Hong 2025)
-  - `EntanglementCentrality`/`MultiscaleEntanglementCentrality` - Physics-based functional dismantling (Ghavasieh 2023)
-- **Influence-based**: `CollectiveInfluence`, `ExplosiveImmunization`
-- **Deep Learning**:
-  - `FINDER` - Deep Q-Network based reinforcement learning
-  - `GASC_BA` - GAT with shortcut connections, trained on BA networks (fastest)
-  - `GASC_CM` - GAT with shortcut connections, tailored to target network (most accurate)
-- **Min-Sum Algorithm**: `MinSum` - Three-stage message passing algorithm (Braunstein 2016)
+### Edge Selection
 
-### Edge Selectors
-
-- **Path Attack**: `PathAttackLP`, `PathAttackGreedy`, `NaiveEdgeCut`, `EigenScoreCut`
-- **Higher-Order Structure**: `BPDH`, `BPDH_Accurate` - Targets k-cores and higher-order structures (Peng 2024)
-- **Deep Learning**: `SHEAR` - Deep Q-Network for edge removal
-
-### Spatial Network Selectors
-
-For spatial networks with geographic coordinates (nodes have `pos` attribute):
-
-- **Disintegration Circle Model** - Tabu Search optimization for circle placement (Deng 2019)
-- **Region Centrality**:
-  - `RegionCentralityRSD` - Recalculated Sum of Degrees (Wang 2021)
-  - `RegionCentralityRSE` - Recalculated Sum of Edges (Wang 2021)
-- **GA-SNDHC** - Genetic Algorithm with heterogeneous cost constraints (Shen 2026)
-
-### Operators
-
-- **Node Removal**: Remove selected nodes and their connections
-- **Edge Removal**: Remove selected edges while preserving nodes
-
-### Evaluation Metrics
-
-- **Connectivity**: `LCCSizeMetric`, `NumComponentsMetric`
-- **Efficiency**: `GlobalEfficiencyMetric`, `AvgPathLengthMetric`
-- **Structure**: `AvgClusteringMetric`
-
-## Architecture
-
-The framework follows a modular design with four main layers:
-
-1. **Core Framework**: Base classes and interfaces
-2. **Selectors**: Algorithms for choosing elements to remove
-3. **Operators**: Methods for executing removal operations  
-4. **Evaluators**: Tools for measuring dismantling effectiveness
-5. **Utils**: Auxiliary tools and optimizations
-
-For detailed architecture information, see [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## Performance Guidelines
-
-| Network Size | Recommended Selectors | Notes |
-|--------------|----------------------|-------|
-| < 100 nodes | `BruteForce` | Optimal solutions |
-| 100-10k nodes | `GND`, `CoreHD`, `MinSum` | Good balance of quality/speed |
-| > 10k nodes | `Degree`, `CollectiveInfluence` | Fast execution |
-| High quality needed | `GASC_BA`, `GASC_CM`, `GDM`, `MinSum` | State-of-the-art results |
-| Deep learning applications | `GASC_BA`, `GASC_CM`, `FINDER` | Requires PyTorch |
-| Physics-based / Functional | `EntanglementCentrality` | Based on information flow |
-| Higher-order structures | `BPDH`, `BPDH_Accurate` (edges) | Eliminates k-cores, cliques |
-| Spatial networks | `GA_SNDHC`, `RegionCentralityRSD/RSE` | Requires node coordinates |
+- **BPDH / BPDH_Accurate**: k-core and higher-order structure elimination
+- **SHEAR**: Deep learning edge selector
+- **PathAttack**: Optimal path-based cutting
 
 ## Examples
 
-See the `examples/` directory for comprehensive usage examples:
+The `examples/` directory contains 8 comprehensive tutorials:
 
-- `examples/nn.py`: Basic usage and strategy comparison
-- `examples/heuristic.py`: Advanced algorithm demonstrations
-- `examples/finder_demo.py`: FINDER algorithm comprehensive demonstration
-- `examples/min_sum_demo.py`: MinSum algorithm usage and examples
-- `examples/finder_vs_minsum_comparison.py`: Head-to-head comparison of FINDER and MinSum
-- `examples/langchain_llm.ipynb`: Integration with machine learning
-
-For detailed algorithm documentation, see:
-- `docs/FINDER_MINSUM_GUIDE.md`: Comprehensive guide to FINDER and MinSum algorithms
-
-## API Reference
-
-### Core Classes
-
-```python
-# Main dismantling interface
-NetworkDismantler(selector, operator)
-
-# Strategy comparison
-DismantlingEvaluator.compare_strategies(graph, dismantlers, num_elements, evaluator)
+```bash
+python examples/01_basic_node_selection.py      # Degree, Betweenness, CoreHD
+python examples/02_advanced_gnd.py              # GND with custom costs
+python examples/03_entanglement_centrality.py   # Physics-based methods
+python examples/04_edge_selection_bpdh.py       # Higher-order structures
+python examples/05_spatial_networks.py          # Geographic networks
+python examples/06_machine_learning_methods.py  # GDM, GASC
+python examples/07_advanced_heuristics.py       # CI, EI, MinSum
+python examples/08_edge_selection_methods.py    # Edge removal strategies
 ```
 
-### Extension Points
+See [`examples/README.md`](examples/README.md) for detailed algorithm selection guide.
+
+## Performance Guide
+
+| Network Size | Best Choice | Alternative | Speed |
+|--------------|-------------|-------------|-------|
+| < 100 nodes | GASC-CM | GND + reinsertion | Seconds |
+| 100-1K nodes | GASC-BA, GDM | CoreHD | Fast |
+| 1K-10K nodes | GND, CoreHD | CollectiveInfluence | Fast |
+| > 10K nodes | Degree, CoreHD | CollectiveInfluence | Very fast |
+
+**Special Cases**:
+- **Cost constraints**: GND with custom `node_costs`, GA-SNDHC (spatial)
+- **Information flow disruption**: EntanglementCentrality
+- **Higher-order structures (cliques)**: BPDH, BPDH_Accurate
+- **Spatial networks**: GA-SNDHC, RegionCentralityRSD
+
+## Spatial Networks Example
 
 ```python
-# Custom selector
-class MySelector(ElementSelector):
-    def select(self, G, num_elements):
+from network_dismantling.spatial import GA_SNDHC
+
+# Network with coordinates (e.g., nx.random_geometric_graph)
+G = nx.random_geometric_graph(200, 0.125)
+
+# Genetic algorithm with cost constraints
+selector = GA_SNDHC(
+    num_circles=10,
+    radius=0.02,
+    cost_parameter_p=1.0,      # c_i = degree^p
+    cost_constraint_alpha=0.5   # Budget: 50% of total cost
+)
+
+nodes_to_remove = selector.select(G, num_nodes=50)
+```
+
+## Custom Algorithms
+
+```python
+from network_dismantling.node_selectors import NodeSelector
+
+class MySelector(NodeSelector):
+    def select(self, G, num_nodes):
         # Your algorithm here
-        return selected_elements
+        scores = {node: custom_score(G, node) for node in G.nodes()}
+        return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
 
-# Custom metric  
-class MyMetric(EvaluationMetric):
-    def compute(self, G):
-        # Your metric calculation
-        return metric_value
+# Use it
+dismantler = NetworkDismantler(MySelector(), NodeRemovalOperator())
 ```
+
+## Evaluation
+
+```python
+from network_dismantling.evaluators import (
+    DismantlingEvaluator, LCCSizeMetric, GlobalEfficiencyMetric
+)
+
+# Set up metrics
+evaluator = DismantlingEvaluator([
+    LCCSizeMetric(),
+    GlobalEfficiencyMetric()
+])
+
+# Compare strategies
+from network_dismantling.node_selectors import GASC_BA, GND, Degree
+
+dismantlers = {
+    'GASC-BA': NetworkDismantler(GASC_BA(), NodeRemovalOperator()),
+    'GND': NetworkDismantler(GND(), NodeRemovalOperator()),
+    'Degree': NetworkDismantler(Degree(), NodeRemovalOperator()),
+}
+
+results = DismantlingEvaluator.compare_strategies(
+    G, list(dismantlers.values()), num_nodes_to_remove=5, evaluator=evaluator
+)
+
+for strategy, metrics in results.items():
+    print(f"{strategy}: {metrics}")
+```
+
+## Architecture
+
+```
+network_dismantling/
+├── node_selectors/     # Node selection algorithms
+├── edge_selectors/     # Edge selection algorithms
+├── spatial/            # Spatial network algorithms
+├── operators/          # Removal operations
+├── evaluators/         # Metrics and evaluation
+└── utils/              # Common utilities
+```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-### Development Setup
+Contributions welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Add tests for new algorithms
+4. Submit a PR
 
 ```bash
-git clone https://github.com/your-username/network-dismantling.git
-cd network-dismantling
+# Development setup
 pip install -e .[dev]
-```
-
-### Running Tests
-
-```bash
 pytest tests/
-```
-
-### Code Style
-
-We use Black for code formatting:
-
-```bash
 black network_dismantling/
 ```
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
 ## Citation
-
-If you use this framework in your research, please cite:
 
 ```bibtex
 @software{network_dismantling_framework,
@@ -286,16 +234,30 @@ If you use this framework in your research, please cite:
 }
 ```
 
+## References
+
+Key papers implemented:
+- **GASC** (Hong et al. 2025): GAT with shortcut connections
+- **EntanglementCentrality** (Ghavasieh et al. 2023): von Neumann entropy
+- **GDM** (Grassia et al. 2021): Graph Attention Networks
+- **GND** (Ren et al. 2019): Spectral bisection
+- **CoreHD** (Zdeborová et al. 2016): 2-core decomposition
+- **MinSum** (Braunstein et al. 2016): Belief propagation
+- **BPDH** (Peng et al. 2024): Higher-order structure dismantling
+- **Spatial algorithms** (Deng, Wu et al. 2019-2026): Geographic networks
+
+Full references in individual algorithm docstrings.
+
+## License
+
+MIT License - see [LICENSE](LICENSE) file.
+
 ## Maintainers
 
-[![c0mm4nd](https://img.shields.io/badge/c0mm4nd-blue?style=for-the-badge&logo=github&logoColor=white)](https://github.com/c0mm4nd) ![ChatGPT](https://img.shields.io/badge/ChatGPT-74aa9c?style=for-the-badge&logo=openai&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white) ![Copilot](https://img.shields.io/badge/github%20copilot-000000?style=for-the-badge&logo=githubcopilot&logoColor=white) ...
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for version history and updates.
+[![c0mm4nd](https://img.shields.io/badge/c0mm4nd-blue?style=for-the-badge&logo=github&logoColor=white)](https://github.com/c0mm4nd)
 
 ## Support
 
-- **Documentation**: [Full documentation](https://network-dismantling.readthedocs.io/)
-- **Issues**: [GitHub Issues](https://github.com/your-username/network-dismantling/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-username/network-dismantling/discussions)
+- **Documentation**: [Full docs](https://network-dismantling.readthedocs.io/)
+- **Issues**: [GitHub Issues](https://github.com/c0mm4nd/network-dismantling/issues)
+- **Examples**: See `examples/README.md` for comprehensive tutorials
