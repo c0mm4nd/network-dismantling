@@ -9,7 +9,7 @@ A comprehensive Python framework for network dismantling with state-of-the-art a
 
 ## Features
 
-- **20+ Algorithms**: From basic centrality to state-of-the-art deep learning (GASC, GDM, GND, BPDH, etc.)
+- **24+ Algorithms**: From basic centrality to state-of-the-art deep learning (GASC, CEP, DNE, etc.)
 - **Spatial Network Support**: Geographic/coordinate-based algorithms (GA-SNDHC, Circle Model, Region Centrality)
 - **Modular Design**: Mix and match selectors, operators, and evaluators
 - **Production Ready**: Optimized for networks from 10s to 100k+ nodes
@@ -71,6 +71,7 @@ print(f"Removed nodes: {removed_nodes}")
 - **GDM** (2021): First ML approach using Graph Attention Networks
 - **EntanglementCentrality** (2023): Physics-based functional dismantling
 - **BPDH** (2024): Higher-order structure dismantling (edge-based)
+- **MHRL / AMH** (2025): Reinforcement learning-enhanced meta-heuristic - **Novel approach**
 
 #### Classical & Spectral
 - **GND / GNDR** (2019): Spectral bisection with cost support
@@ -94,13 +95,20 @@ For networks with geographic coordinates (`pos` attribute):
 
 ### Edge Selection
 
-- **BPDH / BPDH_Accurate**: k-core and higher-order structure elimination
+- **CEP** (2026): Community-based edge percolation - **State-of-the-art edge dismantling**
+- **BPDH / BPDH_Accurate** (2024): k-core and higher-order structure elimination
 - **SHEAR**: Deep learning edge selector
 - **PathAttack**: Optimal path-based cutting
 
+### Directed Network Algorithms
+
+For directed networks (use `nx.DiGraph`):
+
+- **DNE / DNE_MF** (2025): Directed node entanglement with random walk dynamics - **First directed network algorithm**
+
 ## Examples
 
-The `examples/` directory contains 8 comprehensive tutorials:
+The `examples/` directory contains 11 comprehensive tutorials:
 
 ```bash
 python examples/01_basic_node_selection.py      # Degree, Betweenness, CoreHD
@@ -111,6 +119,9 @@ python examples/05_spatial_networks.py          # Geographic networks
 python examples/06_machine_learning_methods.py  # GDM, GASC
 python examples/07_advanced_heuristics.py       # CI, EI, MinSum
 python examples/08_edge_selection_methods.py    # Edge removal strategies
+python examples/09_edge_selection_cep.py        # CEP community-based edge percolation
+python examples/10_directed_networks_dne.py     # DNE for directed networks
+python examples/11_meta_heuristic_mhrl.py       # MHRL reinforcement learning
 ```
 
 See [`examples/README.md`](examples/README.md) for detailed algorithm selection guide.
