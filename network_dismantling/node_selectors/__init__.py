@@ -122,8 +122,10 @@ from .domirank import DomiRank
 from .fitness_centrality import FitnessCentrality
 from .community_bridge import CommunityBridge
 from .distance_critical import DistanceCriticalNodes
+from .spr import SPR
 
 __all__ = [
+    "SPR",
     "DistanceCriticalNodes",
     "CommunityBridge",
     "FitnessCentrality",

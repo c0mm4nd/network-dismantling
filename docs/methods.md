@@ -184,3 +184,9 @@ The AAMAS extended abstract proposes a game-theoretic ranking. This implementati
 [Zhang et al. (2023)](https://doi.org/10.1145/3543507.3583233) · [Implementation](../network_dismantling/node_selectors/dcrs.py) · [Tests](../tests/test_dcrs.py)
 
 The WWW 2023 selector combines diffusion on the original graph with a second graph linking nodes with similar features. It trains on the input at selection time, using degree features by default. The dense similarity and loss matrices limit graph size. Use `DCRSSelector(epochs=1, device="cpu")` for a smoke test.
+
+### SPR
+
+[Zhou et al. (2026)](https://doi.org/10.1038/s42005-026-02601-y) · [Implementation](../network_dismantling/node_selectors/spr.py) · [Tests](../tests/test_spr.py)
+
+This CPU adaptation learns a static ranking on the input graph. It combines eight node features, recursive egonet features clustered by NMF, learned role filters and attention over vertices, edges and triangles. Training uses Eq. 12 on closed neighborhoods. Compared with the [research code](https://github.com/zhouwn/spr/tree/104e2b7aed0a787ec426d968deb79d4769f87a4e), this version fixes the role cap, uses second-degree filters and a fixed epoch budget, and omits dataset-specific tuning. Exact betweenness and triangle enumeration favor small graphs. The published scores have not been reproduced here.
