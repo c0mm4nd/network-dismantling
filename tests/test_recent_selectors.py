@@ -6,13 +6,14 @@ import pytest
 import torch
 
 from network_dismantling import NetworkDismantler
+from network_dismantling.directed import TAD
 from network_dismantling.node_selectors import LGDNA, MIND
 from network_dismantling.operators import NodeRemovalOperator
 
 
-@pytest.mark.parametrize("selector", [LGDNA(), MIND()])
+@pytest.mark.parametrize("selector", [LGDNA(), MIND(), TAD()])
 def test_selector_contract(selector):
-    directed = False
+    directed = isinstance(selector, TAD)
     graph = nx.path_graph(["left", 7, ("middle", 1), -2, "right"])
     if directed:
         graph = graph.to_directed()
@@ -86,3 +87,26 @@ def test_mind_threshold_only_counts_selected_nodes():
     assert removed == [0]
     assert len(after) == 11 and "isolate" in after
     assert len(MIND().select(graph, 6)) == 6
+
+
+def test_tad_back_links_and_independent_components():
+    graph = nx.DiGraph([(0, 1), (1, 2), (2, 0), (0, 2), (3, 4)])
+    graph.add_node(5)
+    # h = (0, 0.2, 0.4) up to a shift, so 2 -> 0 is the only backward arc.
+    assert TAD.scores(graph) == pytest.approx(
+        {0: 1.96, 1: 0, 2: 1.96, 3: 0, 4: 0, 5: 0}
+    )
+    assert TAD().select(graph, 2) == [0, 2]
+    # Equal heights do not satisfy the strict inequality.
+    assert not any(TAD.scores(nx.cycle_graph(5, create_using=nx.DiGraph)).values())
+
+
+def test_tad_matches_dense_least_squares():
+    graph = nx.gnp_random_graph(25, 0.2, seed=19, directed=True)
+    a = nx.to_numpy_array(graph)
+    laplacian = np.diag(a.sum(0) + a.sum(1)) - a - a.T
+    h = np.linalg.lstsq(laplacian, a.sum(0) - a.sum(1), rcond=None)[0]
+    drop = h[:, None] - h[None, :]
+    contributions = a * (drop > 1e-10) * (1 + drop) ** 2
+    expected = contributions.sum(0) + contributions.sum(1)
+    assert list(TAD.scores(graph).values()) == pytest.approx(expected)
