@@ -136,3 +136,9 @@ DomiRank(competition=0.5) uses half the stability limit set by the smallest adja
 [Servedio et al. (2025)](https://doi.org/10.1088/2632-072x/ada845) · [Implementation](../network_dismantling/node_selectors/fitness_centrality.py) · [Tests](../tests/test_fitness_centrality.py)
 
 Starting at one, each node updates its fitness to 0.01 plus the sum of reciprocal neighbor fitnesses until every relative change is below 1%. Set `adaptive=True` to refit after each removal. Nonconvergence raises a NetworkX exception.
+
+### LaplacianEdgeDismantling
+
+[Osat et al. (2023)](https://doi.org/10.1103/physrevresearch.5.013076) · [Implementation](../network_dismantling/edge_selectors/laplacian_edge.py) · [Tests](../tests/test_laplacian_edge.py)
+
+This is the Laplacian eigenmap variant for bond percolation. Each split groups nodes by the sign of the Fiedler vector and shuffles the crossing edges. The budget may end partway through a split. The optional postprocessing step is omitted.

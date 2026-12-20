@@ -160,8 +160,10 @@ from .eigen_score import EigenScoreCutSelector
 from .naive import NaiveEdgeCutSelector
 from .bpdh import BPDH, BPDH_Accurate, HigherOrderMetrics
 from .cep import CEP
+from .laplacian_edge import LaplacianEdgeDismantling
 
 __all__ = [
+    "LaplacianEdgeDismantling",
     "EdgeSelector",
     "GirvanNewman",
     "SHEARSelector",
