@@ -14,6 +14,7 @@ from network_dismantling.node_selectors import (
     AdaptiveDegree,
     Betweenness,
     Degree,
+    NetShield,
 )
 from network_dismantling.operators import EdgeRemovalOperator, NodeRemovalOperator
 
@@ -24,6 +25,7 @@ from network_dismantling.operators import EdgeRemovalOperator, NodeRemovalOperat
         AdaptiveDegree(),
         AdaptiveBetweenness(),
         APTA(),
+        NetShield(),
         GirvanNewman(),
     ],
 )
@@ -90,3 +92,26 @@ def test_apta_matches_brute_force_on_small_connected_graphs():
                 scores[node] = max(map(len, parts))
         expected = [min(scores, key=scores.__getitem__)] if scores else []
         assert APTA().select(graph, 1) == expected
+
+
+def test_netshield_matches_dense_shield_value():
+    graph = nx.karate_club_graph()
+    adjacency = nx.to_numpy_array(graph, weight=None)
+    values, vectors = np.linalg.eigh(adjacency)
+    u = vectors[:, -1]
+
+    def shield(nodes):
+        overlap = adjacency[np.ix_(nodes, nodes)]
+        return 2 * values[-1] * (u[nodes] @ u[nodes]) - u[nodes] @ overlap @ u[nodes]
+
+    selected = []
+    for node in NetShield().select(graph, 8):
+        best = max(shield(selected + [v]) for v in graph if v not in selected)
+        selected.append(node)
+        assert shield(selected) == pytest.approx(best)
+
+
+def test_netshield_penalizes_adjacent_choices():
+    assert NetShield().select(nx.cycle_graph(6), 3) == [0, 2, 4]
+    assert NetShield().select(nx.empty_graph(4), 2) == [0, 1]
+    assert NetShield().select(nx.star_graph(8), 1) == [0]
