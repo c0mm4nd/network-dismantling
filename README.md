@@ -33,33 +33,20 @@ pip install -e .
 ```python
 import networkx as nx
 from network_dismantling import NetworkDismantler
-from network_dismantling.node_selectors import GASC_BA, GND, Degree
+from network_dismantling.node_selectors import Degree
 from network_dismantling.operators import NodeRemovalOperator
+from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric, RelativeChangeStrategy
 
-# Create network
 G = nx.karate_club_graph()
-
-# Option 1: State-of-the-art deep learning (best quality)
-dismantler = NetworkDismantler(
-    selector=GASC_BA(),              # or GASC_CM(G) for better accuracy
-    operator=NodeRemovalOperator()
-)
-
-# Option 2: Fast spectral method (good quality)
-dismantler = NetworkDismantler(
-    selector=GND(use_reinsertion=True),
-    operator=NodeRemovalOperator()
-)
-
-# Option 3: Fastest baseline
-dismantler = NetworkDismantler(
-    selector=Degree(),
-    operator=NodeRemovalOperator()
-)
-
-# Execute dismantling
-G_dismantled, removed_nodes = dismantler.dismantle(G, num_elements=5)
+dismantler = NetworkDismantler(Degree(), NodeRemovalOperator())
+dismantled_graph, removed_nodes = dismantler.dismantle(G, num_elements=5)
 print(f"Removed nodes: {removed_nodes}")
+
+# Evaluate the result
+evaluator = DismantlingEvaluator([LCCSizeMetric()], strategy=RelativeChangeStrategy())
+results = evaluator.evaluate(G, dismantled_graph)
+print(f"LCC size change: {results['LCC Size']:+.2%}")
+print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 ```
 
 ## Algorithm Catalog
@@ -178,31 +165,18 @@ dismantler = NetworkDismantler(MySelector(), NodeRemovalOperator())
 ## Evaluation
 
 ```python
-from network_dismantling.evaluators import (
-    DismantlingEvaluator, LCCSizeMetric, GlobalEfficiencyMetric
+from network_dismantling.evaluators import GlobalEfficiencyMetric
+from network_dismantling.node_selectors import GND
+
+# Continue from Quick Start. A negative relative change means a decrease.
+evaluator = DismantlingEvaluator(
+    [LCCSizeMetric(), GlobalEfficiencyMetric()], strategy=RelativeChangeStrategy()
 )
-
-# Set up metrics
-evaluator = DismantlingEvaluator([
-    LCCSizeMetric(),
-    GlobalEfficiencyMetric()
-])
-
-# Compare strategies
-from network_dismantling.node_selectors import GASC_BA, GND, Degree
-
-dismantlers = {
-    'GASC-BA': NetworkDismantler(GASC_BA(), NodeRemovalOperator()),
-    'GND': NetworkDismantler(GND(), NodeRemovalOperator()),
-    'Degree': NetworkDismantler(Degree(), NodeRemovalOperator()),
-}
-
-results = DismantlingEvaluator.compare_strategies(
-    G, list(dismantlers.values()), num_nodes_to_remove=5, evaluator=evaluator
-)
-
-for strategy, metrics in results.items():
-    print(f"{strategy}: {metrics}")
+for selector in (Degree(), GND()):
+    dismantler = NetworkDismantler(selector, NodeRemovalOperator())
+    after, _ = dismantler.dismantle(G, num_elements=5)
+    metrics = evaluator.evaluate(G, after)
+    print(type(selector).__name__, {name: f"{value:+.2%}" for name, value in metrics.items()})
 ```
 
 ## Architecture
