@@ -106,3 +106,9 @@ CIDR reorders a collective influence candidate set by the number of nodes reconn
 [Schmidt et al. (2019)](https://doi.org/10.1103/physreve.99.022310) · [Implementation](../network_dismantling/node_selectors/weak_neighbor.py) · [Tests](../tests/test_weak_neighbor.py)
 
 WeakNeighbor maximizes degree minus mean neighbor degree within the residual k-core. It stops when the core disappears. This targets core destruction and can return fewer nodes than requested.
+
+### MultiplexHDA
+
+[Osat et al. (2017)](https://doi.org/10.1038/s41467-017-01442-2) · [Implementation](../network_dismantling/node_selectors/multiplex_hda.py) · [Tests](../tests/test_multiplex_hda.py)
+
+MultiplexHDA(second_layer) implements the adaptive degree-product variant in Supplementary Note 1, one removal per round. Use the same labels on both layers. NodeRemovalOperator applies to the first layer. Apply the returned labels to a copy of the second layer to obtain its residual graph.

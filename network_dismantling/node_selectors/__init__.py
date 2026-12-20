@@ -115,8 +115,10 @@ from .mhrl import MHRL, AMH
 from .collapsed_core import CollapsedCore
 from .cidr import CIDR
 from .weak_neighbor import WeakNeighbor
+from .multiplex_hda import MultiplexHDA
 
 __all__ = [
+    "MultiplexHDA",
     "WeakNeighbor",
     "CIDR",
     "CollapsedCore",
