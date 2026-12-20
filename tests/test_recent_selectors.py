@@ -6,11 +6,11 @@ import pytest
 import torch
 
 from network_dismantling import NetworkDismantler
-from network_dismantling.node_selectors import LGDNA
+from network_dismantling.node_selectors import LGDNA, MIND
 from network_dismantling.operators import NodeRemovalOperator
 
 
-@pytest.mark.parametrize("selector", [LGDNA()])
+@pytest.mark.parametrize("selector", [LGDNA(), MIND()])
 def test_selector_contract(selector):
     directed = False
     graph = nx.path_graph(["left", 7, ("middle", 1), -2, "right"])
@@ -59,3 +59,30 @@ def test_lgdna_matches_dynamic_matrix_formulation(rule):
 def test_invalid_options():
     with pytest.raises(ValueError):
         LGDNA("unknown")
+    with pytest.raises(ValueError):
+        MIND(target_fraction=-0.1)
+
+
+def test_mind_published_policy():
+    # Single-graph SACPolicy logits from the authors' mind.ckpt for path_graph(7).
+    state = torch.random.get_rng_state()
+    selector = MIND()
+    with torch.inference_mode():
+        logits = selector.policy(nx.path_graph(7))
+    expected = [-69.513626, -36.195145, -30.225557, -41.160675]
+    torch.testing.assert_close(
+        logits, torch.tensor(expected + expected[-2::-1]), rtol=1e-4, atol=1e-4
+    )
+    assert selector.select(nx.karate_club_graph(), 3) == [32, 33, 1]
+    assert torch.equal(state, torch.random.get_rng_state())
+
+
+def test_mind_threshold_only_counts_selected_nodes():
+    graph = nx.star_graph(10)
+    graph.add_node("isolate")
+    after, removed = NetworkDismantler(
+        MIND(target_fraction=0.1), NodeRemovalOperator()
+    ).dismantle(graph, 6)
+    assert removed == [0]
+    assert len(after) == 11 and "isolate" in after
+    assert len(MIND().select(graph, 6)) == 6

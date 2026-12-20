@@ -100,6 +100,7 @@ from .adaptive import AdaptiveDegree, AdaptiveBetweenness
 from .apta import APTA
 from .netshield import NetShield
 from .lgdna import LGDNA
+from .mind import MIND
 from .basic import BruteForce
 from .centrality import Betweenness, Degree
 from .gdm import GDM, CoreGDM
@@ -120,6 +121,7 @@ __all__ = [
     "APTA",
     "NetShield",
     "LGDNA",
+    "MIND",
     "BruteForce",
     "Betweenness",
     "Degree",
