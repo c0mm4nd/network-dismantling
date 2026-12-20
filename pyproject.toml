@@ -30,10 +30,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/njublockchain/network-dismantling"
+Homepage = "https://github.com/c0mm4nd/network-dismantling"
 Documentation = "https://network-dismantling.readthedocs.io/"
-Repository = "https://github.com/njublockchain/network-dismantling"
-Issues = "https://github.com/njublockchain/network-dismantling/issues"
+Repository = "https://github.com/c0mm4nd/network-dismantling"
+Issues = "https://github.com/c0mm4nd/network-dismantling/issues"
 
 [project.optional-dependencies]
 dev = [

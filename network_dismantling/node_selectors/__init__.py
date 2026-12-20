@@ -98,6 +98,7 @@ from .min_sum import MinSum
 from .dcrs import DCRSSelector
 from .gasc import GASC_BA, GASC_CM
 from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrality
+from .mhrl import MHRL, AMH
 
 __all__ = [
     "BruteForce",
@@ -116,4 +117,6 @@ __all__ = [
     "GASC_CM",
     "EntanglementCentrality",
     "MultiscaleEntanglementCentrality",
+    "MHRL",
+    "AMH",
 ]

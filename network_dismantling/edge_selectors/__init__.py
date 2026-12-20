@@ -158,6 +158,7 @@ from .pathattack import PathAttackLPSelector, PathAttackGreedySelector
 from .eigen_score import EigenScoreCutSelector
 from .naive import NaiveEdgeCutSelector
 from .bpdh import BPDH, BPDH_Accurate, HigherOrderMetrics
+from .cep import CEP
 
 __all__ = [
     "EdgeSelector",
@@ -169,4 +170,5 @@ __all__ = [
     "BPDH",
     "BPDH_Accurate",
     "HigherOrderMetrics",
+    "CEP",
 ]
