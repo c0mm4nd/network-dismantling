@@ -119,8 +119,10 @@ from .multiplex_hda import MultiplexHDA
 from .collapsed_truss import CollapsedTruss
 from .nirm import NIRM
 from .domirank import DomiRank
+from .fitness_centrality import FitnessCentrality
 
 __all__ = [
+    "FitnessCentrality",
     "DomiRank",
     "NIRM",
     "CollapsedTruss",

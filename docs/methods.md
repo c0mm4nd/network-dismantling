@@ -130,3 +130,9 @@ Download the [authors’ one-pass checkpoint](https://raw.githubusercontent.com/
 [Engsig et al. (2024)](https://doi.org/10.1038/s41467-023-44257-0) · [Implementation](../network_dismantling/node_selectors/domirank.py) · [Tests](../tests/test_domirank.py)
 
 DomiRank(competition=0.5) uses half the stability limit set by the smallest adjacency eigenvalue. The static ranking solves `(I + σA)x = σA1` on the unweighted graph. The paper also explores tuning competition against a removal curve. Here the caller chooses the fraction.
+
+### FitnessCentrality
+
+[Servedio et al. (2025)](https://doi.org/10.1088/2632-072x/ada845) · [Implementation](../network_dismantling/node_selectors/fitness_centrality.py) · [Tests](../tests/test_fitness_centrality.py)
+
+Starting at one, each node updates its fitness to 0.01 plus the sum of reciprocal neighbor fitnesses until every relative change is below 1%. Set `adaptive=True` to refit after each removal. Nonconvergence raises a NetworkX exception.
