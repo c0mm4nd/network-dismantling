@@ -3,25 +3,14 @@
 [![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A comprehensive Python framework for network dismantling with state-of-the-art algorithms from basic centrality to deep learning methods.
+Use NetworkX graphs to study how removing nodes or edges changes connectivity. A **selector** chooses what to remove, an **operator** applies the changes to a graph copy, and an **evaluator** measures the result.
 
-> **Note**: All implementations are based on published papers and publicly available code. Contributions and corrections are welcome via PR.
-
-## Features
-
-- **24+ Algorithms**: From basic centrality to state-of-the-art deep learning (GASC, CEP, DNE, etc.)
-- **Spatial Network Support**: Geographic/coordinate-based algorithms (GA-SNDHC, Circle Model, Region Centrality)
-- **Modular Design**: Mix and match selectors, operators, and evaluators
-- **Production Ready**: Optimized for networks from 10s to 100k+ nodes
-- **PyTorch Integration**: Neural network-based strategies (GAT, GNN, DQN)
+Start with the [working example](#quick-start), browse the [papers and implementations](#algorithm-catalog), or run the [comparison on a barbell graph](examples/12_classical_selectors.py).
 
 ## Installation
 
-```bash
-pip install network-dismantling
-```
+Install from source to get the selectors documented here. Python 3.12 is a tested option.
 
-Or from source:
 ```bash
 git clone https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
@@ -46,137 +35,139 @@ print(f"Removed nodes: {removed_nodes}")
 evaluator = DismantlingEvaluator([LCCSizeMetric()], strategy=RelativeChangeStrategy())
 results = evaluator.evaluate(G, dismantled_graph)
 print(f"LCC size change: {results['LCC Size']:+.2%}")
-print(f"Removed nodes: {results['Removed Nodes']:.2%}")
+print(f"Fraction removed: {results['Removed Nodes']:.2%}")
+```
+
+The largest connected component (LCC) shrinks from 34 to 8 nodes. The evaluator reports a signed change of `-76.47%` and a removed fraction of `14.71%`. The `.2%` format converts each fraction to a percentage once.
+
+To cut an edge while preserving all nodes, pair an edge selector with `EdgeRemovalOperator`.
+
+```python
+import networkx as nx
+from network_dismantling import NetworkDismantler
+from network_dismantling.edge_selectors import GirvanNewman
+from network_dismantling.operators import EdgeRemovalOperator
+
+graph = nx.barbell_graph(5, 0)
+dismantler = NetworkDismantler(GirvanNewman(), EdgeRemovalOperator())
+after, cuts = dismantler.dismantle(graph, num_elements=1)
+print(cuts, sorted(map(len, nx.connected_components(after))))  # [(4, 5)] [5, 5]
 ```
 
 ## Algorithm Catalog
 
-### Node Selection Algorithms
+[Download the BibTeX references](docs/references.bib). Each row links a paper to the relevant Python classes. The implementations adapt the methods to a removal budget, so check the objective and stopping rule before comparing scores.
 
-#### State-of-the-Art (2023-2025)
-- **GASC-BA / GASC-CM** (2025): Graph Attention with shortcut connections - **Best quality**
-- **GDM** (2021): First ML approach using Graph Attention Networks
-- **EntanglementCentrality** (2023): Physics-based functional dismantling
-- **BPDH** (2024): Higher-order structure dismantling (edge-based)
-- **MHRL / AMH** (2025): Reinforcement learning-enhanced meta-heuristic - **Novel approach**
+### Classical methods and their objectives
 
-#### Classical & Spectral
-- **GND / GNDR** (2019): Spectral bisection with cost support
-- **CoreHD** (2016): Fast 2-core based heuristic
-- **MinSum** (2016): Three-stage belief propagation
-- **CollectiveInfluence**: Non-local influence measure
-- **Degree / Betweenness**: Fast centrality baselines
+The six selectors in this table work on simple undirected graphs without self-loops. They ignore edge weights and leave the input graph unchanged. The citation counts link to Crossref records and reflect `is-referenced-by-count` on 2026-12-20. Counts vary by index and date.
 
-#### Deep Learning
-- **FINDER**: DQN-based reinforcement learning
-- **GASC_BA**: Fast, pre-trained on BA networks
-- **GASC_CM**: Network-tailored, best accuracy
+| Paper | Citations | Selector | What it selects |
+|---|---:|---|---|
+| Holme et al. (2002), [Attack vulnerability of complex networks](https://doi.org/10.1103/PhysRevE.65.056109) · [preprint](https://arxiv.org/abs/cond-mat/0202410) | [1,597](https://api.crossref.org/works/10.1103/PhysRevE.65.056109) | [`AdaptiveDegree`, `AdaptiveBetweenness`](network_dismantling/node_selectors/adaptive.py) | Recompute degree (RD) or shortest-path betweenness (RB) after each removal. Use `Degree` and `Betweenness` for a single initial ranking. |
+| Girvan & Newman (2002), [Community structure in social and biological networks](https://doi.org/10.1073/pnas.122653799) · [preprint](https://arxiv.org/abs/cond-mat/0112110) | [12,627](https://api.crossref.org/works/10.1073/pnas.122653799) | [`GirvanNewman`](network_dismantling/edge_selectors/girvan_newman.py) | Cut the edge with the highest betweenness and recalculate. Each cut uses one unit of budget even if the component stays connected. |
+| Cohen et al. (2003), [Efficient immunization strategies for computer networks and populations](https://doi.org/10.1103/PhysRevLett.91.247901) · [preprint](https://arxiv.org/abs/cond-mat/0207387) | [935](https://api.crossref.org/works/10.1103/PhysRevLett.91.247901) | [`AcquaintanceImmunization(seed=42)`](network_dismantling/node_selectors/acquaintance.py) | Sample distinct neighbors nominated by random respondents. This offline implementation scans the original graph to sample the order of first nominations. Isolates cannot be selected. |
+| Tong et al. (2010), [On the vulnerability of large graphs](https://doi.org/10.1109/ICDM.2010.54) · [PDF](https://faculty.cc.gatech.edu/~badityap/papers/netshield-icdm10.pdf) | [100](https://api.crossref.org/works/10.1109/ICDM.2010.54) | [`NetShield`](network_dismantling/node_selectors/netshield.py) | Approximate the drop in adjacency spectral radius. A single leading eigenvector scores nodes, with a penalty for overlap between selected neighbors. On disconnected graphs the score may concentrate on one component. |
+| Tian et al. (2017), [Articulation points in complex networks](https://doi.org/10.1038/ncomms14223) · [preprint](https://arxiv.org/abs/1609.00094) | [101](https://api.crossref.org/works/10.1038/ncomms14223) | [`APTA`](network_dismantling/node_selectors/apta.py) | Split a largest component at the cut vertex that minimizes its largest remaining fragment. Check all tied largest components and stop if none has a cut vertex. |
 
-### Spatial Network Algorithms
+**Choosing a method.** For a quick adaptive baseline, try `AdaptiveDegree`. To study immediate fragmentation, try `APTA`. On a cycle it returns no nodes because any single deletion leaves a connected path. Use `NetShield` when the spectral radius matters. Both betweenness methods repeat a shortest-path computation after every removal, which can dominate runtime.
 
-For networks with geographic coordinates (`pos` attribute):
+### Other node selectors
 
-- **GA-SNDHC** (2026): Genetic algorithm with cost constraints
-- **RegionCentralityRSD/RSE** (2021): Adaptive region selection
-- **DisintegrationCircleModel** (2019): Tabu search optimization
+Import these classes from `network_dismantling.node_selectors`.
 
-### Edge Selection
+| Paper | Selector | Method in this repository |
+|---|---|---|
+| Morone & Makse (2015), [Optimal percolation](https://doi.org/10.1038/nature14604) | `CollectiveInfluence(l=2)` | Combine the node's excess degree with the excess degrees at distance `l`. Recompute after each removal. |
+| Braunstein et al. (2016), [Network dismantling](https://doi.org/10.1073/pnas.1605083113) | `MinSum` | Use message passing to break cycles, split trees and optionally reinsert nodes. Set `num_nodes=0` to let the method choose the set size. |
+| Zdeborová et al. (2016), [Fast and simple decycling and dismantling of networks](https://doi.org/10.1038/srep37954) | `CoreHD` | Prioritize high degree inside the current 2-core. Once only a forest remains, the implementation switches to degree. |
+| Clusella et al. (2016), [Explosive percolation](https://doi.org/10.1103/PhysRevLett.117.208301) | `ExplosiveImmunization` | A simplified batch removal heuristic inspired by explosive immunization. |
+| Ren et al. (2019), [Generalized network dismantling](https://doi.org/10.1073/pnas.1806108116) | `GND(node_costs=costs, use_reinsertion=True)` | Spectral partitioning with a node-to-cost mapping and optional reinsertion. |
+| Fan et al. (2020), [Finding key players](https://doi.org/10.1038/s42256-020-0177-2) | `FINDER` | Learn a sequential node selection policy with a deep Q-network. |
+| Grassia et al. (2021), [Machine learning dismantling](https://doi.org/10.1038/s41467-021-25485-8) | `GDM`, `CoreGDM` | Learn node scores with graph neural networks. CoreGDM adds a core-based variant. |
+| Ghavasieh et al. (2023), [Dismantling information flow](https://doi.org/10.1103/PhysRevResearch.5.013084) | `EntanglementCentrality`, `MultiscaleEntanglementCentrality` | Assess changes in diffusion using network entropy at one or more time scales. |
+| Hong et al. (2025), [Structural vulnerability](https://doi.org/10.1016/j.chaos.2025.116148) | `GASC_BA`, `GASC_CM` | Train attention networks with shortcut connections using synthetic graphs. Both constructors start training. |
+| Wu et al. (2025), [Reinforcement learning and meta-heuristics](https://doi.org/10.1088/2632-072X/adfff1) | `AMH`, `MHRL` | Search over removal sequences using adaptive operator selection or Q-learning. |
 
-- **CEP** (2026): Community-based edge percolation - **State-of-the-art edge dismantling**
-- **BPDH / BPDH_Accurate** (2024): k-core and higher-order structure elimination
-- **SHEAR**: Deep learning edge selector
-- **PathAttack**: Optimal path-based cutting
+### Edges, directed graphs and spatial networks
 
-### Directed Network Algorithms
+| Input and module | Selector | Paper and objective |
+|---|---|---|
+| Edges · `edge_selectors` | `BPDH`, `BPDH_Accurate` | [Peng et al. (2024)](https://doi.org/10.3390/e26030248) study higher-order dismantling. These implementations use k-cores as a proxy. |
+| Edges · `edge_selectors` | `CEP` | [Wu et al. (2026)](https://doi.org/10.1016/j.ipm.2025.104295) use community structure to guide edge percolation. |
+| `nx.DiGraph` · `directed` | `DNE`, `DNE_MF` | [Wu et al. (2025)](https://doi.org/10.1016/j.chaos.2025.116404) model directed information flow across time scales. |
+| Node coordinates · `spatial` | `DisintegrationCircleModel` | [Deng et al. (2019)](https://doi.org/10.1063/1.5093201) place removal circles using tabu search. |
+| Node coordinates · `spatial` | `RegionCentralityRSD`, `RegionCentralityRSE` | [Wang et al. (2021)](https://doi.org/10.1063/5.0046731) recalculate degree or edge sums in candidate regions. |
+| Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |
 
-For directed networks (use `nx.DiGraph`):
-
-- **DNE / DNE_MF** (2025): Directed node entanglement with random walk dynamics - **First directed network algorithm**
+Also available in [edge_selectors](network_dismantling/edge_selectors/) are `SHEARSelector`, `PathAttackLPSelector`, `PathAttackGreedySelector`, `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
 
 ## Examples
 
-The `examples/` directory contains 11 comprehensive tutorials:
+Run [the selector comparison](examples/12_classical_selectors.py) after installation.
 
 ```bash
-python examples/01_basic_node_selection.py      # Degree, Betweenness, CoreHD
-python examples/02_advanced_gnd.py              # GND with custom costs
-python examples/03_entanglement_centrality.py   # Physics-based methods
-python examples/04_edge_selection_bpdh.py       # Higher-order structures
-python examples/05_spatial_networks.py          # Geographic networks
-python examples/06_machine_learning_methods.py  # GDM, GASC
-python examples/07_advanced_heuristics.py       # CI, EI, MinSum
-python examples/08_edge_selection_methods.py    # Edge removal strategies
-python examples/09_edge_selection_cep.py        # CEP community-based edge percolation
-python examples/10_directed_networks_dne.py     # DNE for directed networks
-python examples/11_meta_heuristic_mhrl.py       # MHRL reinforcement learning
+python examples/12_classical_selectors.py
 ```
 
-See [`examples/README.md`](examples/README.md) for detailed algorithm selection guide.
+On two five-node cliques joined by a three-node path, static betweenness removes the three path nodes. Adaptive betweenness removes the middle node first, then one node from each side. The largest connected component (LCC) ends up with five nodes for the static ranking and four for the adaptive ranking. This example illustrates why recalculation can matter.
 
-## Performance Guide
-
-| Network Size | Best Choice | Alternative | Speed |
-|--------------|-------------|-------------|-------|
-| < 100 nodes | GASC-CM | GND + reinsertion | Seconds |
-| 100-1K nodes | GASC-BA, GDM | CoreHD | Fast |
-| 1K-10K nodes | GND, CoreHD | CollectiveInfluence | Fast |
-| > 10K nodes | Degree, CoreHD | CollectiveInfluence | Very fast |
-
-**Special Cases**:
-- **Cost constraints**: GND with custom `node_costs`, GA-SNDHC (spatial)
-- **Information flow disruption**: EntanglementCentrality
-- **Higher-order structures (cliques)**: BPDH, BPDH_Accurate
-- **Spatial networks**: GA-SNDHC, RegionCentralityRSD
+See the [examples directory](examples/README.md) for tutorials on learned methods, spatial networks and edge selection.
 
 ## Spatial Networks Example
 
 ```python
+import networkx as nx
 from network_dismantling.spatial import GA_SNDHC
 
-# Network with coordinates (e.g., nx.random_geometric_graph)
-G = nx.random_geometric_graph(200, 0.125)
-
-# Genetic algorithm with cost constraints
+spatial_graph = nx.random_geometric_graph(100, 0.15, seed=42)
 selector = GA_SNDHC(
-    num_circles=10,
-    radius=0.02,
-    cost_parameter_p=1.0,      # c_i = degree^p
-    cost_constraint_alpha=0.5   # Budget: 50% of total cost
+    num_circles=5, radius=0.05, grid_size=20, num_generations=10,
+    cost_parameter_p=1.0, cost_constraint_alpha=0.5,
 )
-
-nodes_to_remove = selector.select(G, num_nodes=50)
+nodes_to_remove = selector.select(spatial_graph, num_nodes=15)
 ```
 
 ## Custom Algorithms
 
 ```python
+import networkx as nx
+from network_dismantling import NetworkDismantler
 from network_dismantling.node_selectors import NodeSelector
+from network_dismantling.operators import NodeRemovalOperator
 
-class MySelector(NodeSelector):
+class Closeness(NodeSelector):
     def select(self, G, num_nodes):
-        # Your algorithm here
-        scores = {node: custom_score(G, node) for node in G.nodes()}
-        return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
+        scores = nx.closeness_centrality(G)
+        return sorted(scores, key=scores.get, reverse=True)[:max(0, num_nodes)]
 
-# Use it
-dismantler = NetworkDismantler(MySelector(), NodeRemovalOperator())
+dismantler = NetworkDismantler(Closeness(), NodeRemovalOperator())
+after, nodes = dismantler.dismantle(nx.path_graph(5), num_elements=1)
+print(nodes)  # [2]
 ```
 
 ## Evaluation
 
-```python
-from network_dismantling.evaluators import GlobalEfficiencyMetric
-from network_dismantling.node_selectors import GND
+Compare actual removals alongside the changes in both metrics. Relative change uses `(after - before) / before`. For metrics with a zero baseline, use `AbsoluteValueStrategy()` to report post-removal values.
 
-# Continue from Quick Start. A negative relative change means a decrease.
+```python
+import networkx as nx
+from network_dismantling import NetworkDismantler
+from network_dismantling.evaluators import (
+    DismantlingEvaluator, GlobalEfficiencyMetric, LCCSizeMetric, RelativeChangeStrategy,
+)
+from network_dismantling.node_selectors import APTA, AdaptiveDegree, Degree, NetShield
+from network_dismantling.operators import NodeRemovalOperator
+
+G = nx.karate_club_graph()
 evaluator = DismantlingEvaluator(
     [LCCSizeMetric(), GlobalEfficiencyMetric()], strategy=RelativeChangeStrategy()
 )
-for selector in (Degree(), GND()):
+for selector in (Degree(), AdaptiveDegree(), APTA(), NetShield()):
     dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-    after, _ = dismantler.dismantle(G, num_elements=5)
+    after, removed = dismantler.dismantle(G, num_elements=5)
     metrics = evaluator.evaluate(G, after)
-    print(type(selector).__name__, {name: f"{value:+.2%}" for name, value in metrics.items()})
+    print(type(selector).__name__, removed, {k: f"{v:+.2%}" for k, v in metrics.items()})
 ```
 
 ## Architecture
@@ -185,6 +176,7 @@ for selector in (Degree(), GND()):
 network_dismantling/
 ├── node_selectors/     # Node selection algorithms
 ├── edge_selectors/     # Edge selection algorithms
+├── directed/           # Directed networks
 ├── spatial/            # Spatial network algorithms
 ├── operators/          # Removal operations
 ├── evaluators/         # Metrics and evaluation
@@ -195,7 +187,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
 
 ## Contributing
 
-Contributions welcome! Please:
+Contributions are welcome.
+
 1. Fork the repository
 2. Create a feature branch
 3. Add tests for new algorithms
@@ -203,12 +196,14 @@ Contributions welcome! Please:
 
 ```bash
 # Development setup
-pip install -e .[dev]
-pytest tests/
-black network_dismantling/
+pip install -e ".[dev]"
+python -m pytest tests/test_classical_selectors.py
+python -m pytest tests/
 ```
 
 ## Citation
+
+Please cite the [original papers](docs/references.bib) for the methods used in your study.
 
 ```bibtex
 @software{network_dismantling_framework,
@@ -219,23 +214,9 @@ black network_dismantling/
 }
 ```
 
-## References
-
-Key papers implemented:
-- **GASC** (Hong et al. 2025): GAT with shortcut connections
-- **EntanglementCentrality** (Ghavasieh et al. 2023): von Neumann entropy
-- **GDM** (Grassia et al. 2021): Graph Attention Networks
-- **GND** (Ren et al. 2019): Spectral bisection
-- **CoreHD** (Zdeborová et al. 2016): 2-core decomposition
-- **MinSum** (Braunstein et al. 2016): Belief propagation
-- **BPDH** (Peng et al. 2024): Higher-order structure dismantling
-- **Spatial algorithms** (Deng, Wu et al. 2019-2026): Geographic networks
-
-Full references in individual algorithm docstrings.
-
 ## License
 
-MIT License - see [LICENSE](LICENSE) file.
+[MIT](https://opensource.org/licenses/MIT)
 
 ## Maintainers
 

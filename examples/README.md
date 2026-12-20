@@ -1,12 +1,12 @@
 # Network Dismantling Examples
 
-This directory contains practical examples demonstrating various network dismantling algorithms. Each example is self-contained and can be run after installing the package via `pip install network-dismantling`.
+This directory contains practical examples demonstrating various network dismantling algorithms. Each example is self-contained and can be run after installing the package from the repository root with `pip install -e .`.
 
 ## Quick Start
 
 ```bash
 # Install the package
-pip install network-dismantling
+pip install -e .
 
 # Run any example
 python examples/01_basic_node_selection.py
@@ -112,6 +112,16 @@ Edge-based dismantling strategies:
 **Note**: Generally less effective than node removal
 
 ---
+
+### 9–11. Community, directed and search methods
+
+- [Community edge percolation](09_edge_selection_cep.py) explores cuts between communities.
+- [Directed networks](10_directed_networks_dne.py) compares DNE and its mean-field approximation.
+- [Meta-heuristics](11_meta_heuristic_mhrl.py) compares MHRL and AMH.
+
+### 12. [Classical selectors](12_classical_selectors.py)
+
+Compare static and adaptive centralities, APTA, NetShield and seeded acquaintance immunization on a barbell graph. The final example cuts one edge with Girvan–Newman. Read the lists of removals alongside the signed change in largest component size.
 
 ## Algorithm Selection Guide
 

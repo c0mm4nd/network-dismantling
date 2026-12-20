@@ -15,8 +15,8 @@ Core Components
 
 2. **Evaluation Strategies**
    - Define how to compare metric differences between original and dismantled networks
-   - `RelativeChangeStrategy`: Calculate relative change percentages
-   - `AbsoluteValueStrategy`: Calculate absolute numerical differences
+   - `RelativeChangeStrategy`: Calculate signed fractional changes
+   - `AbsoluteValueStrategy`: Report post-removal values
 
 3. **Dismantling Evaluator**
    - Unified evaluation interface and strategy comparison functionality
@@ -40,13 +40,13 @@ Evaluation Strategies Detail
 ---------------------------
 
 **Relative Change Strategy (RelativeChangeStrategy)**
-- Formula: (original_value - dismantled_value) / original_value * 100%
+- Formula: (dismantled_value - original_value) / original_value
 - Suitable for comparing dismantling effects across different network scales
-- Results in percentages, convenient for cross-network comparison
+- A decrease is negative. Use the .2% format specifier for percentages.
 
 **Absolute Value Strategy (AbsoluteValueStrategy)**  
-- Formula: |original_value - dismantled_value|
-- Suitable for scenarios focusing on absolute numerical changes
+- Reports the metric on the dismantled graph.
+- Reports the number of removed nodes as a count.
 - Maintains original metric units
 
 Usage Patterns
@@ -85,7 +85,7 @@ evaluator = DismantlingEvaluator(metrics, RelativeChangeStrategy())
 # Execute evaluation
 results = evaluator.evaluate(original_graph, dismantled_graph)
 for metric_name, value in results.items():
-    print(f"{metric_name}: {value:.2f}%")
+    print(f"{metric_name}: {value:.2%}")
 ```
 
 **Strategy Comparison:**
