@@ -88,7 +88,7 @@ Import these classes from `network_dismantling.node_selectors`.
 
 [PATHATTACK](../network_dismantling/edge_selectors/pathattack.py) provides `PathAttackLPSelector` and `PathAttackGreedySelector`. [Miller et al. (2021)](https://doi.org/10.1007/978-3-030-86520-7_33) target a specified shortest path by cutting alternative routes. The [2023 extension](https://doi.org/10.1145/3622941) also studies other objectives.
 
-Also available in [edge_selectors](../network_dismantling/edge_selectors/) are `SHEARSelector`, `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
+[`SHEARSelector`](../network_dismantling/edge_selectors/shear.py) learns an edge removal sequence using deep reinforcement learning ([Chen et al., 2023](https://doi.org/10.1016/j.knosys.2023.110562)). Train the model before interpreting its ranking. Other edge baselines include `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
 
 ## Additional methods
 
