@@ -124,3 +124,9 @@ This greedy reference counts vertices lost from the k-truss after each trial del
 [Zhang et al. (2022)](https://doi.org/10.1145/3511808.3557290) · [Implementation](../network_dismantling/node_selectors/nirm.py) · [Tests](../tests/test_nirm.py)
 
 Download the [authors’ one-pass checkpoint](https://raw.githubusercontent.com/JiazhengZhang/NIRM/d6ce63fe5e1cedf50a0baebecc6b2ac3647a70cb/checkpoints/NIRM_onepass.pkl) and pass its local path to `NIRM("NIRM_onepass.pkl")`. This CPU implementation follows the [released inference model](https://github.com/JiazhengZhang/NIRM/tree/d6ce63fe5e1cedf50a0baebecc6b2ac3647a70cb), including its linear feature projection and two-hop ball. It loads the legacy PyG attention weights, computes one ranking and omits training. Weights are external.
+
+### DomiRank
+
+[Engsig et al. (2024)](https://doi.org/10.1038/s41467-023-44257-0) · [Implementation](../network_dismantling/node_selectors/domirank.py) · [Tests](../tests/test_domirank.py)
+
+DomiRank(competition=0.5) uses half the stability limit set by the smallest adjacency eigenvalue. The static ranking solves `(I + σA)x = σA1` on the unweighted graph. The paper also explores tuning competition against a removal curve. Here the caller chooses the fraction.

@@ -118,8 +118,10 @@ from .weak_neighbor import WeakNeighbor
 from .multiplex_hda import MultiplexHDA
 from .collapsed_truss import CollapsedTruss
 from .nirm import NIRM
+from .domirank import DomiRank
 
 __all__ = [
+    "DomiRank",
     "NIRM",
     "CollapsedTruss",
     "MultiplexHDA",
