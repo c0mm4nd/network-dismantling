@@ -116,8 +116,10 @@ from .collapsed_core import CollapsedCore
 from .cidr import CIDR
 from .weak_neighbor import WeakNeighbor
 from .multiplex_hda import MultiplexHDA
+from .collapsed_truss import CollapsedTruss
 
 __all__ = [
+    "CollapsedTruss",
     "MultiplexHDA",
     "WeakNeighbor",
     "CIDR",

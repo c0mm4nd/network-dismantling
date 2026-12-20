@@ -112,3 +112,9 @@ WeakNeighbor maximizes degree minus mean neighbor degree within the residual k-c
 [Osat et al. (2017)](https://doi.org/10.1038/s41467-017-01442-2) · [Implementation](../network_dismantling/node_selectors/multiplex_hda.py) · [Tests](../tests/test_multiplex_hda.py)
 
 MultiplexHDA(second_layer) implements the adaptive degree-product variant in Supplementary Note 1, one removal per round. Use the same labels on both layers. NodeRemovalOperator applies to the first layer. Apply the returned labels to a copy of the second layer to obtain its residual graph.
+
+### CollapsedTruss
+
+[Zhang et al. (2020)](https://doi.org/10.1109/tkde.2018.2880976) · [Implementation](../network_dismantling/node_selectors/collapsed_truss.py) · [Tests](../tests/test_collapsed_truss.py)
+
+This greedy reference counts vertices lost from the k-truss after each trial deletion. It enumerates all candidates without the accelerated pruning of the TKDE implementation.
