@@ -30,6 +30,12 @@ Algorithm Categories
 6. **Min-Sum Selectors** (`min_sum.py`)
    - `MinSum`: Three-stage min-sum algorithm for network dismantling based on Braunstein et al. (2016)
 
+7. **Adaptive and immunization selectors**
+   - `AdaptiveDegree`, `AdaptiveBetweenness`: recompute after each removal
+   - `APTA`: split a largest component at a cut vertex
+   - `AcquaintanceImmunization`: sample distinct neighbor nominations
+   - `NetShield`: approximate spectral radius reduction
+
 Usage Recommendations
 ---------------------
 
@@ -89,6 +95,7 @@ for name, selector in selectors.items():
 """
 
 from .node_selector import NodeSelector
+from .acquaintance import AcquaintanceImmunization
 from .adaptive import AdaptiveDegree, AdaptiveBetweenness
 from .apta import APTA
 from .netshield import NetShield
@@ -106,6 +113,7 @@ from .mhrl import MHRL, AMH
 
 __all__ = [
     "NodeSelector",
+    "AcquaintanceImmunization",
     "AdaptiveDegree",
     "AdaptiveBetweenness",
     "APTA",

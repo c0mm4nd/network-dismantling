@@ -10,6 +10,7 @@ from network_dismantling import NetworkDismantler
 from network_dismantling.edge_selectors import GirvanNewman
 from network_dismantling.node_selectors import (
     APTA,
+    AcquaintanceImmunization,
     AdaptiveBetweenness,
     AdaptiveDegree,
     Betweenness,
@@ -26,6 +27,7 @@ from network_dismantling.operators import EdgeRemovalOperator, NodeRemovalOperat
         AdaptiveBetweenness(),
         APTA(),
         NetShield(),
+        AcquaintanceImmunization(seed=42),
         GirvanNewman(),
     ],
 )
@@ -115,3 +117,18 @@ def test_netshield_penalizes_adjacent_choices():
     assert NetShield().select(nx.cycle_graph(6), 3) == [0, 2, 4]
     assert NetShield().select(nx.empty_graph(4), 2) == [0, 1]
     assert NetShield().select(nx.star_graph(8), 1) == [0]
+
+
+def test_acquaintance_skips_isolates_and_reproduces_nominations():
+    graph = nx.star_graph(4)
+    graph.add_node(5)
+    selector = AcquaintanceImmunization(seed=0)
+    state = random.getstate()
+    selected = selector.select(graph, 10)
+    assert set(selected) == set(range(5))
+    assert selected == selector.select(graph, 10)
+    assert random.getstate() == state
+    assert selector.select(nx.empty_graph(4), 2) == []
+    # Four of five possible respondents nominate the center with certainty.
+    first = [AcquaintanceImmunization(seed=i).select(graph, 1)[0] for i in range(1000)]
+    assert first.count(0) / len(first) == pytest.approx(0.8, abs=0.05)
