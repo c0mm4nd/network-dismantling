@@ -123,6 +123,10 @@ Edge-based dismantling strategies:
 
 Compare static and adaptive centralities, APTA, NetShield and seeded acquaintance immunization on a barbell graph. The final example cuts one edge with Girvan–Newman. Read the lists of removals alongside the signed change in largest component size.
 
+### 13. [Recent methods](13_recent_selectors.py)
+
+Compare three LGD-NA rules and pretrained MIND against adaptive degree on the karate club graph. The directed example then uses TAD to break the cycles in a five-node graph.
+
 ## Algorithm Selection Guide
 
 ### By Network Size
