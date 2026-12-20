@@ -148,3 +148,9 @@ This is the Laplacian eigenmap variant for bond percolation. Each split groups n
 [Musciotto et al. (2023)](https://doi.org/10.1038/s41598-023-40867-2) · [Implementation](../network_dismantling/node_selectors/community_bridge.py) · [Tests](../tests/test_community_bridge.py)
 
 Use the highest external degree within the largest community. The detector runs again after each removal and stops below community size three or when no edges remain. The default is seeded Louvain. Pass a partition function to use another detector such as Leiden.
+
+### DistanceCriticalNodes
+
+[Salemi et al. (2022)](https://doi.org/10.1287/ijoc.2021.1136) · [Implementation](../network_dismantling/node_selectors/distance_critical.py) · [Tests](../tests/test_distance_critical.py)
+
+This exact small-graph solver handles unit costs and unweighted distances. It minimizes the count of remaining pairs within `cutoff` hops. SciPy solves a sequence of mixed integer programs, adding violated path constraints from the residual graph. The output is an optimal set in input order. Solve again for another budget.

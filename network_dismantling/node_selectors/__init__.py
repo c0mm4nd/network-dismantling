@@ -121,8 +121,10 @@ from .nirm import NIRM
 from .domirank import DomiRank
 from .fitness_centrality import FitnessCentrality
 from .community_bridge import CommunityBridge
+from .distance_critical import DistanceCriticalNodes
 
 __all__ = [
+    "DistanceCriticalNodes",
     "CommunityBridge",
     "FitnessCentrality",
     "DomiRank",
