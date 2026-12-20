@@ -1,0 +1,61 @@
+"""Paper-level checks for the 2026 node selectors."""
+
+import networkx as nx
+import numpy as np
+import pytest
+import torch
+
+from network_dismantling import NetworkDismantler
+from network_dismantling.node_selectors import LGDNA
+from network_dismantling.operators import NodeRemovalOperator
+
+
+@pytest.mark.parametrize("selector", [LGDNA()])
+def test_selector_contract(selector):
+    directed = False
+    graph = nx.path_graph(["left", 7, ("middle", 1), -2, "right"])
+    if directed:
+        graph = graph.to_directed()
+    original = graph.copy()
+    assert selector.select(graph, 0) == []
+    assert selector.select(graph, -1) == []
+    assert selector.select(type(graph)(), 1) == []
+    after, selected = NetworkDismantler(selector, NodeRemovalOperator()).dismantle(
+        graph, num_elements=20
+    )
+    assert len(after) == 0
+    assert len(selected) == len(set(selected)) == len(graph)
+    assert selector.select(graph, 2) == selected[:2]
+    assert nx.utils.graphs_equal(graph, original)
+    for invalid in (
+        nx.Graph() if directed else nx.DiGraph(),
+        nx.MultiDiGraph() if directed else nx.MultiGraph(),
+        type(graph)([(1, 1)]),
+    ):
+        with pytest.raises(nx.NetworkXNotImplemented):
+            selector.select(invalid, 1)
+
+
+@pytest.mark.parametrize("rule", ["RA2", "CND", "RA2num"])
+def test_lgdna_matches_dynamic_matrix_formulation(rule):
+    graph = nx.karate_club_graph()
+    selected = LGDNA(rule).select(graph, 9)
+    for node in selected:
+        # ICLR paper, section 4.5, using the binary adjacency matrix.
+        a = nx.to_numpy_array(graph, weight=None)
+        common = a * (a @ a)
+        external = a * (a.sum(axis=1)[:, None] - common - a)
+        numerator = (1 + external) * (1 + external.T)
+        if rule == "CND":
+            numerator = np.ones_like(a)
+        weights = a * numerator
+        if rule != "RA2num":
+            weights /= 1 + common
+        scores = weights.sum(axis=1)
+        assert scores[list(graph).index(node)] == pytest.approx(scores.max())
+        graph.remove_node(node)
+
+
+def test_invalid_options():
+    with pytest.raises(ValueError):
+        LGDNA("unknown")
