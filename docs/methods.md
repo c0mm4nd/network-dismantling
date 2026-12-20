@@ -94,3 +94,9 @@ Also available in [edge_selectors](../network_dismantling/edge_selectors/) are `
 [Zhang et al. (2017)](https://doi.org/10.1609/aaai.v31i1.10482) · [Implementation](../network_dismantling/node_selectors/collapsed_core.py) · [Tests](../tests/test_collapsed_core.py)
 
 GreedyCKC tries every node in the current k-core, choosing the removal that leaves the smallest core. This exact per-step search is intended for small graphs. Vertices peeled as a consequence stay in the graph returned by the removal operator.
+
+### CIDR
+
+[Zhu (2018)](https://doi.org/10.1038/s41598-018-32874-5) · [Implementation](../network_dismantling/node_selectors/cidr.py) · [Tests](../tests/test_cidr.py)
+
+CIDR reorders a collective influence candidate set by the number of nodes reconnected at each insertion. Increasing pool_size above the removal budget also changes membership. The candidate pool replaces the paper’s graph collapse threshold.

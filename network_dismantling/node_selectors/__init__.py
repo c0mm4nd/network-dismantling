@@ -113,8 +113,10 @@ from .gasc import GASC_BA, GASC_CM
 from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrality
 from .mhrl import MHRL, AMH
 from .collapsed_core import CollapsedCore
+from .cidr import CIDR
 
 __all__ = [
+    "CIDR",
     "CollapsedCore",
     "NodeSelector",
     "AcquaintanceImmunization",
