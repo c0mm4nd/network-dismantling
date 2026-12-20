@@ -160,3 +160,9 @@ This exact small-graph solver handles unit costs and unweighted distances. It mi
 [Paudel et al. (2018)](https://doi.org/10.1145/3228332) · [Implementation](../network_dismantling/directed/strong_pair_greedy.py) · [Tests](../tests/test_strong_pair_greedy.py)
 
 This small-graph baseline uses the directed critical node objective. Each trial counts unordered pairs inside all remaining strongly connected components. The selector stops when that count reaches zero. It recomputes components for every candidate and omits the paper’s acceleration techniques.
+
+### TileDamage
+
+[Blagojević et al. (2025)](https://doi.org/10.1038/s42005-025-02228-5) · [Implementation](../network_dismantling/edge_selectors/tile_damage.py) · [Tests](../tests/test_tile_damage.py)
+
+Give each node a 2D or 3D `pos` in the unit box. Straight segments intersect a regular grid with `divisions` cells per axis. Each round selects the cell intersecting the most remaining edges. Use `select_tiles(G, k)` to return all edges in k rounds. Standard `select(G, b)` caps the output at b edges. Cells own their lower boundary and the last cell includes 1. Isolated interior corner contacts are ignored.

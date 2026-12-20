@@ -161,8 +161,10 @@ from .naive import NaiveEdgeCutSelector
 from .bpdh import BPDH, BPDH_Accurate, HigherOrderMetrics
 from .cep import CEP
 from .laplacian_edge import LaplacianEdgeDismantling
+from .tile_damage import TileDamage
 
 __all__ = [
+    "TileDamage",
     "LaplacianEdgeDismantling",
     "EdgeSelector",
     "GirvanNewman",
