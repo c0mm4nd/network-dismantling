@@ -114,8 +114,10 @@ from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrali
 from .mhrl import MHRL, AMH
 from .collapsed_core import CollapsedCore
 from .cidr import CIDR
+from .weak_neighbor import WeakNeighbor
 
 __all__ = [
+    "WeakNeighbor",
     "CIDR",
     "CollapsedCore",
     "NodeSelector",

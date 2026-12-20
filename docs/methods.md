@@ -100,3 +100,9 @@ GreedyCKC tries every node in the current k-core, choosing the removal that leav
 [Zhu (2018)](https://doi.org/10.1038/s41598-018-32874-5) · [Implementation](../network_dismantling/node_selectors/cidr.py) · [Tests](../tests/test_cidr.py)
 
 CIDR reorders a collective influence candidate set by the number of nodes reconnected at each insertion. Increasing pool_size above the removal budget also changes membership. The candidate pool replaces the paper’s graph collapse threshold.
+
+### WeakNeighbor
+
+[Schmidt et al. (2019)](https://doi.org/10.1103/physreve.99.022310) · [Implementation](../network_dismantling/node_selectors/weak_neighbor.py) · [Tests](../tests/test_weak_neighbor.py)
+
+WeakNeighbor maximizes degree minus mean neighbor degree within the residual k-core. It stops when the core disappears. This targets core destruction and can return fewer nodes than requested.
