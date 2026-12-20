@@ -1,10 +1,12 @@
 # Papers and implementations
 
-[README](../README.md#algorithm-catalog) · [BibTeX](references.bib) · [Runnable example](../examples/13_recent_selectors.py)
+[README](../README.md#algorithm-catalog) · [2017–2026 index](coverage.md) · [BibTeX](references.bib) · [Runnable example](../examples/13_recent_selectors.py)
 
 ## 2026 methods
 
-All three selectors accept a removal budget and leave the input graph intact. They use topology only and require simple, loop-free graphs. The comparisons below describe the authors' experiments. The papers use different networks, stopping rules and metrics, so their results do not give a shared ranking.
+LGD-NA, MIND and TAD accept a removal budget and leave the input graph intact. They use topology only and require simple, loop-free graphs. The comparisons below describe the authors' experiments. The papers use different networks, stopping rules and metrics, so their results do not give a shared ranking.
+
+For higher-order networks, see the [SPR adaptation](#spr) below.
 
 ### LGD-NA · ICLR 2026
 

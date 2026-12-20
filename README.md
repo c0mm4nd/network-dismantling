@@ -51,11 +51,16 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 
 ## Algorithm Catalog
 
+[Browse papers by year (2017–2026), venue and implementation status](docs/coverage.md)
+
 ### Node Selection Algorithms
 
 #### State-of-the-Art (2023-2026)
 - **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGDNA` supports RA2, CND and RA2num.
 - **MIND** (AAAI 2026) learns node removal sequences from graph structure without handcrafted features.
+- **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This CPU adaptation trains on the input graph.
+- **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
+- **CommunityBridge** (2023) recomputes communities and ranks external links in the largest one.
 - **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
 - **EntanglementCentrality** (2023): Physics-based functional dismantling
 - **MHRL / AMH** (2025): Reinforcement learning-enhanced meta-heuristic
@@ -66,12 +71,16 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **MinSum** (2016): Three-stage belief propagation
 - **CollectiveInfluence**: Non-local influence measure
 - **Degree / Betweenness** rank nodes once. **AdaptiveDegree / AdaptiveBetweenness** recompute after each removal.
+- **CIDR** refines collective influence by reinsertion. **MultiplexHDA** uses degree products across two layers.
+- **CollapsedCore** and **WeakNeighbor** target the k-core. **CollapsedTruss** targets the k-truss.
+- **DistanceCriticalNodes** minimizes surviving pairs within a hop limit on small graphs.
 - **APTA** splits a largest component at its most disruptive articulation point.
 - **NetShield** targets the adjacency spectral radius. **AcquaintanceImmunization** samples neighbor nominations.
 
 #### Deep Learning
 - **MIND** runs the pretrained policy offline. Use `MIND(target_fraction=0.1)` for the paper’s stopping rule.
-- **GDM** (2021) scores nodes with a graph attention network.
+- **DCRSSelector** (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](docs/methods.md#nirm).
+- **GDM** (2021) scores nodes with a graph attention network. **CoreGDM** (2023) scores the residual 2-core.
 - **FINDER**: DQN-based reinforcement learning
 - **GASC_BA** trains on synthetic Barabási–Albert graphs.
 - **GASC_CM** trains on configuration models tailored to the input graph.
@@ -87,6 +96,9 @@ For networks with geographic coordinates (`pos` attribute):
 ### Edge Selection
 
 - **CEP** (2026) uses community structure to guide edge percolation.
+- **TileDamage** (2025) groups spatial edges by the grid cells they cross.
+- **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
+- **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core.
 - **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH / BPDH_Accurate** (2024): k-core and higher-order structure elimination
 - **SHEAR**: Deep learning edge selector
@@ -97,6 +109,7 @@ For networks with geographic coordinates (`pos` attribute):
 For directed networks (use `nx.DiGraph`):
 
 - **TAD** (Nature Communications 2026) ranks nodes by backward links across trophic levels to fragment the largest strongly connected component.
+- **StrongPairGreedy** minimizes mutually reachable pairs across all strongly connected components.
 - **DNE / DNE_MF** (2025) use directed node entanglement with random walk dynamics.
 
 ## Examples
@@ -234,7 +247,7 @@ black network_dismantling/
 
 ## References
 
-[Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
+[Papers by year](docs/coverage.md) · [Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
 
 - **LGD-NA** (Adler et al., ICLR 2026) — [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html)
 - **MIND** (Tian et al., AAAI 2026) — [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790)
