@@ -86,7 +86,9 @@ Import these classes from `network_dismantling.node_selectors`.
 | Node coordinates · `spatial` | `RegionCentralityRSD`, `RegionCentralityRSE` | [Wang et al. (2021)](https://doi.org/10.1063/5.0046731) recalculate degree or edge sums in candidate regions. |
 | Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |
 
-Also available in [edge_selectors](../network_dismantling/edge_selectors/) are `SHEARSelector`, `PathAttackLPSelector`, `PathAttackGreedySelector`, `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
+[PATHATTACK](../network_dismantling/edge_selectors/pathattack.py) provides `PathAttackLPSelector` and `PathAttackGreedySelector`. [Miller et al. (2021)](https://doi.org/10.1007/978-3-030-86520-7_33) target a specified shortest path by cutting alternative routes. The [2023 extension](https://doi.org/10.1145/3622941) also studies other objectives.
+
+Also available in [edge_selectors](../network_dismantling/edge_selectors/) are `SHEARSelector`, `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
 
 ## Additional methods
 
