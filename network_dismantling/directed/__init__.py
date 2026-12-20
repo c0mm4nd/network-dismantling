@@ -11,12 +11,15 @@ Key Differences from Undirected Networks:
 - Directed path analysis
 
 Available Algorithms:
+- TAD ranks nodes by their participation in backward links across trophic levels.
 - DNE (Directed Node Entanglement): Information flow-based dismantling for directed networks
 """
 
 from .dne import DNE, DNE_MF
+from .tad import TAD
 
 __all__ = [
+    "TAD",
     "DNE",
     "DNE_MF",
 ]
