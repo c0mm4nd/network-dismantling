@@ -149,6 +149,8 @@ class DCRSSelector(NodeSelector):
         self.nfeat = nfeat
         self.nhid = nhid
         self.gamma = gamma
+        if knn < 1:
+            raise ValueError("knn must be positive")
         self.knn = knn
         self.epochs = epochs
         self.lr = lr
@@ -163,11 +165,10 @@ class DCRSSelector(NodeSelector):
         # 使用余弦相似度，与原始实现保持一致
         dist = cosine_similarity(features.cpu().numpy())
         
-        # 获取每个节点的 top-k 邻居（包括自己，所以是 k+1）
-        inds = []
-        for i in range(dist.shape[0]):
-            ind = np.argpartition(dist[i, :], -(self.knn + 1))[-(self.knn + 1):]
-            inds.append(ind)
+        # Exclude self before selecting neighbors, even when features tie.
+        np.fill_diagonal(dist, -np.inf)
+        count = min(self.knn, num_nodes - 1)
+        inds = np.argpartition(-dist, count, axis=1)[:, :count]
 
         rows, cols = [], []
         for i, neighbors in enumerate(inds):
@@ -218,6 +219,12 @@ class DCRSSelector(NodeSelector):
             selected_nodes: 选中的节点列表
         """
         
+        if num_elements <= 0 or not G:
+            return []
+        num_elements = min(num_elements, len(G))
+        if len(G) == 1:
+            return list(G)
+
         # 1. 数据准备
         data = from_networkx(G)
         

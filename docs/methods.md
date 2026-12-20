@@ -178,3 +178,9 @@ The greedy baseline tests every edge of the current k-core, then commits one cut
 [Medya et al. (2020)](https://doi.org/10.65109/cryt3038) · [Implementation](../network_dismantling/edge_selectors/shapley_core_cut.py) · [Tests](../tests/test_shapley_core_cut.py)
 
 The AAMAS extended abstract proposes a game-theoretic ranking. This implementation samples permutations of all edges in the initial k-core. An edge receives the number of vertices peeled when it is removed in each permutation. The ranking uses the mean over samples. It can select redundant edges.
+
+### DCRSSelector
+
+[Zhang et al. (2023)](https://doi.org/10.1145/3543507.3583233) · [Implementation](../network_dismantling/node_selectors/dcrs.py) · [Tests](../tests/test_dcrs.py)
+
+The WWW 2023 selector combines diffusion on the original graph with a second graph linking nodes with similar features. It trains on the input at selection time, using degree features by default. The dense similarity and loss matrices limit graph size. Use `DCRSSelector(epochs=1, device="cpu")` for a smoke test.
