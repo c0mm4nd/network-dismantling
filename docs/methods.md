@@ -154,3 +154,9 @@ Use the highest external degree within the largest community. The detector runs 
 [Salemi et al. (2022)](https://doi.org/10.1287/ijoc.2021.1136) · [Implementation](../network_dismantling/node_selectors/distance_critical.py) · [Tests](../tests/test_distance_critical.py)
 
 This exact small-graph solver handles unit costs and unweighted distances. It minimizes the count of remaining pairs within `cutoff` hops. SciPy solves a sequence of mixed integer programs, adding violated path constraints from the residual graph. The output is an optimal set in input order. Solve again for another budget.
+
+### StrongPairGreedy
+
+[Paudel et al. (2018)](https://doi.org/10.1145/3228332) · [Implementation](../network_dismantling/directed/strong_pair_greedy.py) · [Tests](../tests/test_strong_pair_greedy.py)
+
+This small-graph baseline uses the directed critical node objective. Each trial counts unordered pairs inside all remaining strongly connected components. The selector stops when that count reaches zero. It recomputes components for every candidate and omits the paper’s acceleration techniques.

@@ -17,8 +17,10 @@ Available Algorithms:
 
 from .dne import DNE, DNE_MF
 from .tad import TAD
+from .strong_pair_greedy import StrongPairGreedy
 
 __all__ = [
+    "StrongPairGreedy",
     "TAD",
     "DNE",
     "DNE_MF",
