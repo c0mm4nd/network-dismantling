@@ -15,9 +15,9 @@ Algorithm Categories
    - `Betweenness`: Select bridge nodes based on betweenness centrality
 
 3. **Advanced Algorithm Selectors**
-   - `GDM`: Greedy algorithm based on collective influence (`gdm.py`)
+   - `GDM`: Graph neural network dismantling (`gdm.py`)
    - `CoreGDM`: Improved GDM algorithm combined with k-core decomposition
-   - `GND`: Greedy algorithm based on network density (`gnd.py`) 
+   - `GND`: Generalized network dismantling (`gnd.py`)
    - `CoreHD`: High-degree prioritized algorithm combined with k-core decomposition
 
 4. **Influence Selectors** (`influence.py`)
@@ -88,6 +88,8 @@ for name, selector in selectors.items():
 ```
 """
 
+from .node_selector import NodeSelector
+from .adaptive import AdaptiveDegree
 from .basic import BruteForce
 from .centrality import Betweenness, Degree
 from .gdm import GDM, CoreGDM
@@ -101,6 +103,8 @@ from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrali
 from .mhrl import MHRL, AMH
 
 __all__ = [
+    "NodeSelector",
+    "AdaptiveDegree",
     "BruteForce",
     "Betweenness",
     "Degree",

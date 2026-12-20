@@ -229,3 +229,9 @@ def ensure_graph_attributes(G: nx.Graph) -> nx.Graph:
             G_copy.edges[edge]["cost"] = 1.0
 
     return G_copy
+
+
+def require_simple_undirected(G: nx.Graph) -> None:
+    """Check assumptions of selectors defined for simple undirected graphs."""
+    if G.is_directed() or G.is_multigraph() or nx.number_of_selfloops(G):
+        raise nx.NetworkXNotImplemented("Expected a simple undirected graph without loops")
