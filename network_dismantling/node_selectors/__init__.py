@@ -120,8 +120,10 @@ from .collapsed_truss import CollapsedTruss
 from .nirm import NIRM
 from .domirank import DomiRank
 from .fitness_centrality import FitnessCentrality
+from .community_bridge import CommunityBridge
 
 __all__ = [
+    "CommunityBridge",
     "FitnessCentrality",
     "DomiRank",
     "NIRM",
