@@ -117,8 +117,10 @@ from .cidr import CIDR
 from .weak_neighbor import WeakNeighbor
 from .multiplex_hda import MultiplexHDA
 from .collapsed_truss import CollapsedTruss
+from .nirm import NIRM
 
 __all__ = [
+    "NIRM",
     "CollapsedTruss",
     "MultiplexHDA",
     "WeakNeighbor",
