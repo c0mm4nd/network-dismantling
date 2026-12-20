@@ -114,7 +114,7 @@ For directed networks (use `nx.DiGraph`):
 
 ## Examples
 
-The `examples/` directory contains 13 tutorials.
+The `examples/` directory contains 14 tutorials.
 
 ```bash
 python examples/01_basic_node_selection.py      # Degree, Betweenness, CoreHD
@@ -130,6 +130,7 @@ python examples/10_directed_networks_dne.py     # DNE for directed networks
 python examples/11_meta_heuristic_mhrl.py       # MHRL reinforcement learning
 python examples/12_classical_selectors.py       # Adaptive rankings, APTA, NetShield, Girvan–Newman
 python examples/13_recent_selectors.py          # LGD-NA, pretrained MIND, directed TAD
+python examples/14_removal_objectives.py        # LCC, short paths, k-cores and spatial cells
 ```
 
 See [`examples/README.md`](examples/README.md) for detailed algorithm selection guide.

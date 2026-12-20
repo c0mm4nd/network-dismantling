@@ -127,6 +127,10 @@ Compare static and adaptive centralities, APTA, NetShield and seeded acquaintanc
 
 Compare three LGD-NA rules and pretrained MIND against adaptive degree on the karate club graph. The directed example then uses TAD to break the cycles in a five-node graph.
 
+### 14. [Removal objectives](14_removal_objectives.py)
+
+Compare DomiRank, FitnessCentrality and SPR by largest component size. Then count surviving pairs within two hops, measure the residual 4-core and inspect a whole-tile budget. The example uses a short training run for SPR.
+
 ## Algorithm Selection Guide
 
 ### By Network Size
