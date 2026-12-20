@@ -162,8 +162,10 @@ from .bpdh import BPDH, BPDH_Accurate, HigherOrderMetrics
 from .cep import CEP
 from .laplacian_edge import LaplacianEdgeDismantling
 from .tile_damage import TileDamage
+from .greedy_core_cut import GreedyCoreCut
 
 __all__ = [
+    "GreedyCoreCut",
     "TileDamage",
     "LaplacianEdgeDismantling",
     "EdgeSelector",

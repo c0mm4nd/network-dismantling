@@ -166,3 +166,9 @@ This small-graph baseline uses the directed critical node objective. Each trial 
 [Blagojević et al. (2025)](https://doi.org/10.1038/s42005-025-02228-5) · [Implementation](../network_dismantling/edge_selectors/tile_damage.py) · [Tests](../tests/test_tile_damage.py)
 
 Give each node a 2D or 3D `pos` in the unit box. Straight segments intersect a regular grid with `divisions` cells per axis. Each round selects the cell intersecting the most remaining edges. Use `select_tiles(G, k)` to return all edges in k rounds. Standard `select(G, b)` caps the output at b edges. Cells own their lower boundary and the last cell includes 1. Isolated interior corner contacts are ignored.
+
+### GreedyCoreCut
+
+[Zhu et al. (2018)](https://doi.org/10.1145/3269206.3269254) · [Implementation](../network_dismantling/edge_selectors/greedy_core_cut.py) · [Tests](../tests/test_greedy_core_cut.py)
+
+The greedy baseline tests every edge of the current k-core, then commits one cut and peels the core again. Each iteration can proceed even if the immediate gain is zero. The framework returns only explicitly chosen edges.
