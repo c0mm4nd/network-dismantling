@@ -8,6 +8,7 @@ import pytest
 
 from network_dismantling import NetworkDismantler
 from network_dismantling.node_selectors import (
+    AdaptiveBetweenness,
     AdaptiveDegree,
     Betweenness,
     Degree,
@@ -19,6 +20,7 @@ from network_dismantling.operators import EdgeRemovalOperator, NodeRemovalOperat
     "selector",
     [
         AdaptiveDegree(),
+        AdaptiveBetweenness(),
     ],
 )
 def test_selector_contract(selector):
@@ -47,3 +49,5 @@ def test_recalculation_changes_node_ranking():
     graph = nx.path_graph(7)
     assert Degree().select(graph, 2) == [1, 2]
     assert AdaptiveDegree().select(graph, 2) == [1, 3]
+    assert Betweenness().select(graph, 2) == [3, 2]
+    assert AdaptiveBetweenness().select(graph, 2) == [3, 1]

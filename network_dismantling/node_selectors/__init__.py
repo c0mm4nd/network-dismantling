@@ -89,7 +89,7 @@ for name, selector in selectors.items():
 """
 
 from .node_selector import NodeSelector
-from .adaptive import AdaptiveDegree
+from .adaptive import AdaptiveDegree, AdaptiveBetweenness
 from .basic import BruteForce
 from .centrality import Betweenness, Degree
 from .gdm import GDM, CoreGDM
@@ -105,6 +105,7 @@ from .mhrl import MHRL, AMH
 __all__ = [
     "NodeSelector",
     "AdaptiveDegree",
+    "AdaptiveBetweenness",
     "BruteForce",
     "Betweenness",
     "Degree",

@@ -20,3 +20,18 @@ class AdaptiveDegree(NodeSelector):
             selected.append(node)
             graph.remove_node(node)
         return selected
+
+
+class AdaptiveBetweenness(NodeSelector):
+    """Recompute unweighted shortest-path betweenness after every removal (RB)."""
+
+    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+        require_simple_undirected(G)
+        graph = G.copy()
+        selected = []
+        for _ in range(min(num_nodes, len(graph))):
+            scores = nx.betweenness_centrality(graph, normalized=False)
+            node = max(scores, key=scores.__getitem__)
+            selected.append(node)
+            graph.remove_node(node)
+        return selected
