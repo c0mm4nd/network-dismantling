@@ -1,0 +1,88 @@
+# Papers and implementations
+
+[README](../README.md#algorithm-catalog) · [BibTeX](references.bib) · [Runnable example](../examples/13_recent_selectors.py)
+
+## 2026 methods
+
+All three selectors accept a removal budget and leave the input graph intact. They use topology only and require simple, loop-free graphs. The comparisons below describe the authors' experiments. The papers use different networks, stopping rules and metrics, so their results do not give a shared ranking.
+
+### LGD-NA · ICLR 2026
+
+[Adler et al.](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) evaluated dynamic removal using the area under the largest connected component (LCC) curve. Their local rules ranked highly across domains, while recomputed node betweenness led overall. Figure 2 covers 1,296 networks without reinsertion and 1,237 with reinsertion.
+
+[`LGDNA`](../network_dismantling/node_selectors/lgdna.py) implements the dynamic CPU variant without reinsertion. For adjacent nodes with degrees `d_i`, `d_j` and `c` shared neighbors, it scores each edge according to the selected rule.
+
+| Rule | Edge weight |
+|---|---|
+| `RA2` (default) | `(d_i - c) * (d_j - c) / (1 + c)` |
+| `CND` | `1 / (1 + c)` |
+| `RA2num` | `(d_i - c) * (d_j - c)` |
+
+Each round sums incident weights at each node, removes a maximum-strength node and recomputes on the residual graph. The budget controls the number of rounds. The authors' GPU timings do not apply to this NetworkX implementation.
+
+### MIND · AAAI 2026
+
+[Tian et al.](https://doi.org/10.1609/aaai.v40i31.39790) report the lowest overall normalized LCC area among the methods in their real-network comparison (Figure 2). [Full text](https://arxiv.org/abs/2508.00706).
+
+[`MIND`](../network_dismantling/node_selectors/mind.py) runs the pretrained actor with six message-passing layers. Each node starts with an all-ones vector. A virtual node aggregates graph context, and the policy chooses the highest-scoring real node at each step. The default uses a fixed removal budget. With `target_fraction=0.1`, components below 10% of the original size leave the policy's observation. Those nodes remain in the returned graph. Selection stops when the LCC falls below that threshold or the budget runs out.
+
+The [upstream checkpoint](https://github.com/HaozheTian/MIND-ND/blob/80d5b3ce0fc1408b678b3684b1c753d3cbbdaf26/saved/mind.ckpt) is distributed under the [MIT license](../network_dismantling/node_selectors/weights/MIND-LICENSE.md). The package stores only the `policy_state_dict` tensors as a compressed NumPy archive. No download or training is required. To reproduce the archive from that checkpoint, run the following in a directory containing `mind.ckpt`.
+
+```python
+import numpy as np
+import torch
+
+checkpoint = torch.load("mind.ckpt", map_location="cpu", weights_only=True)
+actor = checkpoint["policy_state_dict"]
+np.savez_compressed("mind.npz", **{name: tensor.numpy() for name, tensor in actor.items()})
+```
+
+### TAD · Nature Communications 2026
+
+[Liu et al.](https://doi.org/10.1038/s41467-026-74467-1) study the giant strongly connected component (GSCC) on synthetic and 14 real directed networks. Their reported gains depend on degree heterogeneity and directionality. Use `nx.strongly_connected_components` to measure this objective.
+
+[`TAD`](../network_dismantling/directed/tad.py) solves the sparse trophic-level system in Equation 3, fixing one arbitrary height per weak component. For each edge from a higher level to a lower one, both endpoints receive `(1 + level_drop) ** 2`. The strict inequality follows the Results section and [authors' implementation](https://github.com/GavinHust/TAD/blob/main/Code/TAD_analysis.py). The method ranks nodes once. Equal heights make no contribution, so on balanced graphs all scores can tie. Ties follow the input node order.
+
+## Classical methods and their objectives
+
+The six selectors in this table work on simple undirected graphs without self-loops. They ignore edge weights and leave the input graph unchanged. The citation counts link to Crossref records and reflect `is-referenced-by-count` on 2026-12-20. Counts vary by index and date.
+
+| Paper | Citations | Selector | What it selects |
+|---|---:|---|---|
+| Holme et al. (2002), [Attack vulnerability of complex networks](https://doi.org/10.1103/PhysRevE.65.056109) · [preprint](https://arxiv.org/abs/cond-mat/0202410) | [1,597](https://api.crossref.org/works/10.1103/PhysRevE.65.056109) | [`AdaptiveDegree`, `AdaptiveBetweenness`](../network_dismantling/node_selectors/adaptive.py) | Recompute degree (RD) or shortest-path betweenness (RB) after each removal. Use `Degree` and `Betweenness` for a single initial ranking. |
+| Girvan & Newman (2002), [Community structure in social and biological networks](https://doi.org/10.1073/pnas.122653799) · [preprint](https://arxiv.org/abs/cond-mat/0112110) | [12,627](https://api.crossref.org/works/10.1073/pnas.122653799) | [`GirvanNewman`](../network_dismantling/edge_selectors/girvan_newman.py) | Cut the edge with the highest betweenness and recalculate. Each cut uses one unit of budget even if the component stays connected. |
+| Cohen et al. (2003), [Efficient immunization strategies for computer networks and populations](https://doi.org/10.1103/PhysRevLett.91.247901) · [preprint](https://arxiv.org/abs/cond-mat/0207387) | [935](https://api.crossref.org/works/10.1103/PhysRevLett.91.247901) | [`AcquaintanceImmunization(seed=42)`](../network_dismantling/node_selectors/acquaintance.py) | Sample distinct neighbors nominated by random respondents. This offline implementation scans the original graph to sample the order of first nominations. Isolates cannot be selected. |
+| Tong et al. (2010), [On the vulnerability of large graphs](https://doi.org/10.1109/ICDM.2010.54) · [PDF](https://faculty.cc.gatech.edu/~badityap/papers/netshield-icdm10.pdf) | [100](https://api.crossref.org/works/10.1109/ICDM.2010.54) | [`NetShield`](../network_dismantling/node_selectors/netshield.py) | Approximate the drop in adjacency spectral radius. A single leading eigenvector scores nodes, with a penalty for overlap between selected neighbors. On disconnected graphs the score may concentrate on one component. |
+| Tian et al. (2017), [Articulation points in complex networks](https://doi.org/10.1038/ncomms14223) · [preprint](https://arxiv.org/abs/1609.00094) | [101](https://api.crossref.org/works/10.1038/ncomms14223) | [`APTA`](../network_dismantling/node_selectors/apta.py) | Split a largest component at the cut vertex that minimizes its largest remaining fragment. Check all tied largest components and stop if none has a cut vertex. |
+
+**Choosing a method.** For a quick adaptive baseline, try `AdaptiveDegree`. To study immediate fragmentation, try `APTA`. On a cycle it returns no nodes because any single deletion leaves a connected path. Use `NetShield` when the spectral radius matters. Both betweenness methods repeat a shortest-path computation after every removal, which can dominate runtime.
+
+## Other node selectors
+
+Import these classes from `network_dismantling.node_selectors`.
+
+| Paper | Selector | Method in this repository |
+|---|---|---|
+| Morone & Makse (2015), [Optimal percolation](https://doi.org/10.1038/nature14604) | `CollectiveInfluence(l=2)` | Combine the node's excess degree with the excess degrees at distance `l`. Recompute after each removal. |
+| Braunstein et al. (2016), [Network dismantling](https://doi.org/10.1073/pnas.1605083113) | `MinSum` | Use message passing to break cycles, split trees and optionally reinsert nodes. Set `num_nodes=0` to let the method choose the set size. |
+| Zdeborová et al. (2016), [Fast and simple decycling and dismantling of networks](https://doi.org/10.1038/srep37954) | `CoreHD` | Prioritize high degree inside the current 2-core. Once only a forest remains, the implementation switches to degree. |
+| Clusella et al. (2016), [Explosive percolation](https://doi.org/10.1103/PhysRevLett.117.208301) | `ExplosiveImmunization` | A simplified batch removal heuristic inspired by explosive immunization. |
+| Ren et al. (2019), [Generalized network dismantling](https://doi.org/10.1073/pnas.1806108116) | `GND(node_costs=costs, use_reinsertion=True)` | Spectral partitioning with a node-to-cost mapping and optional reinsertion. |
+| Fan et al. (2020), [Finding key players](https://doi.org/10.1038/s42256-020-0177-2) | `FINDER` | Learn a sequential node selection policy with a deep Q-network. |
+| Grassia et al. (2021), [Machine learning dismantling](https://doi.org/10.1038/s41467-021-25485-8) | `GDM`, `CoreGDM` | Learn node scores with graph neural networks. CoreGDM adds a core-based variant. |
+| Ghavasieh et al. (2023), [Dismantling information flow](https://doi.org/10.1103/PhysRevResearch.5.013084) | `EntanglementCentrality`, `MultiscaleEntanglementCentrality` | Assess changes in diffusion using network entropy at one or more time scales. |
+| Hong et al. (2025), [Structural vulnerability](https://doi.org/10.1016/j.chaos.2025.116148) | `GASC_BA`, `GASC_CM` | Train attention networks with shortcut connections using synthetic graphs. Both constructors start training. |
+| Wu et al. (2025), [Reinforcement learning and meta-heuristics](https://doi.org/10.1088/2632-072X/adfff1) | `AMH`, `MHRL` | Search over removal sequences using adaptive operator selection or Q-learning. |
+
+## Edges, directed graphs and spatial networks
+
+| Input and module | Selector | Paper and objective |
+|---|---|---|
+| Edges · `edge_selectors` | `BPDH`, `BPDH_Accurate` | [Peng et al. (2024)](https://doi.org/10.3390/e26030248) study higher-order dismantling. These implementations use k-cores as a proxy. |
+| Edges · `edge_selectors` | `CEP` | [Wu et al. (2026)](https://doi.org/10.1016/j.ipm.2025.104295) use community structure to guide edge percolation. |
+| `nx.DiGraph` · `directed` | `DNE`, `DNE_MF` | [Wu et al. (2025)](https://doi.org/10.1016/j.chaos.2025.116404) model directed information flow across time scales. |
+| Node coordinates · `spatial` | `DisintegrationCircleModel` | [Deng et al. (2019)](https://doi.org/10.1063/1.5093201) place removal circles using tabu search. |
+| Node coordinates · `spatial` | `RegionCentralityRSD`, `RegionCentralityRSE` | [Wang et al. (2021)](https://doi.org/10.1063/5.0046731) recalculate degree or edge sums in candidate regions. |
+| Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |
+
+Also available in [edge_selectors](../network_dismantling/edge_selectors/) are `SHEARSelector`, `PathAttackLPSelector`, `PathAttackGreedySelector`, `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.

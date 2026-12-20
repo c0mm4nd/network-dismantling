@@ -9,10 +9,10 @@ A comprehensive Python framework for network dismantling with state-of-the-art a
 
 ## Features
 
-- **24+ Algorithms**: From basic centrality to state-of-the-art deep learning (GASC, CEP, DNE, etc.)
+- **30+ Algorithms** span centrality, network automata, spectral methods and deep learning
 - **Spatial Network Support**: Geographic/coordinate-based algorithms (GA-SNDHC, Circle Model, Region Centrality)
 - **Modular Design**: Mix and match selectors, operators, and evaluators
-- **Production Ready**: Optimized for networks from 10s to 100k+ nodes
+- **Pretrained inference** with the bundled MIND policy
 - **PyTorch Integration**: Neural network-based strategies (GAT, GNN, DQN)
 
 ## Installation
@@ -21,7 +21,7 @@ A comprehensive Python framework for network dismantling with state-of-the-art a
 pip install network-dismantling
 ```
 
-Or from source:
+Install from source for the latest selectors.
 ```bash
 git clone https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
@@ -53,24 +53,28 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 
 ### Node Selection Algorithms
 
-#### State-of-the-Art (2023-2025)
-- **GASC-BA / GASC-CM** (2025): Graph Attention with shortcut connections - **Best quality**
-- **GDM** (2021): First ML approach using Graph Attention Networks
+#### State-of-the-Art (2023-2026)
+- **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGDNA` supports RA2, CND and RA2num.
+- **MIND** (AAAI 2026) learns node removal sequences from graph structure without handcrafted features.
+- **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
 - **EntanglementCentrality** (2023): Physics-based functional dismantling
-- **BPDH** (2024): Higher-order structure dismantling (edge-based)
-- **MHRL / AMH** (2025): Reinforcement learning-enhanced meta-heuristic - **Novel approach**
+- **MHRL / AMH** (2025): Reinforcement learning-enhanced meta-heuristic
 
 #### Classical & Spectral
 - **GND / GNDR** (2019): Spectral bisection with cost support
 - **CoreHD** (2016): Fast 2-core based heuristic
 - **MinSum** (2016): Three-stage belief propagation
 - **CollectiveInfluence**: Non-local influence measure
-- **Degree / Betweenness**: Fast centrality baselines
+- **Degree / Betweenness** rank nodes once. **AdaptiveDegree / AdaptiveBetweenness** recompute after each removal.
+- **APTA** splits a largest component at its most disruptive articulation point.
+- **NetShield** targets the adjacency spectral radius. **AcquaintanceImmunization** samples neighbor nominations.
 
 #### Deep Learning
+- **MIND** runs the pretrained policy offline. Use `MIND(target_fraction=0.1)` for the paper’s stopping rule.
+- **GDM** (2021) scores nodes with a graph attention network.
 - **FINDER**: DQN-based reinforcement learning
-- **GASC_BA**: Fast, pre-trained on BA networks
-- **GASC_CM**: Network-tailored, best accuracy
+- **GASC_BA** trains on synthetic Barabási–Albert graphs.
+- **GASC_CM** trains on configuration models tailored to the input graph.
 
 ### Spatial Network Algorithms
 
@@ -82,7 +86,8 @@ For networks with geographic coordinates (`pos` attribute):
 
 ### Edge Selection
 
-- **CEP** (2026): Community-based edge percolation - **State-of-the-art edge dismantling**
+- **CEP** (2026) uses community structure to guide edge percolation.
+- **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH / BPDH_Accurate** (2024): k-core and higher-order structure elimination
 - **SHEAR**: Deep learning edge selector
 - **PathAttack**: Optimal path-based cutting
@@ -91,11 +96,12 @@ For networks with geographic coordinates (`pos` attribute):
 
 For directed networks (use `nx.DiGraph`):
 
-- **DNE / DNE_MF** (2025): Directed node entanglement with random walk dynamics - **First directed network algorithm**
+- **TAD** (Nature Communications 2026) ranks nodes by backward links across trophic levels to fragment the largest strongly connected component.
+- **DNE / DNE_MF** (2025) use directed node entanglement with random walk dynamics.
 
 ## Examples
 
-The `examples/` directory contains 11 comprehensive tutorials:
+The `examples/` directory contains 13 tutorials.
 
 ```bash
 python examples/01_basic_node_selection.py      # Degree, Betweenness, CoreHD
@@ -109,20 +115,25 @@ python examples/08_edge_selection_methods.py    # Edge removal strategies
 python examples/09_edge_selection_cep.py        # CEP community-based edge percolation
 python examples/10_directed_networks_dne.py     # DNE for directed networks
 python examples/11_meta_heuristic_mhrl.py       # MHRL reinforcement learning
+python examples/12_classical_selectors.py       # Adaptive rankings, APTA, NetShield, Girvan–Newman
+python examples/13_recent_selectors.py          # LGD-NA, pretrained MIND, directed TAD
 ```
 
 See [`examples/README.md`](examples/README.md) for detailed algorithm selection guide.
 
 ## Performance Guide
 
-| Network Size | Best Choice | Alternative | Speed |
+These are starting points for experiments. Runtime depends on graph density and the removal budget. The speed estimates exclude model training.
+
+| Network Size | Suggested Methods | Alternative | Speed |
 |--------------|-------------|-------------|-------|
-| < 100 nodes | GASC-CM | GND + reinsertion | Seconds |
-| 100-1K nodes | GASC-BA, GDM | CoreHD | Fast |
+| < 100 nodes | LGDNA, GASC-CM | GND + reinsertion | Fast |
+| 100-1K nodes | MIND, GASC-BA, GDM | CoreHD | Fast |
 | 1K-10K nodes | GND, CoreHD | CollectiveInfluence | Fast |
 | > 10K nodes | Degree, CoreHD | CollectiveInfluence | Very fast |
 
-**Special Cases**:
+**Special Cases**
+- **Directed connectivity** — use TAD and measure the largest strongly connected component.
 - **Cost constraints**: GND with custom `node_costs`, GA-SNDHC (spatial)
 - **Information flow disruption**: EntanglementCentrality
 - **Higher-order structures (cliques)**: BPDH, BPDH_Accurate
@@ -131,20 +142,22 @@ See [`examples/README.md`](examples/README.md) for detailed algorithm selection 
 ## Spatial Networks Example
 
 ```python
+import networkx as nx
 from network_dismantling.spatial import GA_SNDHC
 
 # Network with coordinates (e.g., nx.random_geometric_graph)
-G = nx.random_geometric_graph(200, 0.125)
+spatial_graph = nx.random_geometric_graph(200, 0.125, seed=42)
 
 # Genetic algorithm with cost constraints
 selector = GA_SNDHC(
     num_circles=10,
     radius=0.02,
+    grid_size=20, num_generations=10,
     cost_parameter_p=1.0,      # c_i = degree^p
     cost_constraint_alpha=0.5   # Budget: 50% of total cost
 )
 
-nodes_to_remove = selector.select(G, num_nodes=50)
+nodes_to_remove = selector.select(spatial_graph, num_nodes=50)
 ```
 
 ## Custom Algorithms
@@ -154,8 +167,7 @@ from network_dismantling.node_selectors import NodeSelector
 
 class MySelector(NodeSelector):
     def select(self, G, num_nodes):
-        # Your algorithm here
-        scores = {node: custom_score(G, node) for node in G.nodes()}
+        scores = nx.closeness_centrality(G)
         return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
 
 # Use it
@@ -185,6 +197,7 @@ for selector in (Degree(), GND()):
 network_dismantling/
 ├── node_selectors/     # Node selection algorithms
 ├── edge_selectors/     # Edge selection algorithms
+├── directed/           # Directed network algorithms
 ├── spatial/            # Spatial network algorithms
 ├── operators/          # Removal operations
 ├── evaluators/         # Metrics and evaluation
@@ -203,7 +216,7 @@ Contributions welcome! Please:
 
 ```bash
 # Development setup
-pip install -e .[dev]
+pip install -e ".[dev]"
 pytest tests/
 black network_dismantling/
 ```
@@ -221,7 +234,11 @@ black network_dismantling/
 
 ## References
 
-Key papers implemented:
+[Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
+
+- **LGD-NA** (Adler et al., ICLR 2026) — [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html)
+- **MIND** (Tian et al., AAAI 2026) — [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790)
+- **TAD** (Liu et al., Nature Communications 2026) — [Optimal dismantling of directed networks](https://doi.org/10.1038/s41467-026-74467-1)
 - **GASC** (Hong et al. 2025): GAT with shortcut connections
 - **EntanglementCentrality** (Ghavasieh et al. 2023): von Neumann entropy
 - **GDM** (Grassia et al. 2021): Graph Attention Networks
@@ -231,11 +248,11 @@ Key papers implemented:
 - **BPDH** (Peng et al. 2024): Higher-order structure dismantling
 - **Spatial algorithms** (Deng, Wu et al. 2019-2026): Geographic networks
 
-Full references in individual algorithm docstrings.
+See [classical methods](docs/methods.md#classical-methods-and-their-objectives) for the papers behind the adaptive, immunization and edge removal baselines.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file.
+MIT License. The MIND policy and adapted inference code include the [upstream MIT notice](network_dismantling/node_selectors/weights/MIND-LICENSE.md).
 
 ## Maintainers
 
