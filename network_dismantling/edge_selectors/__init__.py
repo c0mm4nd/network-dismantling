@@ -163,8 +163,10 @@ from .cep import CEP
 from .laplacian_edge import LaplacianEdgeDismantling
 from .tile_damage import TileDamage
 from .greedy_core_cut import GreedyCoreCut
+from .shapley_core_cut import ShapleyCoreCut
 
 __all__ = [
+    "ShapleyCoreCut",
     "GreedyCoreCut",
     "TileDamage",
     "LaplacianEdgeDismantling",
