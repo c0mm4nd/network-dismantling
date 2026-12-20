@@ -51,7 +51,7 @@ The framework currently supports various edge selection algorithms:
 - `SHEARSelector`: Deep reinforcement learning-based edge selection
 
 **Classical Algorithms:**
-- Edge betweenness centrality selector
+- `GirvanNewman`: recompute edge betweenness after each cut
 - Edge weight selector  
 - Random edge selector
 - Flow-based edge selector
@@ -153,6 +153,7 @@ Performance Considerations
 """
 
 from .edge_selector import EdgeSelector
+from .girvan_newman import GirvanNewman
 from .shear import SHEARSelector
 from .pathattack import PathAttackLPSelector, PathAttackGreedySelector
 from .eigen_score import EigenScoreCutSelector
@@ -162,6 +163,7 @@ from .cep import CEP
 
 __all__ = [
     "EdgeSelector",
+    "GirvanNewman",
     "SHEARSelector",
     "PathAttackLPSelector",
     "PathAttackGreedySelector",

@@ -15,9 +15,9 @@ Algorithm Categories
    - `Betweenness`: Select bridge nodes based on betweenness centrality
 
 3. **Advanced Algorithm Selectors**
-   - `GDM`: Greedy algorithm based on collective influence (`gdm.py`)
+   - `GDM`: Graph neural network dismantling (`gdm.py`)
    - `CoreGDM`: Improved GDM algorithm combined with k-core decomposition
-   - `GND`: Greedy algorithm based on network density (`gnd.py`) 
+   - `GND`: Generalized network dismantling (`gnd.py`)
    - `CoreHD`: High-degree prioritized algorithm combined with k-core decomposition
 
 4. **Influence Selectors** (`influence.py`)
@@ -29,6 +29,12 @@ Algorithm Categories
 
 6. **Min-Sum Selectors** (`min_sum.py`)
    - `MinSum`: Three-stage min-sum algorithm for network dismantling based on Braunstein et al. (2016)
+
+7. **Adaptive and immunization selectors**
+   - `AdaptiveDegree`, `AdaptiveBetweenness`: recompute after each removal
+   - `APTA`: split a largest component at a cut vertex
+   - `AcquaintanceImmunization`: sample distinct neighbor nominations
+   - `NetShield`: approximate spectral radius reduction
 
 Usage Recommendations
 ---------------------
@@ -88,6 +94,11 @@ for name, selector in selectors.items():
 ```
 """
 
+from .node_selector import NodeSelector
+from .acquaintance import AcquaintanceImmunization
+from .adaptive import AdaptiveDegree, AdaptiveBetweenness
+from .apta import APTA
+from .netshield import NetShield
 from .basic import BruteForce
 from .centrality import Betweenness, Degree
 from .gdm import GDM, CoreGDM
@@ -101,6 +112,12 @@ from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrali
 from .mhrl import MHRL, AMH
 
 __all__ = [
+    "NodeSelector",
+    "AcquaintanceImmunization",
+    "AdaptiveDegree",
+    "AdaptiveBetweenness",
+    "APTA",
+    "NetShield",
     "BruteForce",
     "Betweenness",
     "Degree",
