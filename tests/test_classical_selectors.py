@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from network_dismantling import NetworkDismantler
+from network_dismantling.edge_selectors import GirvanNewman
 from network_dismantling.node_selectors import (
     AdaptiveBetweenness,
     AdaptiveDegree,
@@ -21,6 +22,7 @@ from network_dismantling.operators import EdgeRemovalOperator, NodeRemovalOperat
     [
         AdaptiveDegree(),
         AdaptiveBetweenness(),
+        GirvanNewman(),
     ],
 )
 def test_selector_contract(selector):
@@ -29,7 +31,7 @@ def test_selector_contract(selector):
     assert selector.select(nx.Graph(), 3) == []
     assert selector.select(graph, 0) == []
     assert selector.select(graph, -1) == []
-    is_edge = False
+    is_edge = isinstance(selector, GirvanNewman)
     operator = EdgeRemovalOperator() if is_edge else NodeRemovalOperator()
     after, selected = NetworkDismantler(selector, operator).dismantle(graph, 100)
     assert nx.utils.graphs_equal(original, graph)
@@ -51,3 +53,14 @@ def test_recalculation_changes_node_ranking():
     assert AdaptiveDegree().select(graph, 2) == [1, 3]
     assert Betweenness().select(graph, 2) == [3, 2]
     assert AdaptiveBetweenness().select(graph, 2) == [3, 1]
+
+
+def test_girvan_newman_counts_non_splitting_cuts():
+    graph = nx.cycle_graph(6)
+    first, second = GirvanNewman().select(graph, num_edges=2)
+    assert set(first).isdisjoint(second)
+    graph.remove_edge(*first)
+    assert nx.is_connected(graph)
+    graph.remove_edge(*second)
+    assert sorted(map(len, nx.connected_components(graph))) == [3, 3]
+    assert GirvanNewman().select(nx.barbell_graph(5, 0), 1) == [(4, 5)]
