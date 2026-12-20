@@ -90,6 +90,7 @@ for name, selector in selectors.items():
 
 from .node_selector import NodeSelector
 from .adaptive import AdaptiveDegree, AdaptiveBetweenness
+from .apta import APTA
 from .basic import BruteForce
 from .centrality import Betweenness, Degree
 from .gdm import GDM, CoreGDM
@@ -106,6 +107,7 @@ __all__ = [
     "NodeSelector",
     "AdaptiveDegree",
     "AdaptiveBetweenness",
+    "APTA",
     "BruteForce",
     "Betweenness",
     "Degree",

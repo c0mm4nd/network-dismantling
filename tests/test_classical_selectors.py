@@ -9,6 +9,7 @@ import pytest
 from network_dismantling import NetworkDismantler
 from network_dismantling.edge_selectors import GirvanNewman
 from network_dismantling.node_selectors import (
+    APTA,
     AdaptiveBetweenness,
     AdaptiveDegree,
     Betweenness,
@@ -22,6 +23,7 @@ from network_dismantling.operators import EdgeRemovalOperator, NodeRemovalOperat
     [
         AdaptiveDegree(),
         AdaptiveBetweenness(),
+        APTA(),
         GirvanNewman(),
     ],
 )
@@ -40,6 +42,8 @@ def test_selector_contract(selector):
     if is_edge:
         assert after.number_of_edges() == 0
         assert len(after) == len(graph)
+    elif isinstance(selector, APTA):
+        assert len(after) == 4
     else:
         assert len(after) == 0
     for invalid in (nx.DiGraph(graph), nx.MultiGraph(graph), nx.Graph([(0, 0)])):
@@ -64,3 +68,25 @@ def test_girvan_newman_counts_non_splitting_cuts():
     graph.remove_edge(*second)
     assert sorted(map(len, nx.connected_components(graph))) == [3, 3]
     assert GirvanNewman().select(nx.barbell_graph(5, 0), 1) == [(4, 5)]
+
+
+def test_apta_largest_component_and_stopping_rule():
+    assert APTA().select(nx.path_graph(7), 10) == [3, 1, 5]
+    assert APTA().select(nx.path_graph(2001), 1) == [1000]
+    graph = nx.disjoint_union(nx.cycle_graph(5), nx.path_graph(5))
+    assert APTA().select(graph, 10) == [7]
+
+
+def test_apta_matches_brute_force_on_small_connected_graphs():
+    for graph in nx.graph_atlas_g():
+        if not graph or not nx.is_connected(graph):
+            continue
+        scores = {}
+        for node in graph:
+            after = graph.copy()
+            after.remove_node(node)
+            parts = list(nx.connected_components(after))
+            if len(parts) > 1:
+                scores[node] = max(map(len, parts))
+        expected = [min(scores, key=scores.__getitem__)] if scores else []
+        assert APTA().select(graph, 1) == expected
