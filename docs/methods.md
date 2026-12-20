@@ -86,3 +86,11 @@ Import these classes from `network_dismantling.node_selectors`.
 | Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |
 
 Also available in [edge_selectors](../network_dismantling/edge_selectors/) are `SHEARSelector`, `PathAttackLPSelector`, `PathAttackGreedySelector`, `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
+
+## Additional methods
+
+### CollapsedCore
+
+[Zhang et al. (2017)](https://doi.org/10.1609/aaai.v31i1.10482) · [Implementation](../network_dismantling/node_selectors/collapsed_core.py) · [Tests](../tests/test_collapsed_core.py)
+
+GreedyCKC tries every node in the current k-core, choosing the removal that leaves the smallest core. This exact per-step search is intended for small graphs. Vertices peeled as a consequence stay in the graph returned by the removal operator.

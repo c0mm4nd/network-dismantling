@@ -112,8 +112,10 @@ from .dcrs import DCRSSelector
 from .gasc import GASC_BA, GASC_CM
 from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrality
 from .mhrl import MHRL, AMH
+from .collapsed_core import CollapsedCore
 
 __all__ = [
+    "CollapsedCore",
     "NodeSelector",
     "AcquaintanceImmunization",
     "AdaptiveDegree",
