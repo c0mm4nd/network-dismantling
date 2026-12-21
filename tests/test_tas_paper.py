@@ -1,4 +1,4 @@
-"""Live CPU quality checks, distinct from the symmetric replication check."""
+"""Live CPU checks against the published target set size."""
 
 from statistics import median
 
@@ -30,6 +30,4 @@ def test_tas_quality(name, method):
         assert 0 < refined <= raw <= 100
         values.append(raw)
     reference = REFERENCES[name][METHODS.index(method)]
-    # A lower TAS is better. The standalone comparison reports deviations
-    # in both directions, including better-than-published results.
     assert median(values) <= reference + 2

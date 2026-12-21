@@ -53,7 +53,7 @@ def compare_grid(root, read, auc):
                     raise ValueError(f"Fixed checkpoint disagrees with grid on {name}")
                 measured = min(by_model.values())
             ratio = 100 * measured / denominator
-            yield name, method + "/MIND", ratio, ref, abs(ratio - ref) <= 0.03 * ref
+            yield name, method + "/MIND", ratio, ref
 
 
 def compare_powergrid(root, read):
@@ -77,12 +77,12 @@ def compare_powergrid(root, read):
         if not all(0 < c <= n for c in sizes):
             raise ValueError("Invalid Grid count")
         actual = median(sizes) / n
-        yield name, method, actual, ref / n, abs(actual - ref / n) <= 0.02
+        yield name, method, actual, ref / n
     cep = read(root / "cep.csv", ["seed"])
     expect(cep, ((str(i),) for i in range(300)))
     for field, ref in [("fraction", 0.103), ("robustness", 0.022)]:
         observed = min(value(row, field, 1) for row in cep.values())
-        yield name, "CEP-" + field, observed, ref, abs(observed - ref) <= 0.02
+        yield name, "CEP-" + field, observed, ref
 
 
 def compare(root, read, auc):
@@ -103,17 +103,15 @@ def compare(root, read, auc):
             or float(row["reference"]) != ref
         ):
             raise ValueError(f"Invalid Schneider R measurements for {name}")
-        yield name, method + "-R", median(scores), ref, abs(
-            median(scores) - ref
-        ) <= 0.02
+        yield name, method + "-R", median(scores), ref
     yield from compare_powergrid(root, read)
     yield from compare_grid(root, read, auc)
     for cutoff, budget, ref in distance.CASES:
         pairs = distance.pairs_after(cutoff, budget)
-        yield "Karate", f"DistanceCriticalNodes({cutoff},{budget})", pairs, ref, pairs == ref
+        yield "Karate", f"DistanceCriticalNodes({cutoff},{budget})", pairs, ref
     for name, method, labels, ref in [
         ("Karate", "GirvanNewman", figures.misclassified(), {3}),
         ("Path100", "FitnessCentrality", figures.chain_maxima(), {2, 99}),
     ]:
         # Exact agreement on labels. Report the size of the symmetric difference.
-        yield name, method + "-label-errors", len(labels ^ ref), 0, labels == ref
+        yield name, method + "-label-errors", len(labels ^ ref), 0

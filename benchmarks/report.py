@@ -4,6 +4,7 @@ import csv
 from pathlib import Path
 import sys
 from .check import compare
+from .quality import direction, limit as boundary
 
 
 def units(metric):
@@ -35,13 +36,26 @@ def write_report(stream, root):
             "published",
             "difference",
             "tolerance",
-            "within_tolerance",
+            "direction",
+            "acceptance_bound",
+            "meets_target",
         )
     )
     for name, metric, value, ref, within in compare(root):
         unit, limit = units(metric)
         writer.writerow(
-            (name, metric, unit, value, ref, round(value - ref, 10), limit, within)
+            (
+                name,
+                metric,
+                unit,
+                value,
+                ref,
+                round(value - ref, 10),
+                limit,
+                direction(metric),
+                boundary(metric, ref),
+                within,
+            )
         )
 
 

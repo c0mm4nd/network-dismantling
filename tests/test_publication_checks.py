@@ -26,7 +26,7 @@ def test_recompute_scores_instead_of_trusting_status(recordings):
     path = recordings / "tas.csv"
     with path.open() as stream:
         rows = list(csv.DictReader(stream))
-    rows[0].update(values="99", within_2pp="True", reinserted_median="0")
+    rows[0].update(values="99", meets_target="True", reinserted_median="0")
     with path.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0])
         writer.writeheader()
@@ -85,3 +85,34 @@ def test_publication_report_up_to_date(recordings):
     report = StringIO()
     write_report(report, recordings)
     assert report.getvalue() == (recordings / "published.csv").read_text()
+
+
+@pytest.mark.parametrize(
+    "metric,ref,margin",
+    [
+        ("GND", 11.3, 2),
+        ("TAD@10%", 0.2, 0.02),
+        ("CoreHD-decycling", 0.2, 0.02),
+        ("MHRL-R", 0.2, 0.02),
+        ("CEP-robustness", 0.2, 0.02),
+        ("GDM/MIND", 100, 3),
+    ],
+)
+def test_one_sided_limit(metric, ref, margin):
+    from benchmarks.quality import meets
+
+    assert meets(metric, ref / 2, ref)
+    assert meets(metric, ref + margin, ref)
+    assert not meets(metric, ref + margin + 0.001, ref)
+
+
+def test_auc_denominator_and_exact_targets():
+    from benchmarks.quality import meets
+
+    assert meets("AD/MIND", 150, 100)
+    assert meets("AD/MIND", 100 / 1.03, 100)
+    assert not meets("AD/MIND", 95, 100)
+    assert not meets("DistanceCriticalNodes(3,5)", 40, 41)
+    assert not meets("GirvanNewman-label-errors", 1, 0)
+    with pytest.raises(ValueError):
+        meets("AD/MIND", float("inf"), 100)

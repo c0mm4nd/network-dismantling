@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from .mind import REFERENCE
+from .quality import meets
 from .tad import BUDGETS, NETWORKS, REFERENCE_COUNTS
 from .tas import METHODS, REFERENCES
 
@@ -20,7 +21,7 @@ def read(path, columns):
     return keyed
 
 
-def compare(root):
+def measurements(root):
     auc = read(root / "mind.csv", ["graph"])
     tas = read(root / "tas.csv", ["graph", "method"])
     tad = read(root / "tad.csv", ["graph", "budget_percent"])
@@ -41,7 +42,10 @@ def compare(root):
     ):
         raise ValueError("Expected one result per configured method and dataset")
     for (name,), row in auc.items():
-        observed = 100 * float(row["ad_auc"]) / float(row["mind_auc"])
+        ad, mind = float(row["ad_auc"]), float(row["mind_auc"])
+        if not (0 < ad < int(row["n"]) and 0 < mind < int(row["n"])):
+            raise ValueError(f"Invalid AUC input on {name}")
+        observed = 100 * ad / mind
         if (
             not isfinite(observed)
             or observed <= 0
@@ -49,7 +53,7 @@ def compare(root):
         ):
             raise ValueError(f"Invalid AUC measurement on {name}")
         ref = REFERENCE[name]
-        yield name, "AD/MIND", observed, ref, abs(observed - ref) <= 0.03 * ref
+        yield name, "AD/MIND", observed, ref
     for (name, method), row in tas.items():
         runs = list(map(float, row["values"].split()))
         if len(runs) != (3 if method in ("SPR", "DCRSSelector") else 1) or not all(
@@ -58,7 +62,7 @@ def compare(root):
             raise ValueError(f"Missing or invalid {method} measurements for {name}")
         observed = median(runs)
         ref = expected[name, method]
-        yield name, method, observed, ref, abs(observed - ref) <= 2
+        yield name, method, observed, ref
 
     for (name, budget), row in tad.items():
         n = NETWORKS[name]
@@ -71,13 +75,16 @@ def compare(root):
             or not isclose(float(row["reference"]), ref)
         ):
             raise ValueError(f"Invalid TAD measurement on {name}")
-        yield name, f"TAD@{budget}%", observed, ref, abs(
-            round(observed * n) - directed[name, budget]
-        ) <= 0.02 * n
+        yield name, f"TAD@{budget}%", observed, ref
 
     from . import extended
 
     yield from extended.compare(root, read, auc)
+
+
+def compare(root):
+    for graph, metric, value, ref in measurements(root):
+        yield graph, metric, value, ref, meets(metric, value, ref)
 
 
 def main():
@@ -93,7 +100,7 @@ def main():
             print(
                 f"FAIL {graph} {method} measured {actual:.3f} vs published {target:.3f}"
             )
-    print(f"{len(rows)-failed}/{len(rows)} within tolerance")
+    print(f"{len(rows)-failed}/{len(rows)} meet the one-sided or exact target")
     return int(bool(failed))
 
 

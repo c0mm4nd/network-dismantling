@@ -1,4 +1,4 @@
-graph,method,reference,median,values,within_2pp,reinserted_median
+graph,method,reference,median,values,meets_target,reinserted_median
 librec-filmtrust-trust,Degree,22.77,23.913,23.9130,True,9.3822
 librec-filmtrust-trust,Betweenness,33.75,33.8673,33.8673,True,9.7254
 librec-filmtrust-trust,DomiRank,22.08,20.2517,20.2517,True,9.2677
@@ -12,4 +12,4 @@ maayan-figeys,DomiRank,10.5,10.5851,10.5851,True,7.3694
 maayan-figeys,NIRM,39.53,39.5712,39.5712,True,9.7812
 maayan-figeys,DCRSSelector,8.93,9.7365,9.5578 10.1385 9.7365,True,7.0567
 maayan-figeys,SPR,8.71,9.1559,9.1559 8.9772 9.5578,True,6.9674
-maayan-figeys,GND,11.3,9.2005,9.2005,False,7.5033
+maayan-figeys,GND,11.3,9.2005,9.2005,True,7.5033

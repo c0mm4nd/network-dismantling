@@ -19,6 +19,7 @@ from network_dismantling.node_selectors import (
 )
 from network_dismantling.utils.removal_curve import reinsert, target_count
 from .review import graph
+from .quality import meets
 
 REFERENCES = {
     "librec-filmtrust-trust": (22.77, 33.75, 22.08, 44.39, 19.11, 14.30, 13.42),
@@ -76,7 +77,7 @@ def run(checkpoint=None):
     ):
         raise ValueError("Expected the authors' NIRM one-pass checkpoint")
 
-    print("graph,method,reference,median,values,within_2pp,reinserted_median")
+    print("graph,method,reference,median,values,meets_target,reinserted_median")
     for name, values in REFERENCES.items():
         g = graph(name)
         for cls, ref in zip(METHODS, values):
@@ -109,7 +110,7 @@ def run(checkpoint=None):
                 ref,
                 round(median, 4),
                 " ".join(f"{v:.4f}" for v in runs),
-                abs(median - ref) <= 2,
+                meets(cls.__name__, median, ref),
                 round(statistics.median(refined), 4),
                 sep=",",
                 flush=True,

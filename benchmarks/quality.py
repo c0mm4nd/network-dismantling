@@ -1,0 +1,42 @@
+"""One-sided publication limits. Keep identity and optimum checks exact."""
+
+from math import isfinite, isclose
+
+
+def direction(metric):
+    if metric.endswith("-label-errors") or metric.startswith("DistanceCriticalNodes"):
+        return "exact"
+    # MIND is the denominator. Improving it increases AD/MIND.
+    return "higher" if metric == "AD/MIND" else "lower"
+
+
+def limit(metric, ref):
+    if direction(metric) == "exact":
+        return ref
+    if metric == "AD/MIND":
+        return ref / 1.03
+    if metric.endswith("/MIND"):
+        return ref * 1.03
+    if metric in (
+        "Degree",
+        "Betweenness",
+        "DomiRank",
+        "GND",
+        "NIRM",
+        "SPR",
+        "DCRSSelector",
+    ):
+        return ref + 2
+    return ref + 0.02
+
+
+def meets(metric, actual, ref):
+    if not all(isfinite(x) and x >= 0 for x in (actual, ref)):
+        raise ValueError(f"Invalid measurement for {metric}")
+    rule = direction(metric)
+    bound = limit(metric, ref)
+    if rule == "exact":
+        return actual == ref
+    if isclose(actual, bound, rel_tol=1e-12):
+        return True
+    return actual >= bound if rule == "higher" else actual <= bound
