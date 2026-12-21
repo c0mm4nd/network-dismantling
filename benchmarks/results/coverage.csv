@@ -1,0 +1,58 @@
+method,graph,objective,actions,measured,minimum,gap
+AMH,Karate,LCC after vertex cuts,2,26,24,2
+APTA,Karate,LCC after vertex cuts,2,24,24,0
+AcquaintanceImmunization,Karate,LCC after vertex cuts,2,32,24,8
+AdaptiveBetweenness,Karate,LCC after vertex cuts,2,26,24,2
+AdaptiveDegree,Karate,LCC after vertex cuts,2,26,24,2
+BPDH,Florentine,cuts for forest,,6,6,0
+BPDH_Accurate,Florentine,cuts for forest,,6,6,0
+Betweenness,Karate,LCC after vertex cuts,2,26,24,2
+BruteForce,Florentine,cuts for LCC<=5,,3,3,0
+CEP,Florentine,LCC after edge cuts,2,13,12,1
+CIDR,Karate,LCC after vertex cuts,2,27,24,3
+CollapsedCore,Karate,2-core size,2,20,20,0
+CollapsedTruss,Karate,4-truss vertices,2,5,5,0
+CollectiveInfluence,Karate,LCC after vertex cuts,2,27,24,3
+CommunityBridge,Karate,LCC after vertex cuts,2,26,24,2
+CoreGDM,Karate,LCC after vertex cuts,2,26,24,2
+CoreHD,Karate,LCC after vertex cuts,2,26,24,2
+DCRSSelector,Karate,LCC after vertex cuts,2,32,24,8
+DNE,Florentine (asymmetric),strong pairs,2,9,8,1
+DNE_MF,Florentine (asymmetric),strong pairs,2,9,8,1
+Degree,Karate,LCC after vertex cuts,2,26,24,2
+DisintegrationCircleModel,Karate (9 cells),LCC after circle,1,24,24,0
+DistanceCriticalNodes,Karate,pairs within 2 hops,2,168,168,0
+DomiRank,Karate,LCC after vertex cuts,2,26,24,2
+EigenScoreCutSelector,six vertices,cuts for unique path,,3,3,0
+EntanglementCentrality,Karate,LCC after vertex cuts,2,27,24,3
+ExplosiveImmunization,Karate,LCC after vertex cuts,2,27,24,3
+FINDER,Karate,LCC after vertex cuts,2,26,24,2
+FitnessCentrality,Karate,nonisolated vertices,2,31,27,4
+GASC_BA,Karate,LCC after vertex cuts,2,26,24,2
+GASC_CM,Karate,LCC after vertex cuts,2,26,24,2
+GA_SNDHC,Karate (9 cells),LCC after circle,1,24,24,0
+GDM,Karate,LCC after vertex cuts,2,26,24,2
+GND,Karate,LCC after vertex cuts,2,26,24,2
+GirvanNewman,Florentine,LCC after edge cuts,2,13,12,1
+GreedyCoreCut,Karate,2-core size,2,31,31,0
+LGDNA,Karate,LCC after vertex cuts,2,26,24,2
+LaplacianEdgeDismantling,Florentine,LCC after edge cuts,2,15,12,3
+MHRL,Karate,LCC after vertex cuts,2,26,24,2
+MIND,Karate,LCC after vertex cuts,2,27,24,3
+MinSum,Florentine,cuts for LCC<=5,,3,3,0
+MultiplexHDA,cycle + wheel,largest mutual component,2,6,4,2
+MultiscaleEntanglementCentrality,Karate,LCC after vertex cuts,2,26,24,2
+NIRM,Karate,LCC after vertex cuts,2,26,24,2
+NaiveEdgeCutSelector,six vertices,cuts for unique path,,3,3,0
+NetShield,Karate,spectral radius,2,4.6220239822824,4.6220239822824,0.0
+PathAttackGreedySelector,six vertices,cuts for unique path,,3,3,0
+PathAttackLPSelector,six vertices,cuts for unique path,,3,3,0
+RegionCentralityRSD,Karate (9 cells),LCC after circle,1,30,24,6
+RegionCentralityRSE,Karate (9 cells),LCC after circle,1,30,24,6
+SHEARSelector,Florentine,LCC after edge cuts,2,13,12,1
+SPR,Karate,LCC after vertex cuts,2,26,24,2
+ShapleyCoreCut,Karate,2-core size,2,32,31,1
+StrongPairGreedy,Florentine (asymmetric),strong pairs,2,9,8,1
+TAD,Florentine (asymmetric),GSCC,2,4,3,1
+TileDamage,4x4 grid,remaining edges,1,20,20,0
+WeakNeighbor,Karate,2-core size,2,20,20,0
