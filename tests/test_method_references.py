@@ -266,6 +266,18 @@ def mutual_reachability(cls):
             g.remove_node(cuts[i])
 
 
+@reference("BPDH", "BPDH_Accurate")
+def cycle_rank(cls):
+    for g in (
+        nx.windmill_graph(4, 3),
+        nx.complete_graph(5),
+        nx.disjoint_union(nx.cycle_graph(5), nx.cycle_graph(7)),
+    ):
+        cuts = cls().select(g, g.size())
+        assert len(cuts) == g.size() - len(g) + nx.number_connected_components(g)
+        assert nx.is_forest(residual(g, cuts, True))
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
