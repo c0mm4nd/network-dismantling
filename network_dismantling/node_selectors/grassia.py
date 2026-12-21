@@ -7,6 +7,7 @@ import networkx as nx
 import torch
 from torch import nn
 from torch_geometric.nn import GATConv
+from torch_geometric.utils import add_self_loops, softmax
 
 from ..utils.common import require_simple_undirected
 
@@ -41,25 +42,42 @@ def features(g):
     ).float()
 
 
+class SourceAttention(GATConv):
+    """The released GDM layer normalizes over outgoing arcs (edge_index_j)."""
+
+    def forward(self, x, edges):
+        z = self.lin(x).view(len(x), self.heads, self.out_channels)
+        src, dst = edges
+        a = (z * self.att_src).sum(-1)[src] + (z * self.att_dst).sum(-1)[dst]
+        weights = softmax(
+            nn.functional.leaky_relu(a, self.negative_slope), src, num_nodes=len(x)
+        )
+        messages = z[src] * weights.unsqueeze(-1)
+        return torch.zeros_like(z).index_add_(0, dst, messages).flatten(1) + self.bias
+
+
 class GrassiaGAT(nn.Module):
-    def __init__(self):
+    def __init__(self, layers=((10, 5),) * 4, dense=(100, 1)):
         super().__init__()
-        widths = [4, 50, 50, 50]
-        self.convolutional_layers = nn.ModuleList(
-            GATConv(dim, 5, heads=10, dropout=0.3) for dim in widths
-        )
-        self.linear_layers = nn.ModuleList(nn.Linear(dim, 50) for dim in widths)
-        self.fullyconnected_layers = nn.ModuleList(
-            [nn.Linear(50, 100), nn.Linear(100, 1)]
-        )
+        self.convolutional_layers = nn.ModuleList()
+        self.linear_layers = nn.ModuleList()
+        self.fullyconnected_layers = nn.ModuleList()
+        dim = 4
+        for heads, width in layers:
+            self.convolutional_layers.append(SourceAttention(dim, width, heads=heads))
+            self.linear_layers.append(nn.Linear(dim, heads * width))
+            dim = heads * width
+        for width in dense:
+            self.fullyconnected_layers.append(nn.Linear(dim, width))
+            dim = width
 
     @classmethod
-    def load(cls, checkpoint):
+    def load(cls, checkpoint, *, digest=DIGEST):
         from io import BytesIO
 
         payload = Path(checkpoint).read_bytes()
-        if hashlib.sha256(payload).hexdigest() != DIGEST:
-            raise ValueError("Expected the published four-layer GDM checkpoint")
+        if hashlib.sha256(payload).hexdigest() != digest:
+            raise ValueError("Unexpected GDM checkpoint digest")
         state = torch.load(BytesIO(payload), weights_only=True, map_location="cpu")
         # Older PyG named the shared projection and source/destination parameters differently.
         names = {
@@ -69,7 +87,20 @@ class GrassiaGAT(nn.Module):
             for k, v in state.items()
         }
         with torch.random.fork_rng(devices=[]):
-            model = cls()
+            layers = [
+                names[f"convolutional_layers.{i}.att_src"].shape[1:]
+                for i in range(sum(k.endswith(".att_src") for k in names))
+            ]
+            dense = [
+                len(names[f"fullyconnected_layers.{i}.bias"])
+                for i in range(
+                    sum(
+                        k.startswith("fullyconnected_layers.") and k.endswith(".bias")
+                        for k in names
+                    )
+                )
+            ]
+            model = cls(layers, dense)
         model.load_state_dict(names, strict=True)
         return model.eval()
 
@@ -81,6 +112,7 @@ class GrassiaGAT(nn.Module):
         index = {v: i for i, v in enumerate(g)}
         arcs = [(index[u], index[v]) for u in g for v in g[u]]
         edges = torch.tensor(arcs, dtype=torch.long).reshape(-1, 2).T.contiguous()
+        edges, _ = add_self_loops(edges, num_nodes=len(g))
         h = features(g)
         for attention, skip in zip(self.convolutional_layers, self.linear_layers):
             h = nn.functional.elu(attention(h, edges) + skip(h))

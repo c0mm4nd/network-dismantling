@@ -156,15 +156,17 @@ class GDM(NodeSelector):
         return [node for node, _ in nodes_to_remove]
 
     @staticmethod
-    def _lcc_order(G, scores, budget):
+    def _lcc_order(G, scores, budget, *, stop_below=0):
         """The authors use static predictions restricted to the current LCC."""
         order = []
         remaining = G.copy()
         rank = {v: i for i, v in enumerate(sorted(G, key=scores.get, reverse=True))}
         while remaining and len(order) < budget:
             largest = max(nx.connected_components(remaining), key=len)
+            if len(largest) < stop_below:
+                break
             if len(largest) == 1:
-                order.extend(sorted(remaining,key=rank.get)[:budget-len(order)])
+                order.extend(sorted(remaining, key=rank.get)[: budget - len(order)])
                 break
             cut = min(largest, key=rank.get)
             order.append(cut)

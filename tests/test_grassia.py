@@ -35,7 +35,7 @@ def test_attention_matches_dense_inference():
             logits = torch.nn.functional.leaky_relu(
                 target[:, None] + source[None, :], 0.2
             )
-            alpha = logits.masked_fill(~mask[:, :, None], -torch.inf).softmax(1)
+            alpha = logits.masked_fill(~mask[:, :, None], -torch.inf).softmax(0)
             aggregate = torch.einsum("ijh,jhd->ihd", alpha, z)
             h = torch.nn.functional.elu(aggregate.flatten(1) + conv.bias + linear(h))
         for layer in model.fullyconnected_layers:
