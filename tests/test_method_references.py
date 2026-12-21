@@ -278,6 +278,19 @@ def cycle_rank(cls):
         assert nx.is_forest(residual(g, cuts, True))
 
 
+@reference("LaplacianEdgeDismantling")
+def spectral_bisection(cls):
+    for n in [4, 5, 7]:
+        g = nx.barbell_graph(n, 0)
+        g.add_edge(0, 2 * n - 1)
+        _, vec = np.linalg.eigh(nx.laplacian_matrix(g).toarray())
+        assert min(abs(vec[:, 1])) > 1e-6
+        cross = {frozenset((u, v)) for u, v in g.edges if vec[u, 1] * vec[v, 1] < 0}
+        cuts = cls().select(g, len(cross))
+        assert set(map(frozenset, cuts)) == cross
+        assert largest(residual(g, cuts, True)) == n
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
