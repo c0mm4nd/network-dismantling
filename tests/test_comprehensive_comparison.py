@@ -57,31 +57,22 @@ class TestComprehensiveComparison:
             results = {}
 
             for algo_name, selector in selectors.items():
-                try:
-                    dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-                    dismantled_graph, removed_nodes = dismantler.dismantle(
-                        graph.copy(), num_elements=self.num_remove
-                    )
-
-                    # Calculate metrics
-                    original_lcc = len(max(nx.connected_components(graph), key=len))
-                    dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
-                    lcc_reduction = (1 - dismantled_lcc/original_lcc) * 100
-
-                    num_components = nx.number_connected_components(dismantled_graph)
-
-                    avg_degree = np.mean([graph.degree(node) for node in removed_nodes])
-
-                    results[algo_name] = {
-                        'lcc_reduction': lcc_reduction,
-                        'components': num_components,
-                        'avg_degree': avg_degree,
-                        'removed': len(removed_nodes)
-                    }
-
-                except Exception as e:
-                    print(f"  {algo_name:15s}: ERROR - {str(e)[:50]}")
-                    results[algo_name] = None
+                dismantler = NetworkDismantler(selector, NodeRemovalOperator())
+                dismantled_graph, removed_nodes = dismantler.dismantle(
+                    graph.copy(), num_elements=self.num_remove
+                )
+                # Calculate metrics
+                original_lcc = len(max(nx.connected_components(graph), key=len))
+                dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
+                lcc_reduction = (1 - dismantled_lcc/original_lcc) * 100
+                num_components = nx.number_connected_components(dismantled_graph)
+                avg_degree = np.mean([graph.degree(node) for node in removed_nodes])
+                results[algo_name] = {
+                    'lcc_reduction': lcc_reduction,
+                    'components': num_components,
+                    'avg_degree': avg_degree,
+                    'removed': len(removed_nodes)
+                }
 
             # Print results
             for algo_name, result in results.items():
@@ -122,37 +113,28 @@ class TestComprehensiveComparison:
             results = {}
 
             for algo_name, selector in selectors.items():
-                try:
-                    dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
-                    dismantled_graph, removed_edges = dismantler.dismantle(
-                        graph.copy(), num_elements=15
-                    )
-
-                    # Count triangles
-                    def count_triangles(G):
-                        return sum(nx.triangles(G).values()) // 3
-
-                    original_triangles = count_triangles(graph)
-                    dismantled_triangles = count_triangles(dismantled_graph)
-                    triangle_reduction = (1 - dismantled_triangles/original_triangles) * 100 \
-                        if original_triangles > 0 else 0
-
-                    # Check k-core reduction
-                    original_2core = len(nx.k_core(graph, k=2).nodes()) if graph.number_of_nodes() > 0 else 0
-                    dismantled_2core = len(nx.k_core(dismantled_graph, k=2).nodes()) \
-                        if dismantled_graph.number_of_nodes() > 0 else 0
-                    kcore_reduction = (1 - dismantled_2core/original_2core) * 100 \
-                        if original_2core > 0 else 0
-
-                    results[algo_name] = {
-                        'triangle_reduction': triangle_reduction,
-                        'kcore_reduction': kcore_reduction,
-                        'removed': len(removed_edges)
-                    }
-
-                except Exception as e:
-                    print(f"  {algo_name:15s}: ERROR - {str(e)[:50]}")
-                    results[algo_name] = None
+                dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
+                dismantled_graph, removed_edges = dismantler.dismantle(
+                    graph.copy(), num_elements=15
+                )
+                # Count triangles
+                def count_triangles(G):
+                    return sum(nx.triangles(G).values()) // 3
+                original_triangles = count_triangles(graph)
+                dismantled_triangles = count_triangles(dismantled_graph)
+                triangle_reduction = (1 - dismantled_triangles/original_triangles) * 100 \
+                    if original_triangles > 0 else 0
+                # Check k-core reduction
+                original_2core = len(nx.k_core(graph, k=2).nodes()) if graph.number_of_nodes() > 0 else 0
+                dismantled_2core = len(nx.k_core(dismantled_graph, k=2).nodes()) \
+                    if dismantled_graph.number_of_nodes() > 0 else 0
+                kcore_reduction = (1 - dismantled_2core/original_2core) * 100 \
+                    if original_2core > 0 else 0
+                results[algo_name] = {
+                    'triangle_reduction': triangle_reduction,
+                    'kcore_reduction': kcore_reduction,
+                    'removed': len(removed_edges)
+                }
 
             # Print results
             for algo_name, result in results.items():
@@ -256,25 +238,17 @@ class TestComprehensiveComparison:
         # Test new algorithms
         print("\nNew Algorithms:")
         for name, selector in new_algorithms.items():
-            try:
-                dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-                dismantled_graph, _ = dismantler.dismantle(test_graph.copy(), num_elements=self.num_remove)
-
-                original_lcc = len(max(nx.connected_components(test_graph), key=len))
-                dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
-                reduction = (1 - dismantled_lcc/original_lcc) * 100
-
-                all_results[name] = reduction
-
-                # Calculate improvement over best baseline
-                best_baseline = max(baselines.keys(), key=lambda k: all_results[k])
-                improvement = reduction - all_results[best_baseline]
-
-                print(f"  {name:15s}: {reduction:5.2f}% LCC reduction "
-                      f"(+{improvement:4.1f}% vs {best_baseline})")
-
-            except Exception as e:
-                print(f"  {name:15s}: ERROR - {str(e)[:50]}")
+            dismantler = NetworkDismantler(selector, NodeRemovalOperator())
+            dismantled_graph, _ = dismantler.dismantle(test_graph.copy(), num_elements=self.num_remove)
+            original_lcc = len(max(nx.connected_components(test_graph), key=len))
+            dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
+            reduction = (1 - dismantled_lcc/original_lcc) * 100
+            all_results[name] = reduction
+            # Calculate improvement over best baseline
+            best_baseline = max(baselines.keys(), key=lambda k: all_results[k])
+            improvement = reduction - all_results[best_baseline]
+            print(f"  {name:15s}: {reduction:5.2f}% LCC reduction "
+                  f"(+{improvement:4.1f}% vs {best_baseline})")
 
         print("="*80)
 
@@ -308,24 +282,16 @@ class TestComprehensiveComparison:
             print("-"*80)
 
             for name, selector in selectors.items():
-                try:
-                    import time
-                    start_time = time.time()
-
-                    dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-                    dismantled_graph, _ = dismantler.dismantle(graph.copy(), num_elements=num_remove)
-
-                    elapsed_time = time.time() - start_time
-
-                    original_lcc = len(max(nx.connected_components(graph), key=len))
-                    dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
-                    reduction = (1 - dismantled_lcc/original_lcc) * 100
-
-                    print(f"  {name:12s}: {reduction:5.2f}% reduction, "
-                          f"Time: {elapsed_time:6.3f}s")
-
-                except Exception as e:
-                    print(f"  {name:12s}: ERROR - {str(e)[:40]}")
+                import time
+                start_time = time.time()
+                dismantler = NetworkDismantler(selector, NodeRemovalOperator())
+                dismantled_graph, _ = dismantler.dismantle(graph.copy(), num_elements=num_remove)
+                elapsed_time = time.time() - start_time
+                original_lcc = len(max(nx.connected_components(graph), key=len))
+                dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
+                reduction = (1 - dismantled_lcc/original_lcc) * 100
+                print(f"  {name:12s}: {reduction:5.2f}% reduction, "
+                      f"Time: {elapsed_time:6.3f}s")
 
         print("="*80)
 
