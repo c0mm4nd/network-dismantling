@@ -217,3 +217,7 @@ def compare(root, read, auc):
     from . import forests
 
     yield from forests.comparisons(root, read, expect)
+
+    from . import chicago
+
+    yield from chicago.comparisons(root, read, expect)

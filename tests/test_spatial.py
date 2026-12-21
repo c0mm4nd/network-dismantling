@@ -355,3 +355,18 @@ def test_paper_rsd_recalculates_over_whole_circles():
     assert set(selector.select_circles(g))=={2,3,4}
     selector.num_circles=3
     assert set(selector.select_circles(g))==set(g)
+
+
+def test_circle_search_uses_full_placement_and_preserves_input():
+    g = nx.star_graph(5)
+    nx.set_node_attributes(g, {v: (v / 10, 0.8) for v in g}, "pos")
+    g.nodes[0]["pos"] = (0.5, 0.5)
+    g.nodes[1]["pos"] = (0.501, 0.5)
+    model = DisintegrationCircleModel(
+        grid_size=2, radius=0.01, num_circles=1, max_iterations=4, num_candidates=10
+    )
+    assert model.select_lcc(g, seed=2) == model.select_lcc(g, seed=2) == [0, 1]
+    assert list(g) == list(range(6)) and g.size() == 5
+    model.performance_metric = "nc"
+    with pytest.raises(ValueError, match="lcc"):
+        model.select_lcc(g)

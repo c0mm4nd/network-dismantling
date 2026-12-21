@@ -104,6 +104,77 @@ class DisintegrationCircleModel(NodeSelector):
 
         return list(selected_nodes)[:num_nodes]
 
+    def select_lcc(self, G: nx.Graph, *, seed=0) -> List:
+        """Tabu search on the intersection grid, with the full circle budget.
+
+        Score sampled centers lazily, so the grid need not be materialized.
+        The tabu list records complete placements. A new global best overrides it.
+        """
+        from collections import deque
+        from functools import lru_cache
+        from scipy.spatial import cKDTree
+
+        if self.performance_metric != "lcc":
+            raise ValueError("select_lcc requires the lcc objective")
+        if not G or self.num_circles == 0:
+            return []
+        n = self.grid_size
+        rng = np.random.default_rng(seed)
+        vertices = list(G)
+        tree = cKDTree([G.nodes[v][self.pos_attr] for v in vertices])
+        adj = {v: set(G[v]) for v in vertices}
+
+        @lru_cache(maxsize=16384)
+        def cover(i):
+            pos = np.array(divmod(i, n)) / n
+            return frozenset(vertices[j] for j in tree.query_ball_point(pos, self.radius))
+
+        def union(centers):
+            return frozenset().union(*(cover(i) for i in centers))
+
+        @lru_cache(maxsize=4096)
+        def largest(removed):
+            unseen = set(adj).difference(removed)
+            biggest = 0
+            while len(unseen) > biggest:
+                start = len(unseen)
+                stack = [unseen.pop()]
+                while stack:
+                    fresh = adj[stack.pop()] & unseen
+                    unseen.difference_update(fresh)
+                    stack.extend(fresh)
+                biggest = max(biggest, start - len(unseen))
+            return biggest
+
+        current = rng.choice(n * n, self.num_circles, replace=False).tolist()
+        best = union(current)
+        score = largest(best)
+        history = deque(maxlen=self.tabu_list_length)
+        stale = 0
+        while stale < self.max_iterations and score:
+            candidate = None
+            minimum = len(G) + 1
+            slots = rng.integers(self.num_circles, size=self.num_candidates)
+            locations = rng.integers(n * n, size=self.num_candidates)
+            for slot, new in zip(slots, locations):
+                if new in current:
+                    continue
+                trial = current.copy()
+                trial[slot] = int(new)
+                val = largest(union(trial))
+                if val < minimum and (val < score or frozenset(trial) not in history):
+                    candidate = trial
+                    minimum = val
+            stale += 1
+            if candidate is not None:
+                history.append(frozenset(current))
+                current = candidate
+                if minimum < score:
+                    best = union(current)
+                    score = minimum
+                    stale = 0
+        return [v for v in vertices if v in best]
+
     def _tabu_search(self, G: nx.Graph, grid_centers: List[Tuple[float, float]]) -> List[Circle]:
         """
         Tabu Search for optimal circle placement.
