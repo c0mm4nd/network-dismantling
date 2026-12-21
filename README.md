@@ -9,7 +9,7 @@ A comprehensive Python framework for network dismantling with state-of-the-art a
 
 ## Features
 
-- **30+ Algorithms** span centrality, network automata, spectral methods and deep learning
+- **57 selectors** span centrality, network automata, spectral methods and deep learning
 - **Spatial Network Support**: Geographic/coordinate-based algorithms (GA-SNDHC, Circle Model, Region Centrality)
 - **Modular Design**: Mix and match selectors, operators, and evaluators
 - **Pretrained inference** with the bundled MIND policy
@@ -63,12 +63,13 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **CommunityBridge** (2023) recomputes communities and ranks external links in the largest one.
 - **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
 - **EntanglementCentrality** (2023): Physics-based functional dismantling
-- **MHRL / AMH** (2025): Reinforcement learning-enhanced meta-heuristic
+- **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness.
 
 #### Classical & Spectral
 - **GND / GNDR** (2019): Spectral bisection with cost support
-- **CoreHD** (2016): Fast 2-core based heuristic
-- **MinSum** (2016): Three-stage belief propagation
+- **CoreHD** (2016) decycles the 2-core and splits the remaining trees.
+- **MinSum** (2016) combines min-sum messages, tree splitting and optional reinsertion.
+- **ExplosiveImmunization** (2016) uses inverse cluster growth with `strategy="reverse"`.
 - **CollectiveInfluence**: Non-local influence measure
 - **Degree / Betweenness** rank nodes once. **AdaptiveDegree / AdaptiveBetweenness** recompute after each removal.
 - **CIDR** refines collective influence by reinsertion. **MultiplexHDA** uses degree products across two layers.
@@ -80,7 +81,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 #### Deep Learning
 - **MIND** runs the pretrained policy offline. Use `MIND(target_fraction=0.1)` for the paper’s stopping rule.
 - **DCRSSelector** (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](docs/methods.md#nirm).
-- **GDM** (2021) scores nodes with a graph attention network. **CoreGDM** (2023) scores the residual 2-core.
+- **GDM** (2021) ranks nodes with graph attention. **CoreGDM** (2023) focuses on the residual 2-core. Pass [published weights](docs/validation.md#gdm-and-explosive-immunization) via `checkpoint=` for both.
 - **FINDER**: DQN-based reinforcement learning
 - **GASC_BA** trains on synthetic Barabási–Albert graphs.
 - **GASC_CM** trains on configuration models tailored to the input graph.
@@ -95,7 +96,7 @@ For networks with geographic coordinates (`pos` attribute):
 
 ### Edge Selection
 
-- **CEP** (2026) uses community structure to guide edge percolation.
+- **CEP** (2026) merges communities under a size limit and reorders the edges between them.
 - **TileDamage** (2025) groups spatial edges by the grid cells they cross.
 - **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core.
@@ -258,7 +259,7 @@ black network_dismantling/
 - **GDM** (Grassia et al. 2021): Graph Attention Networks
 - **GND** (Ren et al. 2019): Spectral bisection
 - **CoreHD** (Zdeborová et al. 2016): 2-core decomposition
-- **MinSum** (Braunstein et al. 2016): Belief propagation
+- **MinSum** (Braunstein et al. 2016) uses time-indexed min-sum messages.
 - **BPDH** (Peng et al. 2024): Higher-order structure dismantling
 - **Spatial algorithms** (Deng, Wu et al. 2019-2026): Geographic networks
 
