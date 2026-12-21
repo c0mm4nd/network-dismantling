@@ -126,3 +126,21 @@ def test_auc_denominator_and_exact_targets():
     assert not meets("GirvanNewman-label-errors", 1, 0)
     with pytest.raises(ValueError):
         meets("AD/MIND", float("inf"), 100)
+
+
+def test_no_regression_even_inside_paper_tolerance():
+    from benchmarks.regression import regressions, raw_value
+
+    key = ("FilmTrust", "SPR")
+    baseline = {key: (14, 14.3)}
+    assert not list(regressions({key: (12, 14.3)}, baseline))
+    assert list(regressions({key: (14.01, 14.3)}, baseline))
+    with pytest.raises(ValueError):
+        list(regressions({}, baseline))
+    # A lower MIND area changes the ratio even if GDM stays exactly the same.
+    before = {("g",): {"mind_auc": "50"}}
+    after = {("g",): {"mind_auc": "40"}}
+    assert raw_value(before, "g", "GDM/MIND", 120) == raw_value(
+        after, "g", "GDM/MIND", 150
+    )
+    assert raw_value(after, "g", "AD/MIND", 150) == 40
