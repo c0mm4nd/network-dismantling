@@ -221,3 +221,7 @@ def compare(root, read, auc):
     from . import chicago
 
     yield from chicago.comparisons(root, read, expect)
+
+    from . import email_cores
+
+    yield from email_cores.comparisons(root, read, expect)
