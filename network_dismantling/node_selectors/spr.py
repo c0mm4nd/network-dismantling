@@ -10,6 +10,7 @@ from torch import Tensor, nn
 
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
+from ..utils.removal_curve import target_count
 
 
 def _inputs(g: nx.Graph, roles: int, seed: int):
@@ -118,12 +119,12 @@ class _RoleRanker(nn.Module):
         return self.fuse(torch.cat((structural, processual), 1)).flatten()
 
 
-def _loss(scores: Tensor, edges: Tensor) -> Tensor:
+def _loss(scores: Tensor, edges: Tensor, gamma: float = 1.0) -> Tensor:
     """Equation 12 on closed neighborhoods, evaluated in log space."""
     u, v = edges.T
     log = torch.log1p(scores)
     total = log.index_add(0, u, log[v]).index_add(0, v, log[u])
-    return torch.exp(-total).sum() + scores.sum()
+    return torch.exp(-total).sum() + gamma * scores.sum()
 
 
 class SPR(NodeSelector):
@@ -133,12 +134,21 @@ class SPR(NodeSelector):
     replaces the upstream per-dataset stopping rules. See docs/methods.md.
     """
 
-    def __init__(self, epochs: int = 100, roles: int = 4, seed: int = 0):
+    def __init__(
+        self,
+        epochs: int = 100,
+        roles: int = 4,
+        seed: int = 0,
+        gamma: float = 1.0,
+        lr: float = 0.01,
+    ):
         if epochs < 1 or roles < 1:
             raise ValueError("epochs and roles must be positive")
         self.epochs = epochs
         self.roles = roles
         self.seed = seed
+        self.gamma = gamma
+        self.lr = lr
 
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
         require_simple_undirected(G)
@@ -153,12 +163,25 @@ class SPR(NodeSelector):
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(self.seed)
             model = _RoleRanker()
-            optimizer = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=1e-4)
-            for _ in range(self.epochs):
+            optimizer = torch.optim.Adam(
+                model.parameters(), lr=self.lr, weight_decay=1e-4
+            )
+            best_count = len(G) + 1
+            stale = 0
+            for epoch in range(self.epochs):
                 optimizer.zero_grad()
-                loss = _loss(model(*inputs), edges)
+                scores = model(*inputs)
+                loss = _loss(scores, edges, self.gamma)
+                order = scores.detach().argsort(descending=True, stable=True).tolist()
+                count = target_count(graph, order)
+                if count < best_count or (count == best_count and len(G) < 100):
+                    best_order = order
+                    best_count = count
+                    stale = 0
+                else:
+                    stale += 1
+                if stale >= 24 and epoch >= 99:
+                    break
                 loss.backward()
                 optimizer.step()
-            with torch.no_grad():
-                order = model(*inputs).argsort(descending=True, stable=True)
-        return [nodes[i] for i in order[:num_nodes].tolist()]
+        return [nodes[i] for i in best_order[:num_nodes]]
