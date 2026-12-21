@@ -348,6 +348,28 @@ def interior_intersections(cls):
         assert set(cls(5).select_tiles(g, 1)) == set(g.edges)
 
 
+@reference(
+    "PathAttackGreedySelector",
+    "PathAttackLPSelector",
+    "NaiveEdgeCutSelector",
+    "EigenScoreCutSelector",
+)
+def parallel_routes(cls):
+    path = [0, 1, 2, 3]
+    for count in (2, 4, 6):
+        g = nx.path_graph(4)
+        nx.set_edge_attributes(g, 1, "weight")
+        for v in range(4, count + 4):
+            g.add_edge(0, v, weight=1)
+            g.add_edge(v, 3, weight=1 + v % 2)
+        # Every independent shortcut or tie must lose at least one edge.
+        cuts = cls(0, 3, path).select(g, g.size())
+        assert len(cuts) == count
+        assert list(
+            nx.all_shortest_paths(residual(g, cuts, True), 0, 3, weight="weight")
+        ) == [path]
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
