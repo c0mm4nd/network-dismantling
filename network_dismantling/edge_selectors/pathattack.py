@@ -287,172 +287,54 @@ class PathAttackGreedySelector(EdgeSelector):
         u, v = edge
         return (u, v) if u < v else (v, u)
     
-    def _get_edge_weight(self, G: nx.Graph, u: Any, v: Any) -> float:
-        """Get edge weight handling both directions."""
-        if G.has_edge(u, v):
-            return G.edges[(u, v)].get('weight', 1.0)
-        elif G.has_edge(v, u):
-            return G.edges[(v, u)].get('weight', 1.0)
-        else:
-            raise KeyError(f"Edge {(u, v)} not found in graph")
-    
     def _pathattack_greedy(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
-        """
-        Run the greedy PATHATTACK algorithm.
-        
-        Args:
-            G: NetworkX graph with weights and costs on each edge
-            
-        Returns:
-            List of edges to cut
-        """
-        start_time = time.time()
-        
-        # Get normalized edges from desired path
-        desired_edges = set()
-        for i in range(len(self.desired_path) - 1):
-            edge = self._normalize_edge((self.desired_path[i], self.desired_path[i + 1]))
-            desired_edges.add(edge)
-        
-        # Calculate minimum length (desired path length)
-        min_length = 0
-        for i in range(len(self.desired_path) - 1):
-            min_length += self._get_edge_weight(G, self.desired_path[i], self.desired_path[i + 1])
-        
-        done = False
-        edge_to_path = {}
-        path_to_edge = {}
-        all_cut_edges = []  # Fixed: Initialize outside the main loop
-        
-        while not done:
-            if self.verbose:
-                print(f'Total cut edges so far: {len(all_cut_edges)}')
-            
-            # Create temporary graph with current cuts
-            cut_graph = G.copy()
-            for e in all_cut_edges:
-                if cut_graph.has_edge(e[0], e[1]):
-                    cut_graph.remove_edge(e[0], e[1])
-            
-            # Clear mappings for this iteration
-            edge_to_path.clear()
-            path_to_edge.clear()
-            
-            # Find shortest paths that are not longer than desired path
-            ctr = 0
-            try:
-                sps = nx.shortest_simple_paths(cut_graph, self.source, self.target, weight="weight")
-            except nx.NetworkXNoPath:
-                if self.verbose:
-                    print("No path exists after cutting edges")
-                break
-            
-            while ctr < self.batch_size:
-                try:
-                    path = next(sps)
-                except StopIteration:
-                    if self.verbose:
-                        print("No more paths available")
-                    if ctr == 0:
-                        done = True
+        """Grow the constraint set and recompute its weighted greedy cover."""
+        if self.batch_size < 1:
+            raise ValueError("batch_size must be positive")
+        protected = {self._normalize_edge(e) for e in nx.utils.pairwise(self.desired_path)}
+        bound = nx.path_weight(G, self.desired_path, weight="weight")
+        incidence = {}
+        paths = set()
+        cuts = []
+        while True:
+            residual = G.copy()
+            residual.remove_edges_from(cuts)
+            added = 0
+            for route in nx.shortest_simple_paths(
+                residual, self.source, self.target, weight="weight"
+            ):
+                if nx.path_weight(G, route, weight="weight") > bound:
                     break
-                
-                # Calculate path length
-                path_length = 0
-                try:
-                    for i in range(len(path) - 1):
-                        path_length += self._get_edge_weight(cut_graph, path[i], path[i + 1])
-                except KeyError:
+                if route == self.desired_path:
                     continue
-                
-                if path_length > min_length:
-                    if self.verbose:
-                        print("All remaining paths are longer than desired path")
-                    if ctr == 0:
-                        done = True
+                key = tuple(route)
+                paths.add(key)
+                for pair in nx.utils.pairwise(route):
+                    edge = self._normalize_edge(pair)
+                    if edge not in protected:
+                        incidence.setdefault(edge, set()).add(key)
+                added += 1
+                if added == self.batch_size:
                     break
-                
-                if path == self.desired_path:
-                    if self.verbose:
-                        print('Found desired path, skipping...')
-                    continue
-                
-                # Convert path to hashable string
-                path_str = str(path)
-                if path_str in path_to_edge:
-                    if self.verbose:
-                        print(f"Path {path} already processed")
-                    continue
-                
-                # Add edges to path mapping
-                path_to_edge[path_str] = []
-                for j in range(len(path) - 1):
-                    e = self._normalize_edge((path[j], path[j + 1]))
-                    
-                    if e not in edge_to_path:
-                        edge_to_path[e] = []
-                    edge_to_path[e].append(path)
-                    path_to_edge[path_str].append(e)
-                
-                ctr += 1
-            
-            if not edge_to_path:
-                done = True
-                continue
-            
-            # Calculate metrics for edge selection
-            n_paths = {}
-            paths_per_cost = {}
-            edge_to_path_copy = {}
-            
-            for e in edge_to_path:
-                n_paths[e] = len(edge_to_path[e])
-                # Get cost handling both edge directions
-                if G.has_edge(e[0], e[1]):
-                    cost = G.edges[e]['cost']
-                else:
-                    cost = G.edges[(e[1], e[0])]['cost']
-                paths_per_cost[e] = n_paths[e] / cost
-                edge_to_path_copy[e] = edge_to_path[e].copy()
-            
-            # Select edges greedily by paths per cost, avoiding desired path edges
-            iteration_cut_edges = []  # Fixed: Separate list for this iteration
-            
-            while True:
-                max_edge = None
-                for e, _ in sorted(paths_per_cost.items(), key=lambda item: item[1], reverse=True):
-                    if e in desired_edges:
-                        continue
-                    if n_paths[e] > 0:
-                        max_edge = e
-                        break
-                
-                if max_edge is None:
-                    break
-                
-                iteration_cut_edges.append(max_edge)
-                paths_being_removed = edge_to_path_copy[max_edge].copy()
-                
-                # Update counts for all affected edges
-                for p in paths_being_removed:
-                    for e in path_to_edge[str(p)]:
-                        if e in n_paths:
-                            n_paths[e] -= 1
-                            if G.has_edge(e[0], e[1]):
-                                cost = G.edges[e]['cost']
-                            else:
-                                cost = G.edges[(e[1], e[0])]['cost']
-                            paths_per_cost[e] = n_paths[e] / cost if cost > 0 else 0
-                            if p in edge_to_path_copy.get(e, []):
-                                edge_to_path_copy[e].remove(p)
-            
-            # Add edges from this iteration to total
-            all_cut_edges.extend(iteration_cut_edges)
-        
-        if self.verbose:
-            algorithm_time = time.time() - start_time
-            print(f"Algorithm completed in {algorithm_time:.2f} seconds")
-            print(f"Edges cut: {len(all_cut_edges)}")
-        
-        return all_cut_edges
+            if added == 0:
+                return cuts
 
+            # A newly discovered route can make a shared edge preferable to
+            # several earlier cuts. Only the constraints persist across rounds.
+            uncovered = paths.copy()
+            cuts = []
+            while uncovered:
+                def gain(edge):
+                    count = len(incidence[edge] & uncovered)
+                    if not count:
+                        return 0
+                    cost = G.edges[edge]["cost"]
+                    return count / cost if cost else float("inf")
+
+                best = max(incidence, key=gain)
+                if gain(best) <= 0:
+                    raise ValueError("No feasible cut for competing paths")
+                cuts.append(best)
+                uncovered.difference_update(incidence[best])
+            if self.verbose:
+                print(f"Covering {len(paths)} routes with {len(cuts)} cuts")

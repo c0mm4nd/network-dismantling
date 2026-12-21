@@ -56,3 +56,11 @@ def test_tied_route_after_shortcuts_removed(cls):
     order = cls(0, 3, path).select(g, g.size())
     g.remove_edges_from(order)
     assert list(nx.all_shortest_paths(g, 0, 3)) == [path]
+
+
+def test_shared_cut_can_replace_a_previous_greedy_choice():
+    from benchmarks.routes import cases
+    _,g,p=next(cases())
+    for batch in (1,2,10):
+        model=PathAttackGreedySelector(0,8,p,batch_size=batch)
+        assert model.select(g,g.size())==[(7,8)]
