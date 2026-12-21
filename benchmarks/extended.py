@@ -193,3 +193,7 @@ def compare(root, read, auc):
     from . import duplex
 
     yield from duplex.comparisons(root, read, expect)
+
+    from . import tiles
+
+    yield from tiles.comparisons(root, read, expect)
