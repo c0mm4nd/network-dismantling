@@ -10,10 +10,11 @@ Tests GASC_BA and GASC_CM implementations to verify:
 import pytest
 import networkx as nx
 import numpy as np
-from network_dismantling.node_selectors import GASC_BA, GASC_CM, Degree, Betweenness
+from network_dismantling.node_selectors import Degree, Betweenness
 from network_dismantling import NetworkDismantler
 from network_dismantling.operators import NodeRemovalOperator
-from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric
+from network_dismantling.node_selectors.gasc import UnsupervisedLoss
+import torch
 
 
 class TestGASC:
@@ -29,12 +30,10 @@ class TestGASC:
         # Number of nodes to remove
         self.num_remove = 10
 
-        # Evaluation metric
-        self.evaluator = DismantlingEvaluator([LCCSizeMetric()])
 
-    def test_gasc_ba_basic(self):
+    def test_gasc_ba_basic(self, gasc_ba):
         """Test GASC_BA basic functionality."""
-        selector = GASC_BA(num_epochs=50, learning_rate=0.01)
+        selector = gasc_ba
         dismantler = NetworkDismantler(selector, NodeRemovalOperator())
 
         # Execute dismantling
@@ -57,9 +56,9 @@ class TestGASC:
 
         assert dismantled_lcc < original_lcc, "GASC_BA should reduce LCC size"
 
-    def test_gasc_cm_basic(self):
+    def test_gasc_cm_basic(self, gasc_cm):
         """Test GASC_CM basic functionality."""
-        selector = GASC_CM(num_epochs=50, learning_rate=0.01)
+        selector = gasc_cm
         dismantler = NetworkDismantler(selector, NodeRemovalOperator())
 
         # Execute dismantling
@@ -81,11 +80,11 @@ class TestGASC:
 
         assert dismantled_lcc < original_lcc, "GASC_CM should reduce LCC size"
 
-    def test_gasc_vs_baseline(self):
+    def test_gasc_vs_baseline(self, gasc_ba):
         """Compare GASC performance against baseline methods."""
         # Test on Erdos-Renyi graph
         selectors = {
-            'GASC_BA': GASC_BA(num_epochs=100, learning_rate=0.01),
+            'GASC_BA': gasc_ba,
             'Degree': Degree(),
             'Betweenness': Betweenness(),
         }
@@ -120,9 +119,9 @@ class TestGASC:
         assert results['GASC_BA']['reduction_pct'] >= results['Degree']['reduction_pct'] * 0.8, \
             "GASC_BA should be competitive with Degree centrality"
 
-    def test_different_network_types(self):
+    def test_different_network_types(self, gasc_ba):
         """Test GASC on different network topologies."""
-        selector = GASC_BA(num_epochs=50, learning_rate=0.01)
+        selector = gasc_ba
 
         graphs = {
             'Barabási-Albert': self.ba_graph,
@@ -153,38 +152,33 @@ class TestGASC:
 
         print("="*60)
 
-    def test_cascade_aware_loss(self):
-        """Test that GASC uses cascade-aware loss effectively."""
-        # GASC should select nodes that cause cascading failures
-        selector = GASC_BA(num_epochs=100, learning_rate=0.01)
-        dismantler = NetworkDismantler(selector, NodeRemovalOperator())
+    @pytest.mark.parametrize("seed", [17, 42, 83])
+    def test_cascade_curve(self, gasc_ba, seed):
+        """Measure fragmentation throughout removal, including the original 10% budget."""
+        graph = nx.barabasi_albert_graph(150, 5, seed=seed)
+        def curve(order):
+            residual = graph.copy()
+            sizes = []
+            for node in order:
+                residual.remove_node(node)
+                sizes.append(max(map(len, nx.connected_components(residual))))
+            return np.array(sizes)
 
-        # Use a more connected graph to see cascade effects
-        graph = nx.barabasi_albert_graph(150, 5, seed=42)
-
-        dismantled_graph, removed_nodes = dismantler.dismantle(
-            graph, num_elements=15
-        )
-
-        # Check that removing these nodes fragments the network well
-        original_lcc = len(max(nx.connected_components(graph), key=len))
-        dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
-        num_components = nx.number_connected_components(dismantled_graph)
-
-        print(f"\nCascade-Aware Performance:")
-        print(f"  Removed nodes: {len(removed_nodes)}")
-        print(f"  Original LCC: {original_lcc}")
-        print(f"  Dismantled LCC: {dismantled_lcc}")
-        print(f"  Number of components: {num_components}")
-        print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
-
-        # Should create multiple components
-        assert num_components > 1, "GASC should fragment the network into multiple components"
-
-        # Should significantly reduce LCC
-        reduction_ratio = 1 - dismantled_lcc/original_lcc
-        assert reduction_ratio > 0.1, "GASC should achieve significant LCC reduction"
+        order = gasc_ba.select(graph, 75)
+        assert order[:15] == gasc_ba.select(graph, 15)
+        observed = curve(order)
+        rng = np.random.default_rng(seed)
+        baseline = np.mean([curve(rng.permutation(len(graph))[:75]) for _ in range(20)],axis=0)
+        assert observed[14] <= 135
+        assert observed[-1] < 75
+        assert observed.sum() < baseline.sum()
 
 
-if __name__ == '__main__':
-    pytest.main([__file__, '-v', '-s'])
+@pytest.mark.parametrize("graph", [nx.path_graph(6), nx.empty_graph(4), nx.complete_graph(5)])
+def test_gasc_loss_and_gradients(graph):
+    scores=torch.linspace(0.1,0.9,len(graph),requires_grad=True,dtype=torch.float64)
+    arcs=torch.tensor(list(graph.to_directed().edges),dtype=torch.long).reshape(-1,2).T
+    actual=UnsupervisedLoss()(scores,arcs,len(graph))
+    expected=scores.sum()+sum((1+scores[list(graph[v])]).reciprocal().prod() for v in graph)
+    torch.testing.assert_close(actual,expected)
+    torch.testing.assert_close(torch.autograd.grad(actual,scores)[0],torch.autograd.grad(expected,scores)[0])

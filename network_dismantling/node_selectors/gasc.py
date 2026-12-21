@@ -154,27 +154,10 @@ class UnsupervisedLoss(nn.Module):
         Returns:
             Total loss value
         """
-        # Loss2: Expected number of attacked nodes
-        loss2 = torch.sum(scores)
-
-        # Loss1: Expected number of unaffected nodes (cascade effect)
-        # For each node, compute product over neighbors of (1 / (1 + score_neighbor))
-        loss1 = 0.0
-        for node in range(num_nodes):
-            # Find neighbors
-            neighbors_mask = edge_index[0] == node
-            neighbor_indices = edge_index[1][neighbors_mask]
-
-            if len(neighbor_indices) > 0:
-                # Product over neighbors
-                neighbor_scores = scores[neighbor_indices]
-                product = torch.prod(1.0 / (1.0 + neighbor_scores))
-                loss1 += product
-            else:
-                # Isolated node
-                loss1 += 1.0
-
-        return loss1 + loss2
+        # Sum log factors at each source. Isolates contribute exp(0) = 1.
+        source, neighbor = edge_index
+        logs = scores.new_zeros(num_nodes).index_add(0, source, torch.log1p(scores[neighbor]))
+        return (-logs).exp().sum() + scores.sum()
 
 
 class GASC_BA(NodeSelector):
@@ -262,6 +245,9 @@ class GASC_BA(NodeSelector):
 
         print(f"Training GASC-BA model for {self.training_epochs} epochs...")
 
+        train_networks = [self._prepare_data(g) for g in train_networks]
+        if not train_networks:
+            raise ValueError("No training graphs generated")
         for epoch in tqdm(range(self.training_epochs), desc="Training GASC-BA"):
             self.model.train()
             total_loss = 0
@@ -275,15 +261,14 @@ class GASC_BA(NodeSelector):
                 batch_networks = train_networks[i:i + self.batch_size]
                 batch_loss = 0
 
-                for G in batch_networks:
-                    # Extract features
-                    data = self._prepare_data(G).to(self.device)
+                for sample in batch_networks:
+                    data = sample.clone().to(self.device)
 
                     # Forward pass
                     scores = self.model(data)
 
                     # Compute loss
-                    loss = criterion(scores, data.edge_index, G.number_of_nodes())
+                    loss = criterion(scores, data.edge_index, data.num_nodes)
                     batch_loss += loss
 
                 # Backward pass
@@ -315,6 +300,8 @@ class GASC_BA(NodeSelector):
         Returns:
             List of node indices to remove
         """
+        if not G or num_nodes <= 0:
+            return []
         self.model.eval()
 
         # Prepare data
@@ -480,6 +467,9 @@ class GASC_CM(GASC_BA):
 
         print(f"Training GASC-CM model for {self.training_epochs} epochs...")
 
+        train_networks = [self._prepare_data(g) for g in train_networks]
+        if not train_networks:
+            raise ValueError("No training graphs generated")
         for epoch in tqdm(range(self.training_epochs), desc="Training GASC-CM"):
             self.model.train()
             total_loss = 0
@@ -493,15 +483,14 @@ class GASC_CM(GASC_BA):
                 batch_networks = train_networks[i:i + self.batch_size]
                 batch_loss = 0
 
-                for G in batch_networks:
-                    # Extract features
-                    data = self._prepare_data(G).to(self.device)
+                for sample in batch_networks:
+                    data = sample.clone().to(self.device)
 
                     # Forward pass
                     scores = self.model(data)
 
                     # Compute loss
-                    loss = criterion(scores, data.edge_index, G.number_of_nodes())
+                    loss = criterion(scores, data.edge_index, data.num_nodes)
                     batch_loss += loss
 
                 # Backward pass

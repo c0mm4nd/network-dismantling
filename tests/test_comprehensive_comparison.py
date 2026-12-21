@@ -32,11 +32,11 @@ class TestComprehensiveComparison:
 
         self.num_remove = 10
 
-    def test_node_selectors_comparison(self):
+    def test_node_selectors_comparison(self, gasc_ba):
         """Compare all node selection algorithms."""
         # Select subset of algorithms for faster testing
         selectors = {
-            'GASC_BA': GASC_BA(num_epochs=50, learning_rate=0.01),
+            'GASC_BA': gasc_ba,
             'Entanglement': EntanglementCentrality(tau=1.0),
             'GND': GND(use_reinsertion=False),
             'Degree': Degree(),
@@ -215,7 +215,7 @@ class TestComprehensiveComparison:
 
         print("\n" + "="*80)
 
-    def test_performance_vs_baseline(self):
+    def test_performance_vs_baseline(self, gasc_ba):
         """Demonstrate performance improvement over baseline methods."""
         # Focus on one representative network
         test_graph = self.networks['BA (N=100, m=3)']
@@ -226,7 +226,7 @@ class TestComprehensiveComparison:
         }
 
         new_algorithms = {
-            'GASC_BA': GASC_BA(training_epochs=100, learning_rate=0.01),
+            'GASC_BA': gasc_ba,
             'Entanglement': EntanglementCentrality(tau=1.0),
             'GND': GND(use_reinsertion=True),
         }
@@ -285,12 +285,12 @@ class TestComprehensiveComparison:
         assert best_new_score >= best_baseline_score * 0.9, \
             "New algorithms should be competitive with or outperform baselines"
 
-    def test_scalability(self):
+    def test_scalability(self, gasc_ba):
         """Test algorithm performance on different network sizes."""
         sizes = [50, 100, 200]
 
         selectors = {
-            'GASC_BA': GASC_BA(num_epochs=50, learning_rate=0.01),
+            'GASC_BA': gasc_ba,
             'GND': GND(use_reinsertion=False),
             'Degree': Degree(),
         }
