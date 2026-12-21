@@ -1,6 +1,7 @@
 """Weak-neighbor heuristic, Schmidt et al., doi:10.1103/PhysRevE.99.022310."""
 
 from typing import Any
+from heapq import heappop, heappush
 
 import networkx as nx
 
@@ -18,16 +19,43 @@ class WeakNeighbor(NodeSelector):
 
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
         require_simple_undirected(G)
-        graph = G.copy()
+        if num_nodes <= 0 or not G:
+            return []
+        core = nx.k_core(G, k=self.k)
+        adj = {v: set(core[v]) for v in core}
+        rank = {v: i for i, v in enumerate(core)}
+        version = dict.fromkeys(core, 0)
+        heap = []
+
+        def update(v):
+            d = len(adj[v])
+            penalty = sum(len(adj[u]) for u in adj[v]) / d - d
+            version[v] += 1
+            heappush(heap, (penalty, rank[v], version[v], v))
+
+        for v in core:
+            update(v)
         selected = []
-        for _ in range(num_nodes):
-            if not graph:
-                break
-            graph = nx.k_core(graph, k=self.k)
-            if not graph:
-                break
-            means = nx.average_neighbor_degree(graph)
-            node = max(graph, key=lambda v: graph.degree[v] - means[v])
-            graph.remove_node(node)
-            selected.append(node)
+        while heap and len(selected) < num_nodes:
+            _, _, rev, cut = heappop(heap)
+            if cut not in adj or version[cut] != rev:
+                continue
+            selected.append(cut)
+            # Peel the entire cascade before scoring the residual core.
+            pending = [cut]
+            changed = set()
+            while pending:
+                v = pending.pop()
+                for u in adj.pop(v):
+                    adj[u].remove(v)
+                    if len(adj[u]) == self.k - 1:
+                        pending.append(u)
+                    changed.add(u)
+            # A score depends only on the vertex and its neighbors' degrees.
+            changed = {v for v in changed if v in adj}
+            affected = changed.copy()
+            for v in changed:
+                affected.update(adj[v])
+            for v in affected:
+                update(v)
         return selected

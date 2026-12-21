@@ -14,3 +14,18 @@ def test_prefers_weak_neighbors_over_degree_ties():
 def test_stops_outside_core():
     assert WeakNeighbor().select(nx.path_graph(15), 3) == []
     assert len(WeakNeighbor().select(nx.cycle_graph(10), 10)) == 1
+
+
+def test_incremental_cascades_preserve_all_choices():
+    for seed in range(6):
+        for k in range(2, 6):
+            graph = nx.gnp_random_graph(60, 0.14, seed=seed)
+            order = WeakNeighbor(k).select(graph, len(graph))
+            rank = {v: i for i, v in enumerate(nx.k_core(graph, k))}
+            h = graph
+            for cut in order:
+                h = nx.k_core(h, k)
+                means = nx.average_neighbor_degree(h)
+                assert cut == max(h, key=lambda v: (h.degree(v) - means[v], -rank[v]))
+                h.remove_node(cut)
+            assert not nx.k_core(h, k)

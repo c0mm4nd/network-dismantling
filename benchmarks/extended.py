@@ -169,3 +169,7 @@ def compare(root, read, auc):
     for method in blogs.METHODS:
         trace = [rows[method, str(i)] for i in range(1, 1225)]
         yield "BG", method + "-R", blogs.robustness(trace), blogs.TARGET
+
+    from . import regular
+
+    yield from regular.comparisons(root, read, expect)
