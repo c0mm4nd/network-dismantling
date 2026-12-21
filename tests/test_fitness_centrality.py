@@ -23,3 +23,9 @@ def test_recalculation_and_oversized_budget():
     assert selected[:2] == [0, 5]
     assert set(selected) == set(graph)
     assert FitnessCentrality().select(graph, -1) == []
+
+
+def test_figure_three_chain_maxima():
+    from benchmarks.figures import chain_maxima
+
+    assert chain_maxima() == {2, 99}
