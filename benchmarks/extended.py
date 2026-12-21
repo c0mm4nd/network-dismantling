@@ -185,3 +185,7 @@ def compare(root, read, auc):
     from . import roads
 
     yield from roads.comparisons(root, read, expect)
+
+    from . import grid_curves
+
+    yield from grid_curves.comparisons(root, read, expect)
