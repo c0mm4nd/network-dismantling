@@ -92,6 +92,30 @@ def intercommunity_links(cls):
         g.remove_node(v)
 
 
+@reference("EntanglementCentrality", "MultiscaleEntanglementCentrality")
+def heat_kernel(cls):
+    g = nx.barabasi_albert_graph(11, 2, seed=31)
+    multi = cls.__name__.startswith("Multi")
+    ts = [0.1, 0.7, 2.0] if multi else [0.7]
+
+    def score(v):
+        h = g.copy()
+        h.remove_edges_from(list(h.edges(v)))
+        lap = np.diag([d for _, d in h.degree]) - nx.to_numpy_array(h)
+        return sum(
+            entropy(np.linalg.svd(expm(-t * lap), compute_uv=False), base=2) for t in ts
+        )
+
+    model = cls(ts if multi else ts[0])
+    cuts = model.select(g, 3)
+    assert len(cuts) == 3
+    for i, v in enumerate(cuts):
+        best = max(score(u) for u in g if g.degree(u) and u not in cuts[:i])
+        assert score(v) == pytest.approx(best)
+        if not multi:
+            g.remove_edges_from(list(g.edges(v)))
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
