@@ -60,6 +60,19 @@ def test_tad_rejects_altered_reference(recordings):
         "transport",
         "finder",
         "blogs",
+        "regular",
+        "communities",
+        "routes",
+        "roads",
+        "grid_curves",
+        "duplex",
+        "tiles",
+        "acquaintance",
+        "sioux",
+        "shapley",
+        "forests",
+        "chicago",
+        "email_cores",
     ],
 )
 def test_all_recorded_runs_are_required(recordings, file):
@@ -156,6 +169,12 @@ def test_no_regression_even_inside_paper_tolerance():
         ("blogs", "largest", "1224"),
         ("blogs", "score", "nan"),
         ("finder", "auc", "nan"),
+        ("regular", "removed", "0"),
+        ("roads", "largest", "9999"),
+        ("communities", "second", "0"),
+        ("duplex", "removed", "11"),
+        ("chicago", "removed", "999"),
+        ("email_cores", "largest", "99"),
     ],
 )
 def test_invalid_trace(recordings, file, field, replacement):

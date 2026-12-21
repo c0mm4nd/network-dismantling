@@ -9,6 +9,12 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric.endswith("-edges"):
+        return "edge fraction", "0.02"
+    if metric == "TileDamage-cost":
+        return "remaining edges", "no excess"
+    if metric in ("CoreGDM-cost", "BruteForce-cost"):
+        return "vertex cuts", "no excess"
     if metric.endswith("-cost"):
         return "cut cost", "no excess"
     if metric.endswith("-vertices"):
@@ -52,6 +58,7 @@ def write_report(stream, root):
             "direction",
             "acceptance_bound",
             "meets_target",
+            "evidence",
         )
     )
     for name, metric, value, ref, within in compare(root):
@@ -68,6 +75,7 @@ def write_report(stream, root):
                 direction(metric),
                 boundary(metric, ref),
                 within,
+                evidence(metric),
             )
         )
 
@@ -80,6 +88,35 @@ def selector(metric):
     for sep in ("-", "/", "@", "("):
         metric = metric.split(sep, 1)[0]
     return metric
+
+
+def evidence(metric):
+    name = selector(metric)
+    if name in {"BruteForce", "BPDH_Accurate", "DNE_MF"}:
+        return "other method as proxy"
+    if name in {"CoreGDM", "TileDamage"}:
+        return "author code (one stage)"
+    if name in {"CollapsedCore", "CollapsedTruss", "CIDR", "GreedyCoreCut", "GA_SNDHC"}:
+        return "worked example"
+    if name in {"GirvanNewman", "FitnessCentrality"}:
+        return "published labels"
+    if name in {
+        "EigenScoreCutSelector",
+        "NaiveEdgeCutSelector",
+        "PathAttackLPSelector",
+        "PathAttackGreedySelector",
+    }:
+        return "author code"
+    if metric.endswith("-ANC") or name in {
+        "APTA",
+        "LaplacianEdgeDismantling",
+        "MultiplexHDA",
+        "ShapleyCoreCut",
+        "AcquaintanceImmunization",
+        "DisintegrationCircleModel",
+    }:
+        return "figure estimate"
+    return "publication or release"
 
 
 def by_selector(root):
@@ -102,7 +139,7 @@ def write_methods(stream, root):
             "objective",
             "measured",
             "minimum",
-            "paper_points",
+            "comparison_points",
             "met",
             "missed_points",
             "additional_check",
@@ -111,14 +148,8 @@ def write_methods(stream, root):
     for (name,), row in sorted(small.items()):
         cases = comparisons.get(name, [])
         failed = [f"{graph} {metric}" for graph, metric, passed in cases if not passed]
-        if not cases:
-            source = "independent reference"
-        elif name in ("GASC_BA", "GASC_CM", "AdaptiveDegree", "AdaptiveBetweenness"):
-            source = "figure estimate"
-        elif name == "DNE_MF":
-            source = "DNE target (proxy)"
-        else:
-            source = "publication or release"
+        sources = {evidence(metric) for _, metric, _ in cases}
+        source = " + ".join(sorted(sources)) or "independent reference"
         writer.writerow(
             (
                 name,

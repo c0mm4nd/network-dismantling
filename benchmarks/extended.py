@@ -170,58 +170,37 @@ def compare(root, read, auc):
         trace = [rows[method, str(i)] for i in range(1, 1225)]
         yield "BG", method + "-R", blogs.robustness(trace), blogs.TARGET
 
-    from . import regular
+    from . import (
+        regular,
+        communities,
+        routes,
+        roads,
+        grid_curves,
+        duplex,
+        tiles,
+        acquaintance,
+        sioux,
+        shapley,
+        forests,
+        chicago,
+        email_cores,
+        examples,
+    )
 
-    yield from regular.comparisons(root, read, expect)
-
-    from . import communities
-
-    yield from communities.comparisons(root, read, expect)
-
-    from . import routes
-
-    yield from routes.comparisons(root, read, expect)
-
-    from . import roads
-
-    yield from roads.comparisons(root, read, expect)
-
-    from . import grid_curves
-
-    yield from grid_curves.comparisons(root, read, expect)
-
-    from . import duplex
-
-    yield from duplex.comparisons(root, read, expect)
-
-    from . import tiles
-
-    yield from tiles.comparisons(root, read, expect)
-
-    from . import acquaintance
-
-    yield from acquaintance.comparisons(root, read, expect)
-
-    from . import sioux
-
-    yield from sioux.comparisons(root, read, expect)
-
-    from . import examples
-
+    for experiment in (
+        regular,
+        communities,
+        routes,
+        roads,
+        grid_curves,
+        duplex,
+        tiles,
+        acquaintance,
+        sioux,
+        shapley,
+        forests,
+        chicago,
+        email_cores,
+    ):
+        yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()
-
-    from . import shapley
-
-    yield from shapley.comparisons(root, read, expect)
-
-    from . import forests
-
-    yield from forests.comparisons(root, read, expect)
-
-    from . import chicago
-
-    yield from chicago.comparisons(root, read, expect)
-
-    from . import email_cores
-
-    yield from email_cores.comparisons(root, read, expect)
