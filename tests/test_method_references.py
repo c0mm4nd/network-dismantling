@@ -224,6 +224,27 @@ def surplus_degree(cls):
             g.remove_node(cut)
 
 
+@reference("ShapleyCoreCut")
+def exact_marginals(cls):
+    g = nx.house_graph()
+    m = g.size()
+
+    def size(c):
+        return len(peel(residual(g, c, True), 2))
+
+    scores = cls(k=2, samples=1024, seed=12).scores(g)
+    assert set(scores) == set(g.edges)
+    for e, estimate in scores.items():
+        others = set(g.edges) - {e}
+        exact = sum(
+            (size(c) - size(c + (e,))) / (m * comb(m - 1, k))
+            for k in range(m)
+            for c in combinations(others, k)
+        )
+        assert estimate == pytest.approx(exact, abs=0.18)
+    assert sum(scores.values()) == pytest.approx(len(g))
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
