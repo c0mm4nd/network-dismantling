@@ -26,9 +26,25 @@ REFERENCES = {
 }
 CONFIG = {
     "librec-filmtrust-trust": dict(
-        roles=5, gamma=0.7237959372272174, lr=0.0111757732871795
+        roles=5,
+        role_filter=(13, 0.7432573685773806, "NPPR"),
+        simplex_filter=(16, 0.1814378980923047, "NPPR"),
+        gamma=0.7237959372272174,
+        lr=0.0111757732871795,
+        role_dropout=0.3859906536064329,
+        simplex_dropout=0.15417608598569635,
+        weight_decay=1.4702271242591487e-05,
     ),
-    "maayan-figeys": dict(roles=12, gamma=0.7329516100689181, lr=0.0455260172674336),
+    "maayan-figeys": dict(
+        roles=12,
+        role_filter=(10, 0.46527933723706144, "Random"),
+        simplex_filter=(15, 0.299285976689246, "PPR"),
+        gamma=0.7329516100689181,
+        lr=0.0455260172674336,
+        role_dropout=0.15966099817578913,
+        simplex_dropout=0.17890032912838352,
+        weight_decay=2.170771377578267e-05,
+    ),
 }
 
 

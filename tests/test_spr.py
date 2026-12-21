@@ -34,3 +34,42 @@ def test_fit_reproducible_without_triangles():
     assert set(a) == set(graph) and len(graph) == 6
     assert torch.equal(torch.get_rng_state(), rng)
     assert method.select(nx.empty_graph(3), 2) == [0, 1]
+
+
+def test_spr_vertex_channel_matches_normalized_adjacency():
+    from network_dismantling.node_selectors.spr import _Filter
+
+    graph = nx.path_graph(5)
+    graph.add_node(5)
+    edges = torch.tensor(list(graph.edges))
+    layer = _Filter()
+    x = torch.randn(len(graph), 8)
+    a = torch.tensor(nx.to_numpy_array(graph), dtype=x.dtype) + torch.eye(len(graph))
+    scale = torch.diag(a.sum(1).rsqrt())
+    normalized = scale @ a @ scale
+    dense = sum(
+        c * torch.linalg.matrix_power(normalized, i) for i, c in enumerate(layer.coef)
+    )
+    torch.testing.assert_close(
+        layer.vertex_channel(x, edges), dense @ layer.projection(x)
+    )
+
+
+def test_spr_dropout_reproducible_and_local_to_training():
+    graph = nx.barbell_graph(4, 2)
+    model = SPR(epochs=4, role_dropout=0.2, simplex_dropout=0.1, seed=3)
+    state = torch.random.get_rng_state()
+    assert model.select(graph, 4) == model.select(graph, 4)
+    assert torch.equal(state, torch.random.get_rng_state())
+
+
+def test_spr_polynomial_initializations():
+    from network_dismantling.node_selectors.spr import _Filter
+
+    layer = _Filter()
+    layer.initialize_polynomial(2, 0.5, "PPR")
+    torch.testing.assert_close(layer.coef, torch.tensor([0.5, 0.25, 0.25]))
+    layer.initialize_polynomial(2, 0.5, "NPPR")
+    torch.testing.assert_close(layer.coef, torch.tensor([4.0, 2.0, 1.0]) / 7)
+    layer.initialize_polynomial(10, 0.5, "Random")
+    torch.testing.assert_close(layer.coef.abs().sum(), torch.tensor(1.0))

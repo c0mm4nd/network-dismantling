@@ -66,10 +66,44 @@ def _inputs(g: nx.Graph, roles: int, seed: int):
 class _Filter(nn.Module):
     """Polynomial of normalized incidence propagation, evaluated by scatter sums."""
 
-    def __init__(self):
+    def __init__(self, dropout=0.0):
         super().__init__()
+        self.dropout = nn.Dropout(dropout)
         self.projection = nn.Linear(8, 16)
         self.coef = nn.Parameter(torch.tensor([4.0, 2.0, 1.0]) / 7)
+
+    def initialize_polynomial(self, degree: int, alpha: float, mode: str):
+        """Initialize trainable coefficients for powers zero through degree."""
+        if degree < 1 or not 0 < alpha <= 1:
+            raise ValueError("Expected positive degree and alpha in (0, 1]")
+        powers = torch.arange(degree + 1)
+        if mode == "PPR":
+            coef = alpha * (1 - alpha) ** powers
+            coef[-1] = (1 - alpha) ** degree
+        elif mode == "NPPR":
+            coef = alpha**powers
+        elif mode == "Random":
+            coef = 2 * torch.rand(degree + 1) - 1
+        else:
+            raise ValueError("Expected PPR, NPPR or Random")
+        self.coef = nn.Parameter(coef.float() / coef.abs().sum())
+
+    def project(self, x):
+        return self.dropout(self.projection(self.dropout(x)))
+
+    def vertex_channel(self, x, edges):
+        # Vertex propagation uses normalized A + I. Singleton hyperedges
+        # alone can never move information between neighboring vertices.
+        u, v = edges.T
+        degree = 1 + torch.bincount(edges.flatten(), minlength=len(x))
+        scale = degree.to(x.dtype).rsqrt()[:, None]
+        state = self.project(x)
+        out = state * self.coef[0]
+        for alpha in self.coef[1:]:
+            scaled = state * scale
+            state = scaled.index_add(0, u, scaled[v]).index_add(0, v, scaled[u]) * scale
+            out = out + alpha * state
+        return out
 
     def forward(self, x, vertices, groups, weights):
         scale = (
@@ -79,7 +113,7 @@ class _Filter(nn.Module):
             .rsqrt()[:, None]
         )
         counts = torch.bincount(groups)[:, None]
-        state = self.projection(x)
+        state = self.project(x)
         out = state * self.coef[0]
         for alpha in self.coef[1:]:
             values = (state * scale)[vertices]
@@ -93,12 +127,14 @@ class _Filter(nn.Module):
 
 
 class _RoleRanker(nn.Module):
-    def __init__(self):
+    def __init__(self, role_dropout=0.0, simplex_dropout=0.0):
         super().__init__()
         self.role_weight = nn.Linear(6, 1)
         self.member_weight = nn.Linear(8, 1)
         self.simplex_weight = nn.Linear(8, 1)
-        self.filters = nn.ModuleList(_Filter() for _ in range(4))
+        self.filters = nn.ModuleList(
+            [_Filter(role_dropout), *[_Filter(simplex_dropout) for _ in range(3)]]
+        )
         self.order_weight = nn.Linear(16, 1)
         self.fuse = nn.Sequential(
             nn.Linear(32, 8), nn.ReLU(), nn.Linear(8, 1), nn.Sigmoid()
@@ -107,8 +143,8 @@ class _RoleRanker(nn.Module):
     def forward(self, x, roles, features, simplices):
         role_weights = self.role_weight(features).softmax(0)
         structural = self.filters[0](x, torch.arange(len(x)), roles, role_weights)
-        channels = []
-        for layer, indices in zip(self.filters[1:], simplices):
+        channels = [self.filters[1].vertex_channel(x, simplices[1])]
+        for layer, indices in zip(self.filters[2:], simplices[1:]):
             members = x[indices]
             pooled = (self.member_weight(members).softmax(1) * members).sum(1)
             weights = self.simplex_weight(pooled).sigmoid()
@@ -130,8 +166,9 @@ def _loss(scores: Tensor, edges: Tensor, gamma: float = 1.0) -> Tensor:
 class SPR(NodeSelector):
     """Fit an unsupervised two-branch ranker on a small unweighted graph.
 
-    Uses a fixed maximum role count and degree-two filters. The epoch budget
-    replaces the upstream per-dataset stopping rules. See docs/methods.md.
+    Filters default to a degree-two polynomial. To supply the authors'
+    settings, use (degree, alpha, initialization) for each filter family.
+    See benchmarks/tas.py for example configurations.
     """
 
     def __init__(
@@ -141,6 +178,11 @@ class SPR(NodeSelector):
         seed: int = 0,
         gamma: float = 1.0,
         lr: float = 0.01,
+        role_dropout: float = 0.0,
+        simplex_dropout: float = 0.0,
+        weight_decay: float = 1e-4,
+        role_filter: tuple[int, float, str] | None = None,
+        simplex_filter: tuple[int, float, str] | None = None,
     ):
         if epochs < 1 or roles < 1:
             raise ValueError("epochs and roles must be positive")
@@ -149,6 +191,11 @@ class SPR(NodeSelector):
         self.seed = seed
         self.gamma = gamma
         self.lr = lr
+        self.role_dropout = role_dropout
+        self.simplex_dropout = simplex_dropout
+        self.weight_decay = weight_decay
+        self.role_filter = role_filter
+        self.simplex_filter = simplex_filter
 
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
         require_simple_undirected(G)
@@ -162,9 +209,14 @@ class SPR(NodeSelector):
         edges = inputs[-1][1]
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(self.seed)
-            model = _RoleRanker()
+            model = _RoleRanker(self.role_dropout, self.simplex_dropout)
+            if self.role_filter is not None:
+                model.filters[0].initialize_polynomial(*self.role_filter)
+            if self.simplex_filter is not None:
+                for layer in model.filters[1:]:
+                    layer.initialize_polynomial(*self.simplex_filter)
             optimizer = torch.optim.Adam(
-                model.parameters(), lr=self.lr, weight_decay=1e-4
+                model.parameters(), lr=self.lr, weight_decay=self.weight_decay
             )
             best_count = len(G) + 1
             stale = 0
