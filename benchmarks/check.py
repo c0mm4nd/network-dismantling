@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from .mind import REFERENCE
+from .tad import BUDGETS, NETWORKS, REFERENCE_COUNTS
 from .tas import METHODS, REFERENCES
 
 
@@ -22,12 +23,22 @@ def read(path, columns):
 def compare(root):
     auc = read(root / "mind.csv", ["graph"])
     tas = read(root / "tas.csv", ["graph", "method"])
+    tad = read(root / "tad.csv", ["graph", "budget_percent"])
+    directed = {
+        (name, str(percent)): target
+        for name in NETWORKS
+        for percent, target in zip(BUDGETS, REFERENCE_COUNTS[name], strict=True)
+    }
     expected = {
         (name, method.__name__): target
         for name, values in REFERENCES.items()
         for method, target in zip(METHODS, values, strict=True)
     }
-    if set(auc) != {(n,) for n in REFERENCE} or set(tas) != set(expected):
+    if (
+        set(auc) != {(n,) for n in REFERENCE}
+        or set(tas) != set(expected)
+        or set(tad) != set(directed)
+    ):
         raise ValueError("Expected one result per configured method and dataset")
     for (name,), row in auc.items():
         observed = 100 * float(row["ad_auc"]) / float(row["mind_auc"])
@@ -48,6 +59,21 @@ def compare(root):
         observed = median(runs)
         ref = expected[name, method]
         yield name, method, observed, ref, abs(observed - ref) <= 2
+
+    for (name, budget), row in tad.items():
+        n = NETWORKS[name]
+        observed = float(row["gscc"])
+        ref = directed[name, budget] / n
+        if (
+            int(row["removed"]) != round(int(budget) * n / 100)
+            or not 0 < observed <= 1
+            or not isclose(observed * n, round(observed * n))
+            or not isclose(float(row["reference"]), ref)
+        ):
+            raise ValueError(f"Invalid TAD measurement on {name}")
+        yield name, f"TAD@{budget}%", observed, ref, abs(
+            round(observed * n) - directed[name, budget]
+        ) <= 0.02 * n
 
 
 def main():

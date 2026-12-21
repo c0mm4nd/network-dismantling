@@ -36,3 +36,12 @@ def test_recompute_scores_instead_of_trusting_status(recordings):
         name == rows[0]["graph"] and method == rows[0]["method"] and not passed
         for name, method, _, _, passed in matches
     )
+
+
+def test_tad_rejects_altered_reference(recordings):
+    path = recordings / "tad.csv"
+    lines = path.read_text().splitlines()
+    lines[1] = lines[1].rsplit(",", 1)[0] + ",1.0"
+    path.write_text("\n".join(lines))
+    with pytest.raises(ValueError, match="Invalid TAD"):
+        list(check.compare(recordings))
