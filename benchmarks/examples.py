@@ -69,3 +69,11 @@ def compare():
     yield "Zhang2020-Ex5", "CollapsedTruss-label-errors", len(
         survivors ^ {5, 6, 7, 8, 9}
     ) + int(cut != 3), 0
+
+    # Zhu Fig. 1. Triangle spans three singletons, square spans two pairs.
+    g = adjacency([[3, 5], [7, 8, 9], [4], [], [6], [], [], [], []])
+    # A radius-zero pool yields exactly the two published candidates.
+    order = node.CIDR(radius=0, pool_size=2).select(g, 2)
+    yield "Zhu2018-Fig1", "CIDR-label-errors", sum(
+        a != b for a, b in zip(order, [1, 2], strict=True)
+    ), 0
