@@ -189,6 +189,40 @@ def mutual_subsets(cls):
             b.remove_node(v)
 
 
+@reference("CollapsedCore")
+def greedy_peel(cls):
+    truss = cls.__name__ == "CollapsedTruss"
+    edges = cls.__name__ == "GreedyCoreCut"
+    k = 4 if truss else 3
+    for seed in range(3):
+        g = nx.gnp_random_graph(13, 0.6, seed=seed)
+        cuts = cls(k).select(g, 3)
+        for i in range(3):
+            if not peel(g, k, truss):
+                assert len(cuts) == i
+                break
+
+            def score(c):
+                return len(peel(residual(g, [c], edges), k, truss))
+
+            assert score(cuts[i]) == min(map(score, g.edges if edges else g))
+            g = residual(g, [cuts[i]], edges)
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
+
+
+def peel(g, k, truss=False):
+    h = g.copy()
+    while True:
+        if truss:
+            weak = [(u, v) for u, v in h.edges if len(set(h[u]) & set(h[v])) < k - 2]
+            h.remove_edges_from(weak)
+            h.remove_nodes_from(list(nx.isolates(h)))
+        else:
+            weak = [v for v, d in h.degree if d < k]
+            h.remove_nodes_from(weak)
+        if not weak:
+            return h
