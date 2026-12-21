@@ -115,14 +115,16 @@ class NetworkEnvironment:
         :return: Dictionary containing state information
         """
         if self.current_graph.number_of_nodes() == 0:
-            return {"node_features": np.array([]), "adjacency": np.array([]), "done": True}
+            return {"node_features": np.array([]), "adjacency": np.array([]),
+                    "node_list": [], "lcc_size": 0, "done": True}
         
         # Node features: [degree, betweenness, closeness, clustering]
         node_features = []
         nodes = list(self.current_graph.nodes())
         
         if len(nodes) == 0:
-            return {"node_features": np.array([]), "adjacency": np.array([]), "done": True}
+            return {"node_features": np.array([]), "adjacency": np.array([]),
+                    "node_list": [], "lcc_size": 0, "done": True}
         
         # Compute centrality measures
         try:
@@ -320,14 +322,15 @@ class FINDER(NodeSelector):
         if num_nodes <= 0:
             return []
         
-        if num_nodes >= G.number_of_nodes():
-            return list(G.nodes())
+        if not G:
+            return []
         
         # Train the model if not already trained
         if not self.is_trained:
             self._train_on_synthetic_graphs()
         
-        # Use trained policy to select nodes
+        # Dropout is only used while training, including for full-budget requests.
+        self.q_network.eval()
         selected_nodes = []
         env = NetworkEnvironment(G, target_lcc_ratio=0.1)
         state = env.reset()
@@ -356,6 +359,9 @@ class FINDER(NodeSelector):
             selected_nodes.append(best_node)
             state, _, _ = env.step(best_action)
         
+        if num_nodes >= len(G):
+            # Preserve a full permutation after the policy reaches its target.
+            selected_nodes.extend(env.current_graph)
         return selected_nodes
     
     def _train_on_synthetic_graphs(self, num_graphs: int = 50):

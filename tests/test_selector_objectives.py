@@ -208,3 +208,8 @@ def test_finder_trained_actions():
     )
     assert len(order) == len(set(order)) == 3
     assert model.is_trained
+    assert not model.q_network.training
+    assert model.select(graph, len(graph))[:3] == order
+    assert model.select(graph, 3) == order
+    assert model.select(nx.Graph(), 1) == []
+    assert model.select(nx.empty_graph(1), 1) == [0]
