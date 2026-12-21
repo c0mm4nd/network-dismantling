@@ -18,8 +18,8 @@ Time Complexity: O(N²/K log(N/K)) to O(N² log N) where K = number of communiti
 """
 
 import networkx as nx
-import numpy as np
-from typing import List, Tuple, Any, Set, Optional, Dict
+from heapq import heappop, heappush
+from typing import List, Tuple, Any, Optional, Dict
 from collections import defaultdict
 from .edge_selector import EdgeSelector
 
@@ -88,8 +88,8 @@ class CEP(EdgeSelector):
         self,
         dismantling_threshold: float = 0.01,
         use_reordering: bool = True,
-        community_algorithm: str = 'louvain',
-        random_state: Optional[int] = None
+        community_algorithm: str = "louvain",
+        random_state: Optional[int] = None,
     ):
         self.dismantling_threshold = dismantling_threshold
         self.use_reordering = use_reordering
@@ -120,60 +120,23 @@ class CEP(EdgeSelector):
         if G.is_directed():
             raise ValueError("CEP algorithm only supports undirected graphs")
 
-        if num_edges <= 0:
+        if not 0 < self.dismantling_threshold <= 1:
+            raise ValueError("Expected a threshold in (0, 1]")
+        if num_edges <= 0 or not G.number_of_edges():
             return []
-
-        # Reset internal state
-        self.communities_ = None
-        self.inter_community_edges_ = []
-        self.intra_community_edges_ = defaultdict(list)
-
-        # Phase 1: Cluster Partitioning
         self.communities_ = self._detect_communities(G)
-        inter_edges = self._get_inter_community_edges(G)
-        self.inter_community_edges_ = inter_edges
-
-        # If we have enough inter-community edges, we're done
-        if len(inter_edges) >= num_edges:
-            return inter_edges[:num_edges]
-
-        # Phase 2: Cluster Dismantling - apply explosive percolation to each community
-        removal_set = list(inter_edges)  # Start with all inter-community edges
-        remaining_budget = num_edges - len(removal_set)
-
-        if remaining_budget <= 0:
-            return removal_set
-
-        # Get subgraphs for each community
-        communities_dict = self._get_community_subgraphs(G)
-
-        # Target threshold for each community
-        gamma_N = self.dismantling_threshold * G.number_of_nodes()
-
-        # Apply explosive percolation to each community
-        for comm_id, subgraph in communities_dict.items():
-            if remaining_budget <= 0:
-                break
-
-            # Skip trivial communities
-            if subgraph.number_of_nodes() <= 2:
-                continue
-
-            comm_edges = self._explosive_percolation(
-                subgraph,
-                target_lcc_size=gamma_N,
-                max_edges=remaining_budget
-            )
-
-            self.intra_community_edges_[comm_id] = comm_edges
-            removal_set.extend(comm_edges)
-            remaining_budget -= len(comm_edges)
-
-        # Phase 3: Optional Reordering
-        if self.use_reordering and len(removal_set) > num_edges:
-            removal_set = self._reorder_edges(G, removal_set)
-
-        return removal_set[:num_edges]
+        self.inter_community_edges_ = self._get_inter_community_edges(G)
+        self.intra_community_edges_ = {}
+        limit = self.dismantling_threshold * len(G)
+        cuts = list(self.inter_community_edges_)
+        for key, part in self._get_community_subgraphs(G).items():
+            if len(part) > limit:
+                edges = self._explosive_percolation(part, max(1, limit))
+                if self.use_reordering:
+                    edges = self._reorder_edges(part, edges)
+                self.intra_community_edges_[key] = edges
+                cuts.extend(edges)
+        return cuts[:num_edges]
 
     def _detect_communities(self, G: nx.Graph) -> Dict[Any, int]:
         """
@@ -189,11 +152,11 @@ class CEP(EdgeSelector):
         Dict[Any, int]
             Mapping of node to community ID
         """
-        if self.community_algorithm.lower() == 'louvain':
+        if self.community_algorithm.lower() == "louvain":
             return self._louvain_communities(G)
-        elif self.community_algorithm.lower() == 'leiden':
+        elif self.community_algorithm.lower() == "leiden":
             return self._leiden_communities(G)
-        elif self.community_algorithm.lower() == 'infomap':
+        elif self.community_algorithm.lower() == "infomap":
             return self._infomap_communities(G)
         else:
             raise ValueError(
@@ -203,37 +166,10 @@ class CEP(EdgeSelector):
 
     def _louvain_communities(self, G: nx.Graph) -> Dict[Any, int]:
         """Detect communities using Louvain algorithm."""
-        try:
-            import community as community_louvain
-        except ImportError:
-            try:
-                from community import community_louvain
-            except ImportError:
-                # Try python-louvain
-                try:
-                    import community.community_louvain as community_louvain
-                except ImportError:
-                    # Fallback to NetworkX's built-in community detection
-                    print("Warning: python-louvain not available, using NetworkX greedy modularity")
-                    return self._networkx_greedy_modularity(G)
-
-        partition = community_louvain.best_partition(G, random_state=self.random_state)
-        return partition
-
-    def _networkx_greedy_modularity(self, G: nx.Graph) -> Dict[Any, int]:
-        """Fallback: use NetworkX's greedy modularity communities."""
-        from networkx.algorithms import community as nx_comm
-
-        # Use greedy modularity communities
-        communities_list = list(nx_comm.greedy_modularity_communities(G))
-
-        # Convert to dict format
-        partition = {}
-        for comm_id, comm in enumerate(communities_list):
-            for node in comm:
-                partition[node] = comm_id
-
-        return partition
+        groups = nx.community.louvain_communities(
+            G, weight=None, seed=self.random_state
+        )
+        return {v: i for i, group in enumerate(groups) for v in group}
 
     def _leiden_communities(self, G: nx.Graph) -> Dict[Any, int]:
         """Detect communities using Leiden algorithm."""
@@ -255,9 +191,7 @@ class CEP(EdgeSelector):
 
         # Run Leiden algorithm
         partition = leidenalg.find_partition(
-            ig_graph,
-            leidenalg.ModularityVertexPartition,
-            seed=self.random_state
+            ig_graph, leidenalg.ModularityVertexPartition, seed=self.random_state
         )
 
         # Convert back to NetworkX node IDs
@@ -347,191 +281,69 @@ class CEP(EdgeSelector):
 
         return subgraphs
 
-    def _explosive_percolation(
-        self,
-        G: nx.Graph,
-        target_lcc_size: float,
-        max_edges: int
-    ) -> List[Tuple[Any, Any]]:
-        """
-        Apply explosive percolation to identify critical edges within a community.
+    @staticmethod
+    def _explosive_percolation(graph, limit):
+        """Algorithm 1, lines 10–29. Discard stale component pairs lazily."""
+        nodes = list(graph)
+        ids = {v: i for i, v in enumerate(nodes)}
+        adj = {i: {ids[v]: 1 for v in graph[u]} for i, u in enumerate(nodes)}
+        sizes = [1] * len(nodes)
+        parent = list(range(len(nodes)))
+        queue = []
 
-        Uses gravitational force metric to select component pairs for merging:
-        F(CCi, CCj) = |CCi| × |CCj| / |E(CCi, CCj)|
+        def enqueue(i, j):
+            count = adj[i][j]
+            heappush(
+                queue, (sizes[i] * sizes[j] / count, count, i, j, sizes[i], sizes[j])
+            )
 
-        Secondary criterion for ties: minimum edge count E(CCi, CCj)
-
-        Parameters
-        ----------
-        G : nx.Graph
-            Community subgraph
-        target_lcc_size : float
-            Target largest connected component size (γN for full graph)
-        max_edges : int
-            Maximum number of edges to remove
-
-        Returns
-        -------
-        List[Tuple[Any, Any]]
-            Edges to remove from this community
-        """
-        # Initialize: create edgeless graph with all nodes
-        C_prime = nx.Graph()
-        C_prime.add_nodes_from(G.nodes())
-
-        removal_set = []
-        all_edges = list(G.edges())
-
-        # Build initial connected components (all isolated nodes)
-        components = [{node} for node in G.nodes()]
-        component_map = {node: i for i, comp in enumerate(components) for node in comp}
-
-        # Iteratively merge components until target LCC size reached
-        while len(removal_set) < max_edges:
-            # Check current LCC size
-            current_lcc = max((len(c) for c in components), default=0)
-            if current_lcc > target_lcc_size:
-                # Target reached, undo last merge if any
-                if removal_set:
-                    # Keep edges that were added before target was exceeded
-                    pass
+        for i, neighbors in adj.items():
+            for j in neighbors:
+                if i < j:
+                    enqueue(i, j)
+        while queue:
+            _, count, i, j, ni, nj = heappop(queue)
+            if i not in adj or j not in adj or ni != sizes[i] or nj != sizes[j]:
+                continue
+            if ni + nj > limit:
                 break
+            if ni < nj:
+                i, j = j, i
+            parent[j] = i
+            sizes[i] += sizes[j]
+            del adj[i][j]
+            del adj[j][i]
+            for v, weight in adj.pop(j).items():
+                del adj[v][j]
+                adj[v][i] = adj[i][v] = adj[i].get(v, 0) + weight
+            for v in adj[i]:
+                enqueue(i, v)
 
-            # Find best component pair to merge
-            best_pair = None
-            best_force = float('inf')
-            best_edge_count = float('inf')
-            best_edges = None
+        def root(node):
+            v = ids[node]
+            while parent[v] != v:
+                v = parent[v]
+            return v
 
-            for u, v in all_edges:
-                # Skip if already in C_prime
-                if C_prime.has_edge(u, v):
-                    continue
+        return [(u, v) for u, v in graph.edges if root(u) != root(v)]
 
-                comp_u = component_map[u]
-                comp_v = component_map[v]
-
-                # Skip if in same component
-                if comp_u == comp_v:
-                    continue
-
-                # Calculate gravitational force
-                size_u = len(components[comp_u])
-                size_v = len(components[comp_v])
-
-                # Find all edges between these two components
-                bridging_edges = []
-                for edge in all_edges:
-                    e_u, e_v = edge
-                    if (component_map[e_u] == comp_u and component_map[e_v] == comp_v) or \
-                       (component_map[e_u] == comp_v and component_map[e_v] == comp_u):
-                        if not C_prime.has_edge(e_u, e_v):
-                            bridging_edges.append(edge)
-
-                if not bridging_edges:
-                    continue
-
-                edge_count = len(bridging_edges)
-                force = (size_u * size_v) / edge_count
-
-                # Select pair with minimum force (primary criterion)
-                # If tied, use minimum edge count (secondary criterion)
-                if force < best_force or (force == best_force and edge_count < best_edge_count):
-                    best_force = force
-                    best_edge_count = edge_count
-                    best_pair = (comp_u, comp_v)
-                    best_edges = bridging_edges
-
-            # No more pairs to merge
-            if best_pair is None:
-                break
-
-            # Merge the selected component pair
-            comp_u, comp_v = best_pair
-
-            # Add bridging edges to C_prime
-            for edge in best_edges:
-                C_prime.add_edge(*edge)
-                removal_set.append(edge)
-
-            # Merge components
-            merged_comp = components[comp_u] | components[comp_v]
-            new_comp_id = min(comp_u, comp_v)
-            old_comp_id = max(comp_u, comp_v)
-
-            # Update component map
-            for node in merged_comp:
-                component_map[node] = new_comp_id
-
-            # Update components list
-            components[new_comp_id] = merged_comp
-            if old_comp_id < len(components):
-                components[old_comp_id] = set()  # Empty the old component
-
-        return removal_set
-
-    def _reorder_edges(
-        self,
-        G: nx.Graph,
-        edges: List[Tuple[Any, Any]]
-    ) -> List[Tuple[Any, Any]]:
-        """
-        Reorder edges based on importance score heuristic.
-
-        Importance score for a component: S(CC) = |CC| / |e(CC)|
-        where |CC| is component size and |e(CC)| is number of edges in component.
-
-        Parameters
-        ----------
-        G : nx.Graph
-            Original graph
-        edges : List[Tuple[Any, Any]]
-            Edges to reorder
-
-        Returns
-        -------
-        List[Tuple[Any, Any]]
-            Reordered edges
-        """
-        # Create graph with edges removed
-        G_temp = G.copy()
-        G_temp.remove_edges_from(edges)
-
-        # Calculate importance score for each edge
-        edge_scores = []
-
-        for edge in edges:
-            # Temporarily add edge back
-            G_temp.add_edge(*edge)
-
-            # Find components connected by this edge
-            u, v = edge
-            try:
-                # Check if edge connects different components
-                if nx.has_path(G_temp, u, v):
-                    # Find the component containing this edge
-                    component = nx.node_connected_component(G_temp, u)
-                    comp_size = len(component)
-                    comp_edges = G_temp.subgraph(component).number_of_edges()
-
-                    if comp_edges > 0:
-                        importance = comp_size / comp_edges
-                    else:
-                        importance = 0.0
-                else:
-                    importance = 0.0
-            except:
-                importance = 0.0
-
-            edge_scores.append((edge, importance))
-
-            # Remove edge again
-            G_temp.remove_edge(*edge)
-
-        # Sort edges by importance (descending order)
-        edge_scores.sort(key=lambda x: x[1], reverse=True)
-
-        return [edge for edge, _ in edge_scores]
+    @staticmethod
+    def _reorder_edges(graph, cuts):
+        """Eq. 8. Process shared edges with the highest-scoring component."""
+        residual = graph.copy()
+        residual.remove_edges_from(cuts)
+        components = list(nx.connected_components(residual))
+        labels = {v: i for i, c in enumerate(components) for v in c}
+        incident = defaultdict(list)
+        for i, (u, v) in enumerate(cuts):
+            incident[labels[u]].append(i)
+            if labels[u] != labels[v]:
+                incident[labels[v]].append(i)
+        priority = sorted(
+            incident, key=lambda i: len(components[i]) / len(incident[i]), reverse=True
+        )
+        indices = dict.fromkeys(j for i in priority for j in incident[i])
+        return [cuts[j] for j in indices]
 
     def get_community_statistics(self) -> Dict[str, Any]:
         """

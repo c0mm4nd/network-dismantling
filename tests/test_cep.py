@@ -184,3 +184,27 @@ class TestCEP:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-s"])
+
+
+def test_cep_only_merges_feasible_pairs():
+    graph=nx.path_graph(11)
+    edges=CEP._explosive_percolation(graph,4)
+    graph.remove_edges_from(edges)
+    assert max(map(len,nx.connected_components(graph)))<=4
+    for u,v in edges:
+        assert len(nx.node_connected_component(graph,u))+len(nx.node_connected_component(graph,v))>4
+
+
+def test_cep_reorders_by_residual_size_over_incident_cuts():
+    # A path split into sizes 1, 2 and 4. The last component has score 4.
+    graph=nx.path_graph(7)
+    assert CEP._reorder_edges(graph, [(0,1),(2,3)])==[(2,3),(0,1)]
+
+
+def test_cep_published_r_prefix():
+    from benchmarks.cep import evaluate
+    g = nx.barbell_graph(4, 1)
+    edges = [(3, 4), (4, 5)]
+    assert evaluate(g, edges, .45) == pytest.approx((2/14, (5+4)/(9*14)))
+    with pytest.raises(ValueError, match="qualifying prefix"):
+        evaluate(g, edges[:1], .45)
