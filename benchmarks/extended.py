@@ -177,3 +177,7 @@ def compare(root, read, auc):
     from . import communities
 
     yield from communities.comparisons(root, read, expect)
+
+    from . import routes
+
+    yield from routes.comparisons(root, read, expect)
