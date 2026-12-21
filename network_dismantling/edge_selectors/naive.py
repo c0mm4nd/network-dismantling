@@ -1,7 +1,7 @@
 import time
 import numpy as np
 import networkx as nx
-from typing import List, Tuple, Any, cast
+from typing import List, Tuple, Any
 
 from network_dismantling.edge_selectors.edge_selector import EdgeSelector
 from network_dismantling.utils.common import ensure_graph_attributes, get_edges, get_path_length
@@ -98,21 +98,12 @@ class NaiveEdgeCutSelector(EdgeSelector):
         while iteration < max_iterations:
             iteration += 1
 
-            # Find shortest path
-            try:
-                path = cast(
-                    List[Any],
-                    nx.shortest_path(graph, self.source, self.target, weight="weight"),
-                )
-            except nx.NetworkXNoPath:
-                if self.verbose:
-                    print("No path exists in graph")
-                break
-
-            # Check if desired path is shortest
-            if path == self.desired_path:
-                if self.verbose:
-                    print("Desired path is now the shortest path")
+            # A tie still violates the unique-shortest-path condition.
+            paths = nx.shortest_simple_paths(
+                graph, self.source, self.target, weight="weight"
+            )
+            path = next((p for p in paths if p != self.desired_path), None)
+            if path is None:
                 break
 
             # Calculate current path length

@@ -37,3 +37,22 @@ def test_lp_prefers_lower_cost_and_handles_equal_distances():
     nx.set_edge_attributes(g, 1.0, "cost")
     g[0][3]["cost"] = 7
     assert PathAttackLPSelector(0, 2, [0, 1, 2]).select(g, 2) == [(2, 3)]
+
+
+@pytest.mark.parametrize(
+    "cls",
+    [
+        NaiveEdgeCutSelector,
+        EigenScoreCutSelector,
+        PathAttackLPSelector,
+        PathAttackGreedySelector,
+    ],
+)
+def test_tied_route_after_shortcuts_removed(cls):
+    g = nx.Graph(
+        [(0, 1), (1, 2), (2, 3), (0, 3), (0, 4), (4, 3), (0, 5), (5, 4), (5, 2)]
+    )
+    path = [0, 1, 2, 3]
+    order = cls(0, 3, path).select(g, g.size())
+    g.remove_edges_from(order)
+    assert list(nx.all_shortest_paths(g, 0, 3)) == [path]
