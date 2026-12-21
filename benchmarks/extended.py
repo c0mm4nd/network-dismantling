@@ -115,3 +115,11 @@ def compare(root, read, auc):
     ]:
         # Exact agreement on labels. Report the size of the symmetric difference.
         yield name, method + "-label-errors", len(labels ^ ref), 0
+
+    from . import geometry
+
+    curves = read(root / "geometry.csv", ["rule"])
+    expect(curves, ((rule,) for rule in geometry.TARGETS))
+    for rule, ref in geometry.TARGETS.items():
+        sizes = list(map(int, curves[rule,]["sizes"].split()))
+        yield "opsahl-ucsocial", f"LGDNA-{rule}-AUC", geometry.auc(sizes), ref

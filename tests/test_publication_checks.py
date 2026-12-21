@@ -48,7 +48,7 @@ def test_tad_rejects_altered_reference(recordings):
 
 
 @pytest.mark.parametrize(
-    "file", ["cep", "schneider", "corehd", "grid", "baselines", "minsum"]
+    "file", ["cep", "schneider", "corehd", "grid", "baselines", "minsum", "geometry"]
 )
 def test_all_recorded_runs_are_required(recordings, file):
     path = recordings / (file + ".csv")

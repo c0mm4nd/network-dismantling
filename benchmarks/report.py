@@ -8,6 +8,8 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric.endswith("-AUC"):
+        return "normalized AUC", "3% relative"
     if metric.endswith("/MIND"):
         return "relative AUC (MIND=100)", "3% relative"
     if metric.endswith("-label-errors"):

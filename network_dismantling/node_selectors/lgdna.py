@@ -25,30 +25,44 @@ class LGDNA(NodeSelector):
             raise ValueError("rule must be RA2, CND or RA2num")
         self.rule = rule
 
-    def _strengths(self, graph: nx.Graph) -> dict[Any, float]:
+    def _weight(self, neighbors, u, v):
+        common = len(neighbors[u] & neighbors[v])
+        if self.rule == "CND":
+            return 1 / (1 + common)
+        numerator = (len(neighbors[u]) - common) * (len(neighbors[v]) - common)
+        return float(numerator) if self.rule == "RA2num" else numerator / (1 + common)
+
+    def _strengths(self, graph):
         neighbors = {v: set(graph[v]) for v in graph}
-        weights: dict[Any, list[float]] = {v: [] for v in graph}
-        for u, v in graph.edges:
-            common = len(neighbors[u] & neighbors[v])
-            # One plus the external degree is degree minus the shared neighbors.
-            numerator = (len(neighbors[u]) - common) * (len(neighbors[v]) - common)
-            if self.rule == "CND":
-                weight = 1 / (1 + common)
-            elif self.rule == "RA2num":
-                weight = float(numerator)
-            else:
-                weight = numerator / (1 + common)
-            weights[u].append(weight)
-            weights[v].append(weight)
-        return {v: fsum(weights[v]) for v in graph}
+        return {
+            v: fsum(self._weight(neighbors, v, w) for w in neighbors[v]) for v in graph
+        }
 
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
         require_simple_undirected(G)
-        graph = G.copy()
-        selected = []
-        for _ in range(min(num_nodes, len(graph))):
-            scores = self._strengths(graph)
-            node = max(scores, key=scores.__getitem__)
-            graph.remove_node(node)
-            selected.append(node)
-        return selected
+        if num_nodes <= 0:
+            return []
+        neighbors = {v: set(G[v]) for v in G}
+        weights = {v: {} for v in G}
+        for u, v in G.edges:
+            weights[u][v] = weights[v][u] = self._weight(neighbors, u, v)
+        scores = {v: fsum(weights[v].values()) for v in G}
+        order = []
+        for _ in range(min(num_nodes, len(G))):
+            cut = max(scores, key=scores.get)
+            order.append(cut)
+            del scores[cut], weights[cut]
+            adjacent = neighbors.pop(cut)
+            for u in adjacent:
+                neighbors[u].remove(cut)
+                del weights[u][cut]
+            # Only these endpoints lost a neighbor, so every changed edge
+            # touches one of them. Re-sum incident weights to avoid drift.
+            affected = adjacent.copy()
+            for u in adjacent:
+                for v in neighbors[u]:
+                    weights[u][v] = weights[v][u] = self._weight(neighbors, u, v)
+                    affected.add(v)
+            for v in affected:
+                scores[v] = fsum(weights[v].values())
+        return order

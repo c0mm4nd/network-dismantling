@@ -110,3 +110,14 @@ def test_tad_matches_dense_least_squares():
     contributions = a * (drop > 1e-10) * (1 + drop) ** 2
     expected = contributions.sum(0) + contributions.sum(1)
     assert list(TAD.scores(graph).values()) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("rule", ["CND", "RA2", "RA2num"])
+def test_geometry_incremental_matches_full_recalculation(rule):
+    for seed in range(4):
+        g = nx.gnp_random_graph(52, 0.21, seed=seed)
+        model = LGDNA(rule)
+        for cut in model.select(g, len(g)):
+            scores = model._strengths(g)
+            assert cut == max(g, key=scores.get)
+            g.remove_node(cut)

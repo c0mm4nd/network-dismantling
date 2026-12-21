@@ -15,7 +15,7 @@ def limit(metric, ref):
         return ref
     if metric == "AD/MIND":
         return ref / 1.03
-    if metric.endswith("/MIND"):
+    if metric.endswith(("/MIND", "-AUC")):
         return ref * 1.03
     if metric in (
         "Degree",

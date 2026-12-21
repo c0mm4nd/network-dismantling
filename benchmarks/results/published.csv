@@ -128,3 +128,6 @@ Karate,"DistanceCriticalNodes(5,10)",pairs,6,6,0,exact,exact,6,True
 Karate,"DistanceCriticalNodes(5,15)",pairs,0,0,0,exact,exact,0,True
 Karate,GirvanNewman-label-errors,mismatched labels,1,0,1,exact,exact,0,False
 Path100,FitnessCentrality-label-errors,mismatched labels,0,0,0,exact,exact,0,True
+opsahl-ucsocial,LGDNA-CND-AUC,normalized AUC,0.1425875411085886,0.1426,-1.24589e-05,3% relative,lower,0.146878,True
+opsahl-ucsocial,LGDNA-RA2-AUC,normalized AUC,0.1426631978269283,0.1427,-3.68022e-05,3% relative,lower,0.146981,True
+opsahl-ucsocial,LGDNA-RA2num-AUC,normalized AUC,0.1431369650961404,0.1431,3.69651e-05,3% relative,lower,0.147393,True
