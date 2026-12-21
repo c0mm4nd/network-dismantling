@@ -184,15 +184,8 @@ class TestDNE:
         G_undirected = nx.karate_club_graph()
         selector = DNE_MF(tau=0.001)
 
-        # Should raise error or handle gracefully
-        # DNE is designed for directed networks only
-        try:
-            removed = selector.select(G_undirected, num_nodes=2)
-            # If it doesn't raise an error, it should at least work
-            assert len(removed) <= 2
-        except Exception as e:
-            # Expected to fail on undirected networks
-            print(f"\nExpected error on undirected graph: {e}")
+        with pytest.raises(ValueError, match="directed"):
+            selector.select(G_undirected, num_nodes=2)
 
     def test_dne_empty_graph(self):
         """Test DNE on edge cases."""
