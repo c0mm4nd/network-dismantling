@@ -189,7 +189,7 @@ def mutual_subsets(cls):
             b.remove_node(v)
 
 
-@reference("CollapsedCore", "CollapsedTruss")
+@reference("CollapsedCore", "CollapsedTruss", "GreedyCoreCut")
 def greedy_peel(cls):
     truss = cls.__name__ == "CollapsedTruss"
     edges = cls.__name__ == "GreedyCoreCut"
