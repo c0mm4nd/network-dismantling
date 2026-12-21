@@ -243,8 +243,13 @@ class GCNScoreModel(nn.Module):
 
 class CoreGDM(NodeSelector):
     def __init__(
-        self, hidden_dim=64, num_layers=3, early_stopper: Optional[EarlyStopper] = None
+        self, hidden_dim=64, num_layers=3, early_stopper: Optional[EarlyStopper] = None,
+        *,
+        num_training_networks: int = 1000,
+        training_epochs: int = 100,
     ):
+        self.num_training_networks = num_training_networks
+        self.training_epochs = training_epochs
         super().__init__()
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
@@ -292,9 +297,9 @@ class CoreGDM(NodeSelector):
 
     def train_model(self):
         # Generate synthetic networks for training
-        train_networks = self.generate_synthetic_networks(1000, 100)
+        train_networks = self.generate_synthetic_networks(self.num_training_networks, 100)
 
-        for epoch in tqdm(range(100), desc="Training CoreGDM model"):
+        for epoch in tqdm(range(self.training_epochs), desc="Training CoreGDM model"):
             total_loss = 0
             for G in train_networks:
                 two_core = nx.k_core(G, k=2)
@@ -327,7 +332,11 @@ class CoreGDM(NodeSelector):
     def prepare_data(self, G):
         features = []
         clustering_mapping = nx.clustering(G)
-        eigenvector_centrality_mapping = nx.eigenvector_centrality_numpy(G)
+        eigenvector_centrality_mapping = {}
+        for component in nx.connected_components(G):
+            eigenvector_centrality_mapping.update(
+                nx.eigenvector_centrality(G.subgraph(component), max_iter=1000)
+            )
         core_number_mapping = nx.core_number(G)
         for node in G.nodes():
             degree = G.degree(node)
