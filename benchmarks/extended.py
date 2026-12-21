@@ -173,3 +173,7 @@ def compare(root, read, auc):
     from . import regular
 
     yield from regular.comparisons(root, read, expect)
+
+    from . import communities
+
+    yield from communities.comparisons(root, read, expect)
