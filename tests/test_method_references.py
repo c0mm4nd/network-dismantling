@@ -139,6 +139,27 @@ def cycle_bound(cls):
         assert largest(residual(g, cuts)) <= limit
 
 
+@reference("NetShield")
+def marginal_shield_value(cls):
+    for seed in range(3):
+        g = nx.barabasi_albert_graph(16, 3, seed=seed)
+        a = nx.to_numpy_array(g)
+        values, vectors = np.linalg.eigh(a)
+
+        def shield(nodes):
+            z = np.zeros(len(g))
+            z[nodes] = vectors[nodes, -1]
+            return 2 * values[-1] * (z @ z) - z @ a @ z
+
+        cuts = cls().select(g, 6)
+        assert len(cuts) == 6
+        for i, v in enumerate(cuts):
+            prev = cuts[:i]
+            assert shield(prev + [v]) == pytest.approx(
+                max(shield(prev + [w]) for w in g if w not in prev)
+            )
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
