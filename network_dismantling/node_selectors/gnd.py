@@ -32,8 +32,8 @@ class GND(NodeSelector):
         self,
         node_costs=None,
         power=2,
-        epsilon=0.01,
-        max_iterations=100,
+        epsilon=0.001,
+        max_iterations=500,
         use_reinsertion=False,
     ):
         """
@@ -74,7 +74,8 @@ class GND(NodeSelector):
             if len(component) == 1:
                 break
             part = graph.subgraph(component)
-            nodes = list(part)
+            # Subgraph views can iterate a set in hash-dependent order.
+            nodes = [v for v in graph if v in component]
             a = nx.to_scipy_sparse_array(part, nodelist=nodes, weight=None, dtype=float)
             w = diags([costs[v] for v in nodes])
             b = a @ w + w @ a - a
@@ -84,7 +85,7 @@ class GND(NodeSelector):
             )
             side = {v for v, x in zip(nodes, vector) if x >= 0}
             cut = self._weighted_vertex_cover(
-                part, side, component - side, costs, num_nodes - len(removed)
+                part, side, component - side, costs, num_nodes - len(removed), nodes
             )
             if not cut:
                 raise nx.NetworkXError("Empty cut on a connected component")
@@ -114,10 +115,12 @@ class GND(NodeSelector):
                 break
         return v
 
-    def _weighted_vertex_cover(self, G, partition_1, partition_2, costs, num_nodes):
+    def _weighted_vertex_cover(
+        self, G, partition_1, partition_2, costs, num_nodes, nodes=None
+    ):
         """Greedy cost per uncovered *crossing* edge on the bipartite cut."""
         crossing = nx.Graph()
-        crossing.add_nodes_from(G)
+        crossing.add_nodes_from(G if nodes is None else nodes)
         crossing.add_edges_from(nx.edge_boundary(G, partition_1, partition_2))
         selected = []
         while crossing.number_of_edges() and len(selected) < num_nodes:

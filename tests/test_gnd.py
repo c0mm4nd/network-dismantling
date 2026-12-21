@@ -287,3 +287,11 @@ def test_cover_ignores_internal_edges_and_respects_cost():
 def test_reinsert_preserves_largest_component_and_reduces_cost():
     g=nx.path_graph(9)
     assert GND()._reinsertion(g,[2,3,5],{2:10,3:1,5:1})==[3,5]
+
+
+def test_gnd_consistent_with_string_labels():
+    graph = nx.barabasi_albert_graph(70, 2, seed=31)
+    mapping = {v: f"node-{v}" for v in graph}
+    selector = GND()
+    expected = [mapping[v] for v in selector.select(graph, 30)]
+    assert selector.select(nx.relabel_nodes(graph, mapping), 30) == expected
