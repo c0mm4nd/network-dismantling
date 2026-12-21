@@ -59,6 +59,7 @@ def test_tad_rejects_altered_reference(recordings):
         "geometry",
         "transport",
         "finder",
+        "blogs",
     ],
 )
 def test_all_recorded_runs_are_required(recordings, file):
@@ -145,3 +146,28 @@ def test_no_regression_even_inside_paper_tolerance():
         after, "g", "GDM/MIND", 150
     )
     assert raw_value(after, "g", "AD/MIND", 150) == 40
+
+
+@pytest.mark.parametrize(
+    "file,field,replacement",
+    [
+        ("transport", "sizes", "74 75 66"),
+        ("geometry", "sizes", "1898 1799"),
+        ("blogs", "largest", "1224"),
+        ("blogs", "score", "nan"),
+        ("finder", "auc", "nan"),
+    ],
+)
+def test_invalid_trace(recordings, file, field, replacement):
+    import csv
+
+    path = recordings / (file + ".csv")
+    with path.open() as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0][field] = replacement
+    with path.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(ValueError, match="Invalid"):
+        list(check.compare(recordings))

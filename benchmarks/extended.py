@@ -161,3 +161,11 @@ def compare(root, read, auc):
             value(trials[name, str(i)], "auc", int(auc[name,]["n"])) for i in range(3)
         )
         yield name, "FINDER/MIND", 100 * result / value(auc[name,], "mind_auc"), ref
+
+    from . import blogs
+
+    rows = read(root / "blogs.csv", ["method", "rank"])
+    expect(rows, ((method, str(i)) for method in blogs.METHODS for i in range(1, 1225)))
+    for method in blogs.METHODS:
+        trace = [rows[method, str(i)] for i in range(1, 1225)]
+        yield "BG", method + "-R", blogs.robustness(trace), blogs.TARGET
