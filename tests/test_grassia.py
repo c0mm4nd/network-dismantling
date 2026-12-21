@@ -43,3 +43,12 @@ def test_attention_matches_dense_inference():
         torch.testing.assert_close(
             torch.tensor(list(model.scores(g).values())), h.flatten().sigmoid()
         )
+
+
+def test_static_lcc_protocol_reconsiders_skipped_nodes():
+    from network_dismantling.node_selectors import GDM
+
+    g = nx.path_graph(7)
+    scores = {v: 0 for v in g}
+    scores.update({2: 4, 0: 3, 5: 2, 6: 1})
+    assert GDM._lcc_order(g, scores, 3) == [2, 5, 0]

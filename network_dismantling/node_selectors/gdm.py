@@ -142,7 +142,7 @@ class GDM(NodeSelector):
             return []
         if isinstance(self.model, GrassiaGAT):
             scores = self.model.scores(G)
-            return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
+            return self._lcc_order(G, scores, num_nodes)
         self.model.eval()
         data = Data(x=self.extract_features(G), edge_index=from_networkx(G).edge_index)
         if torch.cuda.is_available():
@@ -154,6 +154,22 @@ class GDM(NodeSelector):
             zip(G, importance), key=lambda x: x[1], reverse=True
         )[:num_nodes]
         return [node for node, _ in nodes_to_remove]
+
+    @staticmethod
+    def _lcc_order(G, scores, budget):
+        """The authors use static predictions restricted to the current LCC."""
+        order = []
+        remaining = G.copy()
+        rank = {v: i for i, v in enumerate(sorted(G, key=scores.get, reverse=True))}
+        while remaining and len(order) < budget:
+            largest = max(nx.connected_components(remaining), key=len)
+            if len(largest) == 1:
+                order.extend(sorted(remaining,key=rank.get)[:budget-len(order)])
+                break
+            cut = min(largest, key=rank.get)
+            order.append(cut)
+            remaining.remove_node(cut)
+        return order
 
     def compute_omega(self, G: nx.Graph, removed_nodes: List[int]) -> float:
         """
