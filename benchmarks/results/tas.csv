@@ -1,0 +1,15 @@
+graph,method,reference,median,values,within_2pp,reinserted_median
+librec-filmtrust-trust,Degree,22.77,23.913,23.9130,True,9.3822
+librec-filmtrust-trust,Betweenness,33.75,33.8673,33.8673,True,9.7254
+librec-filmtrust-trust,DomiRank,22.08,20.2517,20.2517,True,9.2677
+librec-filmtrust-trust,NIRM,44.39,44.508,44.5080,True,9.4966
+librec-filmtrust-trust,DCRSSelector,19.11,36.8421,42.5629 22.5400 36.8421,False,9.3822
+librec-filmtrust-trust,SPR,14.3,37.0709,37.2998 32.9519 37.0709,False,9.7254
+librec-filmtrust-trust,GND,13.42,16.8192,16.8192,False,10.5263
+maayan-figeys,Degree,18.89,17.7758,17.7758,True,7.3694
+maayan-figeys,Betweenness,18.89,18.937,18.9370,True,7.414
+maayan-figeys,DomiRank,10.5,10.5851,10.5851,True,7.3694
+maayan-figeys,NIRM,39.53,39.5712,39.5712,True,9.7812
+maayan-figeys,DCRSSelector,8.93,13.3542,10.5851 13.3542 16.0786,False,7.5927
+maayan-figeys,SPR,8.71,9.4238,10.2724 9.3792 9.4238,True,7.1014
+maayan-figeys,GND,11.3,10.0045,10.0045,True,7.1014
