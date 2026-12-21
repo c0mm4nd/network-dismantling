@@ -1,25 +1,45 @@
 # Validation and reproduction
 
-The [selector tests](../tests/test_selector_objectives.py) cover all 57 public selectors. The [small-graph audit](../benchmarks/results/coverage.csv) compares each selector with an independent optimum. **21 selectors also have comparisons against published numbers, trajectories or labels.** The other 36 have no direct paper benchmark here. The [paper index](coverage.md) also includes references without implementations.
+All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. **28** have a publication or release comparison, including figure estimates and one proxy target. The other **29** have [independent checks](../tests/test_method_references.py) of formulas, decisions or finite-instance optima. Only the first group contributes to the paper comparison counts. The [paper index](coverage.md) includes additional references without implementations.
 
 ## Published results
 
-These are repository tolerances for checking agreement. The papers use different objectives. Each comparison counts one dataset and method at one operating point. A total of 56 points come from one method, TAD.
+The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. A total of 56 points come from one method, TAD.
 
-| Experiment | Measure | Tolerance | Within tolerance |
+| Experiment | Measure | Tolerance | Met target |
 | --- | --- | --- | ---: |
 | [MIND](../benchmarks/results/mind.csv) on 14 undirected graphs | Adaptive degree AUC divided by MIND AUC | 3% relative | 14/14 |
-| [Seven rankings](../benchmarks/results/tas.csv) on FilmTrust and Figeys | Fraction of vertices removed to reach a 1% largest component | 2 percentage points | 12/14 |
+| [Seven rankings](../benchmarks/results/tas.csv) on FilmTrust and Figeys | Fraction of vertices removed to reach a 1% largest component | 2 percentage points | 13/14 |
 | [TAD](../benchmarks/results/tad.csv) on 14 directed graphs | Largest strongly connected component divided by original size | 2 percentage points | 55/56 |
-| [EI and GDM](../benchmarks/results/baselines.csv) on the eight loop-free graphs | AUC divided by MIND AUC, using the best GDM model per graph | 3% relative | 8/16 |
+| [EI and GDM](../benchmarks/results/baselines.csv) on the eight loop-free graphs | AUC divided by MIND AUC, using the best GDM model per graph | 3% relative | 16/16 |
 | [CoreHD and CI4](../benchmarks/results/corehd.csv) on Grid | Fraction removed to decycle or reach a 1% largest component | 2 percentage points | 3/3 |
 | [MinSum](../benchmarks/results/minsum.csv) on Grid | Fraction removed for the same 1% target | 2 percentage points | 1/1 |
 | [CEP](../benchmarks/results/cep.csv) on Grid | Edge fraction and robustness | 0.02 absolute | 2/2 |
-| [AMH, MHRL, Betweenness and DomiRank](../benchmarks/results/schneider.csv) | Schneider robustness on three networks | 0.02 absolute | 9/12 |
+| [AMH, MHRL, Betweenness and DomiRank](../benchmarks/results/schneider.csv) | Schneider robustness on three networks | 0.02 absolute | 11/12 |
 | [DistanceCriticalNodes](../benchmarks/distance.py) | Reachable pairs within a hop limit on Karate Club | Exact | 9/9 |
 | [FitnessCentrality and GirvanNewman](../benchmarks/figures.py) | Vertex labels on a chain and Karate Club | Exact | 1/2 |
+| [LGD-NA](../benchmarks/results/geometry.csv) on College Messages | Normalized area for CND, RA2 and RA2num | 3% relative | 3/3 |
+| [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
+| [FINDER](../benchmarks/results/finder.csv) | AUC divided by MIND AUC on four graphs | 3% relative | 1/4 |
+| [DNE and DNE_MF](../benchmarks/results/blogs.csv) | Weak-component robustness on BG against the DNE reference | 0.02 absolute | 2/2 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference and tolerance for each case. The strict check reports **114/129**. Eleven results were lower than published by more than the tolerance, three were higher and one label set differed. Lower is better for all eleven of those discrepancies. These checks use the same graphs that informed implementation corrections, so they give no estimate of generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **143/150** meet the selected targets. These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+
+### LGD-NA
+
+[Adler et al., Table 17](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) gives 0.1426, 0.1427 and 0.1431 for CND, RA2 and RA2num. The [runner](../benchmarks/geometry.py) matches all three to four decimal places on the undirected College Messages projection (1,899 vertices and 13,838 edges). It uses Simpson integration over post-removal component sizes through the first sample below 10% and divides by N². Pytest reruns the three rankings and checks both the saved areas and the paper targets.
+
+### GASC
+
+The [transport experiment](../benchmarks/transport.py) compares [Hong et al., Fig. 3(e,f)](https://doi.org/10.1016/j.chaos.2025.116148) with [Eastern Massachusetts](https://github.com/bstabler/TransportationNetworks/tree/master/Eastern-Massachusetts) and [Contiguous USA](https://networks.skewed.de/net/contiguous_usa). We estimated the bar heights and inferred prefixes of two and three removals respectively using degree and betweenness controls, both fixed and adaptive. ANC integrates largest-component size by trapezoids including the initial state and divides by N². Both learned methods tie adaptive degree on these short prefixes. This comparison cannot distinguish their full removal curves. We report medians over seeds 0–2 with 64 training graphs, 60 epochs, batches of 16 and learning rate 0.001. The default budget is 10,000 graphs and 300 epochs.
+
+### FINDER
+
+The [runner](../benchmarks/finder.py) takes the median AUC over seeds 0–2 on the four loop-free Table 5 networks with fewer than 400 vertices. This implementation trains a Q-network on hand-crafted features for 20 episodes per seed. It is a reduced approximation of [Fan et al.](https://doi.org/10.1038/s42256-020-0177-2). With MIND at 100, London gives 76.68 versus 129.0. Baydry, Baywet and C. elegans give 133.77, 135.21 and 203.88 against 107.7, 106.4 and 115.5.
+
+### DNE
+
+The [BG runner](../benchmarks/blogs.py) evaluates every vertex once at τ = 0.001, then sorts by score. Public `select` recomputes after each removal. BG has 1,224 vertices and 19,022 arcs after removing three self-loops. We sum the largest weak component after each removal and divide by N². Full entropy yields 0.22818 and mean field yields 0.22838. [Wu et al., Table 3](https://doi.org/10.1016/j.chaos.2025.116404) gives 0.228 for DNE. We use this as a proxy for DNE_MF, which has no separate target here.
 
 ### MIND
 
@@ -29,7 +49,7 @@ The [comparison table](../benchmarks/results/published.csv) gives the measured v
 
 [Tian et al., Table 5](https://arxiv.org/abs/2508.00706) also provides EI and GDM baselines. On the eight loop-free graphs, the public `AdaptiveDegree` selector agrees with the independent implementation used above. We count those ratios only once. `ExplosiveImmunization(strategy="reverse")` uses up to 1,000 candidates, seed 0 and a switch at √N. Its AUC ratio is within tolerance on London and lower on the other seven graphs. For example, Figeys gives 97.41 versus 160.5. This unresolved difference could reflect the ordering protocol or implementation.
 
-The [GDM grid](../benchmarks/grid.py) evaluates all 70 [pinned checkpoints](../benchmarks/weights.sha256) in the [published model directory](https://github.com/hallofstairs/network-dismantling/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/GDM/out/models_newpg/synth_train_NEW/t_0.18/GAT_Model). Attention normalizes over outgoing arcs. Static scores are restricted to the current largest component. The check takes the lowest AUC for each graph from [560 measurements](../benchmarks/results/grid.csv), with 7/8 within tolerance. London gives 95.26 versus 105.4. **This uses the evaluation graphs for model selection.** The same fixed four-layer checkpoint on every graph gives 3/8. The comparison concerns inference and excludes retraining. Download the fixed weights once from the repository root with the following code.
+The [GDM grid](../benchmarks/grid.py) evaluates all 70 [pinned checkpoints](../benchmarks/weights.sha256) in the [published model directory](https://github.com/hallofstairs/network-dismantling/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/GDM/out/models_newpg/synth_train_NEW/t_0.18/GAT_Model). Attention normalizes over outgoing arcs. Static scores are restricted to the current largest component. The check takes the lowest AUC for each graph from [560 measurements](../benchmarks/results/grid.csv), with 8/8 meeting the one-sided limit. London gives 95.26 versus 105.4. **This uses the evaluation graphs for model selection.** The same fixed four-layer checkpoint on every graph gives 3/8. The comparison concerns inference and excludes retraining. Download the fixed weights once from the repository root with the following code.
 
 ```python
 from pathlib import Path
@@ -86,6 +106,8 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
+# Include all 57 selectors. First use downloads the two verified checkpoints.
+ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
 python -m benchmarks.check
 ```
 
@@ -103,14 +125,22 @@ python -m benchmarks.minsum > "$out/minsum.csv"
 python -m benchmarks.cep > "$out/cep.csv"
 python -m benchmarks.baselines "$out/cache" > "$out/baselines.csv"
 python -m benchmarks.grid "$out/cache" > "$out/grid.csv"
+python -m benchmarks.geometry > "$out/geometry.csv"
+python -m benchmarks.transport "$out/cache" > "$out/transport.csv"
+python -m benchmarks.finder > "$out/finder.csv"
+python -m benchmarks.blogs "$out/cache" --workers 4 > "$out/blogs.csv"
 python -m benchmarks.coverage "$out/cache" --nirm "$out/NIRM_onepass.pkl" --check benchmarks/results/coverage.csv > "$out/coverage.csv"
 python -m benchmarks.report "$out" > "$out/published.csv"
+python -m benchmarks.report --methods "$out" > "$out/methods.csv"
+python -m benchmarks.regression "$out"
 python -m benchmarks.check "$out"
 ```
 
+The [regression check](../benchmarks/regression.py) compares fresh results with the committed baseline. Any worsening beyond floating-point roundoff fails even inside the publication allowance. For relative AUCs it compares raw areas, so improving MIND does not penalize another method. Keep baseline files separate from new output. The [paper check](../benchmarks/check.py) independently reports every missed paper target and exits with status 1 while any remain.
+
 ## Small-graph audit
 
-The [runner](../benchmarks/coverage.py) measures one objective for every public selector. Each [row](../benchmarks/results/coverage.csv) includes the graph, objective, fixed action count where applicable, achieved value, minimum and gap. Variable-size sets are measured by the number of cuts. For example, an independent search checks every pair of Karate Club vertices. Other objectives include residual cores, strong pairs, spectral radius, mutually connected subsets and feasible spatial cells. Forest and tile cases use exact counting bounds. The CLI checks each result against the recorded minimum and achieved value. The offline tests rerun 50 cases. The full runner also loads the NIRM and GDM weights and trains GASC, FINDER and SHEAR.
+The [runner](../benchmarks/coverage.py) measures one objective for every public selector. Each [row](../benchmarks/results/coverage.csv) includes the graph, objective, fixed action count where applicable, achieved value, minimum and gap. Variable-size sets are measured by the number of cuts. For example, an independent search checks every pair of Karate Club vertices. Other objectives include residual cores, strong pairs, spectral radius, mutually connected subsets and feasible spatial cells. Forest and tile cases use exact counting bounds. The CLI checks each result against the recorded minimum and achieved value. Offline pytest reruns 54 cases including short training for GASC, FINDER and SHEAR. Setting `ND_BENCHMARK_CACHE` adds NIRM, GDM and CoreGDM. Unavailable or invalid checkpoints then fail the run.
 
 **18 of 57** reach the exact minimum on their respective small problems. A short fixed-budget objective can differ from the training or publication objective. These gaps measure performance on the stated examples only and do not contribute to the publication count.
 
@@ -123,17 +153,16 @@ The [runner](../benchmarks/coverage.py) measures one objective for every public 
 
 ## Evidence by selector
 
-The table lists the 36 selectors without published targets in the current check. Within a row, a check named for a single method applies only to that method.
+The additional [reference tests](../tests/test_method_references.py) cover the 29 selectors without publication comparisons. Their registry and the publication results must account for every exported selector.
 
-| Selectors | What the tests establish |
+| Selectors | Additional evidence |
 | --- | --- |
-| AdaptiveBetweenness, APTA, CIDR, LGDNA, CommunityBridge, EntanglementCentrality, MultiscaleEntanglementCentrality | [Single-cut optima and removal curves](../tests/test_selector_objectives.py). [APTA](../tests/test_classical_selectors.py) also has exhaustive small-graph checks. [CIDR](../tests/test_cidr.py) and [LGDNA](../tests/test_recent_selectors.py) have independent score calculations. |
-| BruteForce | [Path optimum](../tests/test_brute_force.py) and enumeration of the minimum set on the Florentine graph. |
-| AcquaintanceImmunization, NetShield, MultiplexHDA | [Nominations and dense shield values](../tests/test_classical_selectors.py) and [mutual connectivity](../tests/test_multiplex_hda.py). |
-| CollapsedCore, WeakNeighbor, CollapsedTruss, GreedyCoreCut, ShapleyCoreCut, BPDH, BPDH_Accurate | [Core or truss collapse](../tests/test_selector_objectives.py), [Shapley allocation](../tests/test_shapley_core_cut.py) and [edge messages and feasible forest budgets](../tests/test_bpdh.py). |
-| LaplacianEdgeDismantling | [Bridge-edge removal](../tests/test_selector_objectives.py) and [component splitting](../tests/test_laplacian_edge.py). |
-| StrongPairGreedy, DNE, DNE_MF | [Strongly connected pairs](../tests/test_strong_pair_greedy.py) and [directed return-arc examples](../tests/test_selector_objectives.py). |
-| DisintegrationCircleModel, GA_SNDHC, RegionCentralityRSD, RegionCentralityRSE, TileDamage | [Spatial coverage, cost and overlap](../tests/test_spatial.py), [star fragmentation](../tests/test_selector_objectives.py) and [tile crossings](../tests/test_tile_damage.py). |
-| PathAttackGreedySelector, PathAttackLPSelector, EigenScoreCutSelector, NaiveEdgeCutSelector | [Protected path and cut budget](../tests/test_pathattack.py), plus weighted cost and ties for the LP. |
-| GASC_BA, GASC_CM | [Loss gradients and Karate Club fragmentation](../tests/test_gasc.py), plus three seeded synthetic network curves for GASC_BA. |
-| CoreGDM, FINDER, SHEARSelector | [Disconnected cores](../tests/test_coregdm.py) and [policy updates and valid actions](../tests/test_selector_objectives.py). |
+| APTA, CIDR, CommunityBridge | Exhaustive tree splits, component sizes after each reinsertion, and boundary counts on successive partitions. |
+| EntanglementCentrality, MultiscaleEntanglementCentrality | Entropies from singular values of a matrix exponential. |
+| BruteForce, AcquaintanceImmunization, NetShield, MultiplexHDA | Cycle optimum, 4,096 nominations against the sampling law, dense shield values and enumeration of mutually connected subsets. |
+| CollapsedCore, WeakNeighbor, CollapsedTruss, GreedyCoreCut, ShapleyCoreCut | Independent peeling, exhaustive cut scores, degree surplus and exact Shapley sums on a house graph. |
+| BPDH, BPDH_Accurate, LaplacianEdgeDismantling | Cycle-rank bounds and dense Fiedler bisections. |
+| StrongPairGreedy | Transitive closure after each candidate deletion. |
+| DisintegrationCircleModel, GA_SNDHC, RegionCentralityRSD, RegionCentralityRSE, TileDamage | Exhaustive two-circle placements, residual incident edges or degrees and interior crossings in two and three dimensions. |
+| PathAttackGreedySelector, PathAttackLPSelector, EigenScoreCutSelector, NaiveEdgeCutSelector | Minimum deletions for parallel routes with shorter and equal-length alternatives. |
+| CoreGDM, SHEARSelector | Exhaustive forest centroids and per-step reward and ANC from independent path queries. These checks cover individual stages of the learned methods. |

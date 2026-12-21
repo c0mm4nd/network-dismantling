@@ -20,7 +20,7 @@ For higher-order networks, see the [SPR adaptation](#spr) below.
 | `CND` | `1 / (1 + c)` |
 | `RA2num` | `(d_i - c) * (d_j - c)` |
 
-Each round sums incident weights at each node, removes a maximum-strength node and recomputes on the residual graph. The budget controls the number of rounds. The authors' GPU timings do not apply to this NetworkX implementation.
+Each round sums incident weights at each node, removes a maximum-strength node and updates affected edges on the residual graph. [College Messages](validation.md#lgd-na) covers all three rules. The budget controls the number of rounds. The authors' GPU timings do not apply to this NetworkX implementation.
 
 ### MIND · AAAI 2026
 
@@ -70,11 +70,11 @@ Import these classes from `network_dismantling.node_selectors`.
 | Zdeborová et al. (2016), [Fast and simple decycling and dismantling of networks](https://doi.org/10.1038/srep37954) | `CoreHD` | Peel the residual 2-core with seeded tie breaking. Use `decycle(g)` for a forest or `dismantling_set(g, fraction=0.01)` for centroid splitting and reinsertion. |
 | Clusella et al. (2016), [Explosive percolation](https://doi.org/10.1103/PhysRevLett.117.208301) | `ExplosiveImmunization` | Use `strategy="reverse"` for the two cluster-growth scores in Eqs. 1–3. The default `"pairs"` preserves the earlier batch heuristic. |
 | Ren et al. (2019), [Generalized network dismantling](https://doi.org/10.1073/pnas.1806108116) | `GND(node_costs=costs, use_reinsertion=True)` | Spectral partitioning with a node-to-cost mapping and optional reinsertion. |
-| Fan et al. (2020), [Finding key players](https://doi.org/10.1038/s42256-020-0177-2) | `FINDER` | Learn a sequential node selection policy with a deep Q-network. |
+| Fan et al. (2020), [Finding key players](https://doi.org/10.1038/s42256-020-0177-2) | `FINDER` | This approximation learns a Q-network on four hand-crafted node features. See the [measured gaps](validation.md#finder). |
 | Grassia et al. (2021), [Machine learning dismantling](https://doi.org/10.1038/s41467-021-25485-8) | `GDM` | Use `GDM(checkpoint=path)` for static residual attention restricted to the largest connected component. See the [weight and evaluation protocol](validation.md#gdm-and-explosive-immunization). Without weights, training uses degree labels. |
 | Grassia et al. (2023), [CoreGDM](https://doi.org/10.1007/978-3-031-28276-8_8) | [`CoreGDM`](../network_dismantling/node_selectors/gdm.py) | Use `CoreGDM(checkpoint=path)` for published attention weights within the largest residual 2-core and tree-centroid splitting. Without weights, training uses core degrees. |
 | Ghavasieh et al. (2023), [Dismantling information flow](https://doi.org/10.1103/PhysRevResearch.5.013084) | `EntanglementCentrality`, `MultiscaleEntanglementCentrality` | Compare signed diffusion entropy changes after detaching each vertex. Keep isolated vertices in both spectra. |
-| Hong et al. (2025), [Structural vulnerability](https://doi.org/10.1016/j.chaos.2025.116148) | `GASC_BA`, `GASC_CM` | Train attention networks with shortcut connections using synthetic graphs. Both constructors start training. |
+| Hong et al. (2025), [Structural vulnerability](https://doi.org/10.1016/j.chaos.2025.116148) | `GASC_BA`, `GASC_CM` | Train attention networks with shortcut connections using synthetic graphs. CM samples 50 candidate sequences and matches mean degree among those with even sums. Both constructors start training. See the [transport comparison](validation.md#gasc). |
 | Wu et al. (2025), [Reinforcement learning and meta-heuristics](https://doi.org/10.1088/2632-072X/adfff1) | `AMH`, `MHRL` | Minimize Schneider robustness over full permutations by adaptive operator selection or Q-learning. Return the requested prefix. |
 
 ## Edges, directed graphs and spatial networks
@@ -83,7 +83,7 @@ Import these classes from `network_dismantling.node_selectors`.
 |---|---|---|
 | Edges · `edge_selectors` | `BPDH`, `BPDH_Accurate` | [Peng et al. (2024)](https://doi.org/10.3390/e26030248) study higher-order dismantling. BPDH uses edge messages from Eqs. 4–7 with damping, a k-core stop and an optional absolute `max_component` limit. BPDH_Accurate is a separate greedy baseline. For a zero 2-core target it minimizes the number of forest cuts. |
 | Edges · `edge_selectors` | `CEP` | [Wu et al. (2026)](https://doi.org/10.1016/j.ipm.2025.104295) merge adjacent Louvain communities below a component-size limit and reorder intercommunity cuts. |
-| `nx.DiGraph` · `directed` | `DNE`, `DNE_MF` | [Wu et al. (2025)](https://doi.org/10.1016/j.chaos.2025.116404) model directed information flow across time scales. Set `DNE(use_mean_field=False)` for the full entropy calculation. |
+| `nx.DiGraph` · `directed` | `DNE`, `DNE_MF` | [Wu et al. (2025)](https://doi.org/10.1016/j.chaos.2025.116404) model directed information flow across time scales. The [BG experiment](validation.md#dne) uses a static ranking. Set `DNE(use_mean_field=False)` for the full entropy calculation. |
 | Node coordinates · `spatial` | `DisintegrationCircleModel` | [Deng et al. (2019)](https://doi.org/10.1063/1.5093201) place removal circles using tabu search. |
 | Node coordinates · `spatial` | `RegionCentralityRSD`, `RegionCentralityRSE` | [Wang et al. (2021)](https://doi.org/10.1063/5.0046731) recalculate degree or edge sums in candidate regions. |
 | Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |

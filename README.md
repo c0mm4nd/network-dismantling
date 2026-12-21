@@ -82,7 +82,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **MIND** runs the pretrained policy offline. Use `MIND(target_fraction=0.1)` for the paper’s stopping rule.
 - **DCRSSelector** (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](docs/methods.md#nirm).
 - **GDM** (2021) ranks nodes with graph attention. **CoreGDM** (2023) focuses on the residual 2-core. Pass [published weights](docs/validation.md#gdm-and-explosive-immunization) via `checkpoint=` for both.
-- **FINDER**: DQN-based reinforcement learning
+- **FINDER** uses a feature-based DQN approximation. See [benchmark results](docs/validation.md#finder).
 - **GASC_BA** trains on synthetic Barabási–Albert graphs.
 - **GASC_CM** trains on configuration models tailored to the input graph.
 
@@ -249,7 +249,7 @@ black network_dismantling/
 
 ## References
 
-[Papers by year](docs/coverage.md) · [Validation and reproduction](docs/validation.md) · [Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
+[Papers by year](docs/coverage.md) · [Validation and reproduction](docs/validation.md) · [Results by method](benchmarks/results/methods.csv) · [Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
 
 - **LGD-NA** (Adler et al., ICLR 2026) — [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html)
 - **MIND** (Tian et al., AAAI 2026) — [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790)
