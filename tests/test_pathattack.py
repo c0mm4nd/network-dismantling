@@ -64,3 +64,10 @@ def test_shared_cut_can_replace_a_previous_greedy_choice():
     for batch in (1,2,10):
         model=PathAttackGreedySelector(0,8,p,batch_size=batch)
         assert model.select(g,g.size())==[(7,8)]
+
+
+def test_eigen_cut_on_bipartite_miller_figure():
+    from benchmarks.routes import cases
+    _,g,p=next(cases())
+    assert nx.is_bipartite(g)
+    assert EigenScoreCutSelector(0,8,p).select(g,g.size())==[(7,8)]

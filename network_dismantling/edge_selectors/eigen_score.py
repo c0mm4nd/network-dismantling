@@ -96,7 +96,7 @@ class EigenScoreCutSelector(EdgeSelector):
         # Compute SVD
         adj_matrix = nx.adjacency_matrix(graph).astype(float)
         try:
-            u, s, v = scipy.sparse.linalg.svds(adj_matrix, k=1)
+            u, s, v = scipy.sparse.linalg.svds(adj_matrix, k=1, v0=np.ones(len(graph)))
             if u is None or v is None:
                 if self.verbose:
                     print("SVD computation returned None values")
