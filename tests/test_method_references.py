@@ -453,3 +453,17 @@ def layout(g):
         "pos",
     )
     return cells
+
+
+def test_every_selector_has_additional_evidence():
+    from io import StringIO
+    from pathlib import Path
+    from benchmarks.report import by_selector, write_methods
+
+    root = Path(__file__).parents[1] / "benchmarks" / "results"
+    comparisons = set(by_selector(root))
+    assert not comparisons.intersection(CHECKS)
+    assert comparisons.union(CHECKS) == set(selectors())
+    exported = StringIO()
+    write_methods(exported, root)
+    assert exported.getvalue() == (root / "methods.csv").read_text()

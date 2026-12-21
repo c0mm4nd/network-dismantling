@@ -1,9 +1,10 @@
 """Export every publication comparison, including cases outside tolerance."""
 
+import argparse
 import csv
 from pathlib import Path
 import sys
-from .check import compare
+from .check import compare, read
 from .quality import direction, limit as boundary
 
 
@@ -63,6 +64,75 @@ def write_report(stream, root):
         )
 
 
+def selector(metric):
+    if metric == "AD/MIND":
+        return "MIND"
+    if metric == "CI4":
+        return "CollectiveInfluence"
+    for sep in ("-", "/", "@", "("):
+        metric = metric.split(sep, 1)[0]
+    return metric
+
+
+def by_selector(root):
+    grouped = {}
+    for graph, metric, actual, ref, passed in compare(root):
+        grouped.setdefault(selector(metric), []).append((graph, metric, passed))
+    return grouped
+
+
+def write_methods(stream, root):
+    small = read(root / "coverage.csv", ["method"])
+    comparisons = by_selector(root)
+    if not set(comparisons) <= {name for name, in small}:
+        raise ValueError("Unrecognized selector in comparison")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(
+        (
+            "method",
+            "graph",
+            "objective",
+            "measured",
+            "minimum",
+            "paper_points",
+            "met",
+            "missed_points",
+            "additional_check",
+        )
+    )
+    for (name,), row in sorted(small.items()):
+        cases = comparisons.get(name, [])
+        failed = [f"{graph} {metric}" for graph, metric, passed in cases if not passed]
+        if not cases:
+            source = "independent reference"
+        elif name in ("GASC_BA", "GASC_CM", "AdaptiveDegree", "AdaptiveBetweenness"):
+            source = "figure estimate"
+        elif name == "DNE_MF":
+            source = "DNE target (proxy)"
+        else:
+            source = "publication or release"
+        writer.writerow(
+            (
+                name,
+                row["graph"],
+                row["objective"],
+                row["measured"],
+                row["minimum"],
+                len(cases),
+                len(cases) - len(failed) if cases else "",
+                " | ".join(failed),
+                source,
+            )
+        )
+
+
 if __name__ == "__main__":
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "results"
-    write_report(sys.stdout, root)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "root", type=Path, nargs="?", default=Path(__file__).parent / "results"
+    )
+    parser.add_argument(
+        "--methods", action="store_true", help="Summarize evidence per selector"
+    )
+    args = parser.parse_args()
+    (write_methods if args.methods else write_report)(sys.stdout, args.root)

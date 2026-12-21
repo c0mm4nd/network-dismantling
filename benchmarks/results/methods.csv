@@ -1,0 +1,58 @@
+method,graph,objective,measured,minimum,paper_points,met,missed_points,additional_check
+AMH,Karate,LCC after vertex cuts,26,24,3,3,,publication or release
+APTA,Karate,LCC after vertex cuts,24,24,0,,,independent reference
+AcquaintanceImmunization,Karate,LCC after vertex cuts,32,24,0,,,independent reference
+AdaptiveBetweenness,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
+AdaptiveDegree,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
+BPDH,Florentine,cuts for forest,6,6,0,,,independent reference
+BPDH_Accurate,Florentine,cuts for forest,6,6,0,,,independent reference
+Betweenness,Karate,LCC after vertex cuts,26,24,7,7,,publication or release
+BruteForce,Florentine,cuts for LCC<=5,3,3,0,,,independent reference
+CEP,Florentine,LCC after edge cuts,13,12,2,2,,publication or release
+CIDR,Karate,LCC after vertex cuts,27,24,0,,,independent reference
+CollapsedCore,Karate,2-core size,20,20,0,,,independent reference
+CollapsedTruss,Karate,4-truss vertices,5,5,0,,,independent reference
+CollectiveInfluence,Karate,LCC after vertex cuts,27,24,1,1,,publication or release
+CommunityBridge,Karate,LCC after vertex cuts,26,24,0,,,independent reference
+CoreGDM,Karate,LCC after vertex cuts,26,24,0,,,independent reference
+CoreHD,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
+DCRSSelector,Karate,LCC after vertex cuts,32,24,2,2,,publication or release
+DNE,Florentine (asymmetric),strong pairs,9,8,1,1,,publication or release
+DNE_MF,Florentine (asymmetric),strong pairs,9,8,1,1,,DNE target (proxy)
+Degree,Karate,LCC after vertex cuts,26,24,4,4,,publication or release
+DisintegrationCircleModel,Karate (9 cells),LCC after circle,24,24,0,,,independent reference
+DistanceCriticalNodes,Karate,pairs within 2 hops,168,168,9,9,,publication or release
+DomiRank,Karate,LCC after vertex cuts,26,24,5,5,,publication or release
+EigenScoreCutSelector,six vertices,cuts for unique path,3,3,0,,,independent reference
+EntanglementCentrality,Karate,LCC after vertex cuts,27,24,0,,,independent reference
+ExplosiveImmunization,Karate,LCC after vertex cuts,27,24,8,8,,publication or release
+FINDER,Karate,LCC after vertex cuts,26,24,4,1,foodweb-baydry FINDER/MIND | foodweb-baywet FINDER/MIND | dimacs10-celegansneural FINDER/MIND,publication or release
+FitnessCentrality,Karate,nonisolated vertices,31,27,1,1,,publication or release
+GASC_BA,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
+GASC_CM,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
+GA_SNDHC,Karate (9 cells),LCC after circle,24,24,0,,,independent reference
+GDM,Karate,LCC after vertex cuts,26,24,8,8,,publication or release
+GND,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
+GirvanNewman,Florentine,LCC after edge cuts,13,12,1,0,Karate GirvanNewman-label-errors,publication or release
+GreedyCoreCut,Karate,2-core size,31,31,0,,,independent reference
+LGDNA,Karate,LCC after vertex cuts,26,24,3,3,,publication or release
+LaplacianEdgeDismantling,Florentine,LCC after edge cuts,15,12,0,,,independent reference
+MHRL,Karate,LCC after vertex cuts,26,24,3,2,Jazz MHRL-R,publication or release
+MIND,Karate,LCC after vertex cuts,27,24,14,14,,publication or release
+MinSum,Florentine,cuts for LCC<=5,3,3,1,1,,publication or release
+MultiplexHDA,cycle + wheel,largest mutual component,6,4,0,,,independent reference
+MultiscaleEntanglementCentrality,Karate,LCC after vertex cuts,26,24,0,,,independent reference
+NIRM,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
+NaiveEdgeCutSelector,six vertices,cuts for unique path,3,3,0,,,independent reference
+NetShield,Karate,spectral radius,4.6220239822824,4.6220239822824,0,,,independent reference
+PathAttackGreedySelector,six vertices,cuts for unique path,3,3,0,,,independent reference
+PathAttackLPSelector,six vertices,cuts for unique path,3,3,0,,,independent reference
+RegionCentralityRSD,Karate (9 cells),LCC after circle,30,24,0,,,independent reference
+RegionCentralityRSE,Karate (9 cells),LCC after circle,30,24,0,,,independent reference
+SHEARSelector,Florentine,LCC after edge cuts,13,12,0,,,independent reference
+SPR,Karate,LCC after vertex cuts,26,24,2,1,librec-filmtrust-trust SPR,publication or release
+ShapleyCoreCut,Karate,2-core size,32,31,0,,,independent reference
+StrongPairGreedy,Florentine (asymmetric),strong pairs,9,8,0,,,independent reference
+TAD,Florentine (asymmetric),GSCC,4,3,56,55,net_green_eggs TAD@10%,publication or release
+TileDamage,4x4 grid,remaining edges,20,20,0,,,independent reference
+WeakNeighbor,Karate,2-core size,20,20,0,,,independent reference
