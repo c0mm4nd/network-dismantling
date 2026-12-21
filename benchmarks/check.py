@@ -75,6 +75,10 @@ def compare(root):
             round(observed * n) - directed[name, budget]
         ) <= 0.02 * n
 
+    from . import extended
+
+    yield from extended.compare(root, read, auc)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

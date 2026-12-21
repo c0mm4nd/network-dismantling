@@ -1,0 +1,119 @@
+"""Additional publication comparisons and consistency checks for raw traces."""
+
+from math import isclose, isfinite
+from statistics import median
+from network_dismantling.node_selectors.grassia import DIGEST
+from . import baselines, distance, figures, grid, schneider
+
+
+def expect(rows, keys):
+    if set(rows) != set(keys):
+        raise ValueError(
+            "Expected one result per configured method and dataset or seed"
+        )
+
+
+def value(row, field, upper=float("inf")):
+    x = float(row[field])
+    if not isfinite(x) or not 0 < x <= upper:
+        raise ValueError(f"Invalid {field} measurement")
+    return x
+
+
+def compare_grid(root, read, auc):
+    models = grid.manifest()
+    scores = read(root / "grid.csv", ["graph", "sha256"])
+    fixed = read(root / "baselines.csv", ["graph", "method"])
+    targets = baselines.TARGETS
+    expect(scores, ((name, k) for name in targets for k in models))
+    expect(fixed, ((name, m.__name__) for name in targets for m in baselines.METHODS))
+    for name, refs in targets.items():
+        by_model = {k: value(scores[name, k], "auc") for k in models}
+        for m, ref in zip(
+            baselines.METHODS, (baselines.REFERENCE[name], *refs), strict=True
+        ):
+            method = m.__name__
+            row = fixed[name, method]
+            measured = value(row, "auc")
+            denominator = value(row, "mind_auc")
+            if not (
+                isclose(denominator, value(auc[name,], "mind_auc"))
+                and isclose(ref, float(row["reference"]))
+            ):
+                raise ValueError(f"Inconsistent AUC reference for {name}")
+            if method == "AdaptiveDegree":
+                if not isclose(measured, value(auc[name,], "ad_auc")):
+                    raise ValueError(
+                        f"Adaptive degree disagrees with independent baseline on {name}"
+                    )
+                # Already counted in AD/MIND.
+                continue
+            if method == "GDM":
+                if not isclose(measured, by_model[DIGEST]):
+                    raise ValueError(f"Fixed checkpoint disagrees with grid on {name}")
+                measured = min(by_model.values())
+            ratio = 100 * measured / denominator
+            yield name, method + "/MIND", ratio, ref, abs(ratio - ref) <= 0.03 * ref
+
+
+def compare_powergrid(root, read):
+    name = "opsahl-powergrid"
+    n = 4941
+    seeds = [(str(i),) for i in range(3)]
+    core = read(root / "corehd.csv", ["seed"])
+    ms = read(root / "minsum.csv", ["seed"])
+    expect(core, seeds + [("CI4",)])
+    expect(ms, seeds)
+    for row in ms.values():
+        value(row, "largest", n // 100)
+    groups = [
+        ("CoreHD-decycling", 519, [core[k]["decycling"] for k in seeds]),
+        ("CoreHD-dismantling", 327, [core[k]["dismantling"] for k in seeds]),
+        ("CI4", 476, [core["CI4",]["dismantling"]]),
+        ("MinSum", 0.074 * n, [ms[k]["removed"] for k in seeds]),
+    ]
+    for method, ref, counts in groups:
+        sizes = list(map(int, counts))
+        if not all(0 < c <= n for c in sizes):
+            raise ValueError("Invalid Grid count")
+        actual = median(sizes) / n
+        yield name, method, actual, ref / n, abs(actual - ref / n) <= 0.02
+    cep = read(root / "cep.csv", ["seed"])
+    expect(cep, ((str(i),) for i in range(300)))
+    for field, ref in [("fraction", 0.103), ("robustness", 0.022)]:
+        observed = min(value(row, field, 1) for row in cep.values())
+        yield name, "CEP-" + field, observed, ref, abs(observed - ref) <= 0.02
+
+
+def compare(root, read, auc):
+    runs = read(root / "schneider.csv", ["graph", "method"])
+    expected = {
+        (g, m.__name__): ref
+        for g, refs in schneider.REFERENCES.items()
+        for m, ref in zip(schneider.METHODS, refs, strict=True)
+    }
+    expect(runs, expected)
+    for (name, method), ref in expected.items():
+        row = runs[name, method]
+        scores = list(map(float, row["values"].split()))
+        if (
+            len(scores) != (3 if method in ("AMH", "MHRL") else 1)
+            or not all(0 < x <= 1 for x in scores)
+            or not isclose(median(scores), float(row["median"]))
+            or float(row["reference"]) != ref
+        ):
+            raise ValueError(f"Invalid Schneider R measurements for {name}")
+        yield name, method + "-R", median(scores), ref, abs(
+            median(scores) - ref
+        ) <= 0.02
+    yield from compare_powergrid(root, read)
+    yield from compare_grid(root, read, auc)
+    for cutoff, budget, ref in distance.CASES:
+        pairs = distance.pairs_after(cutoff, budget)
+        yield "Karate", f"DistanceCriticalNodes({cutoff},{budget})", pairs, ref, pairs == ref
+    for name, method, labels, ref in [
+        ("Karate", "GirvanNewman", figures.misclassified(), {3}),
+        ("Path100", "FitnessCentrality", figures.chain_maxima(), {2, 99}),
+    ]:
+        # Exact agreement on labels. Report the size of the symmetric difference.
+        yield name, method + "-label-errors", len(labels ^ ref), 0, labels == ref

@@ -45,3 +45,34 @@ def test_tad_rejects_altered_reference(recordings):
     path.write_text("\n".join(lines))
     with pytest.raises(ValueError, match="Invalid TAD"):
         list(check.compare(recordings))
+
+
+@pytest.mark.parametrize(
+    "file", ["cep", "schneider", "corehd", "grid", "baselines", "minsum"]
+)
+def test_all_recorded_runs_are_required(recordings, file):
+    path = recordings / (file + ".csv")
+    path.write_text("\n".join(path.read_text().splitlines()[:-1]))
+    with pytest.raises(ValueError, match="one result"):
+        list(check.compare(recordings))
+
+
+def test_reject_nonfinite_grid_result(recordings):
+    path = recordings / "grid.csv"
+    lines = path.read_text().splitlines()
+    lines[1] = lines[1].rsplit(",", 1)[0] + ",nan"
+    path.write_text("\n".join(lines))
+    with pytest.raises(ValueError, match="Invalid auc"):
+        list(check.compare(recordings))
+
+
+def test_verify_all_grid_models_before_picking_minimum(recordings):
+    from network_dismantling.node_selectors.grassia import DIGEST
+
+    path = recordings / "grid.csv"
+    lines = path.read_text().splitlines()
+    index = next(i for i, line in enumerate(lines) if DIGEST in line)
+    lines[index] = lines[index].rsplit(",", 1)[0] + ",9999"
+    path.write_text("\n".join(lines))
+    with pytest.raises(ValueError, match="Fixed checkpoint"):
+        list(check.compare(recordings))
