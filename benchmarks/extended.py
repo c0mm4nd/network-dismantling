@@ -205,3 +205,7 @@ def compare(root, read, auc):
     from . import sioux
 
     yield from sioux.comparisons(root, read, expect)
+
+    from . import examples
+
+    yield from examples.compare()
