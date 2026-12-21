@@ -245,6 +245,27 @@ def exact_marginals(cls):
     assert sum(scores.values()) == pytest.approx(len(g))
 
 
+@reference("StrongPairGreedy")
+def mutual_reachability(cls):
+    for seed in range(4):
+        g = nx.gnp_random_graph(12, 0.34, seed=seed, directed=True)
+        cuts = cls().select(g, 4)
+
+        def count(h):
+            tc = nx.transitive_closure(h)
+            return sum(
+                tc.has_edge(u, v) and tc.has_edge(v, u) for u, v in combinations(h, 2)
+            )
+
+        for i in range(4):
+            if count(g) == 0:
+                assert i == len(cuts)
+                break
+            scores = {v: count(residual(g, [v])) for v in g}
+            assert scores[cuts[i]] == min(scores.values())
+            g.remove_node(cuts[i])
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
