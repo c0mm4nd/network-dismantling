@@ -13,6 +13,7 @@ from network_dismantling.utils.early_stopper import EarlyStopper
 
 from .node_selector import NodeSelector
 from .grassia import GrassiaGAT
+from ..utils.trees import split_forest
 
 
 class GATLayer(nn.Module):
@@ -255,12 +256,16 @@ class CoreGDM(NodeSelector):
         *,
         num_training_networks: int = 1000,
         training_epochs: int = 100,
+        checkpoint=None,
     ):
         self.num_training_networks = num_training_networks
         self.training_epochs = training_epochs
         super().__init__()
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
+        if checkpoint is not None:
+            self.model = GrassiaGAT.load(checkpoint)
+            return
         self.model = GCNScoreModel(
             input_dim=4, hidden_dim=hidden_dim, num_layers=num_layers
         )
@@ -272,36 +277,29 @@ class CoreGDM(NodeSelector):
         self.train_model()
 
     def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        nodes_to_remove = []
-        G_copy = G.copy()
-
-        while len(nodes_to_remove) < num_nodes:
-            # Get 2-core of the network
-            two_core = nx.k_core(G_copy, k=2)
-            if len(two_core) == 0:
-                # If 2-core is empty, remove nodes from the remaining graph
-                remaining_nodes = list(G_copy.nodes())
-                nodes_to_remove.extend(
-                    remaining_nodes[: num_nodes - len(nodes_to_remove)]
-                )
-                break
-
-            # Prepare data for the model
-            data = self.prepare_data(two_core)
-            if torch.cuda.is_available():
-                data = data.to("cuda")
-
-            # Get scores from the model
-            self.model.eval()
-            with torch.no_grad():
-                scores = self.model(data).squeeze()
-
-            # Select node with highest score
-            node_to_remove = list(two_core.nodes)[scores.argmax().item()]
-            nodes_to_remove.append(node_to_remove)
-            G_copy.remove_node(node_to_remove)
-
-        return nodes_to_remove
+        if num_nodes <= 0 or not G:
+            return []
+        graph = G.copy()
+        removed = []
+        core = nx.k_core(graph, k=2)
+        static = isinstance(self.model, GrassiaGAT)
+        if static:
+            scores = self.model.scores(core)
+        while core and len(removed) < num_nodes:
+            largest = max(nx.connected_components(core), key=len)
+            if not static:
+                data = self.prepare_data(core)
+                self.model.eval()
+                with torch.no_grad():
+                    values = self.model(data.to(next(self.model.parameters()).device))
+                scores = dict(zip(core, values.flatten().tolist()))
+            cut = max((v for v in graph if v in largest), key=scores.get)
+            removed.append(cut)
+            graph.remove_node(cut)
+            core.remove_node(cut)
+            core = nx.k_core(core, k=2)
+        removed.extend(split_forest(graph, num_nodes - len(removed)))
+        return removed
 
     def train_model(self):
         # Generate synthetic networks for training
