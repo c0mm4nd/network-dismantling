@@ -2,6 +2,8 @@
 
 from math import comb
 import inspect
+import random
+from statistics import mean
 
 import networkx as nx
 import pytest
@@ -46,14 +48,51 @@ def largest(graph):
     return max(map(len, nx.connected_components(graph)), default=0)
 
 
+def bridge_selector(method):
+    cls = getattr(node, method)
+    if method in ("MHRL", "AMH"):
+        return cls(max_iterations=40, random_state=42)
+    return cls()
+
+
+@pytest.mark.parametrize("method", GROUPS["bridge"].split())
+@pytest.mark.parametrize(
+    "network",
+    [nx.karate_club_graph, nx.les_miserables_graph, nx.florentine_families_graph],
+)
+def test_removal_curve_against_random(method, network):
+    # All methods see exactly the same unweighted graph. Compare the full
+    # curve with random permutations at the same number of actual removals.
+    graph = nx.Graph(nx.convert_node_labels_to_integers(network()).edges)
+    limit = len(graph) // 4
+    order = bridge_selector(method).select(graph, limit)
+    assert 0 < len(order) <= limit
+    assert len(order) == len(set(order))
+    if len(order) < limit:
+        assert method == "APTA"
+        remaining = nx.restricted_view(graph, order, [])
+        for component in nx.connected_components(remaining):
+            if len(component) == largest(remaining):
+                assert not list(nx.articulation_points(remaining.subgraph(component)))
+
+    def area(sequence):
+        h = graph.copy()
+        result = 0
+        for v in sequence:
+            h.remove_node(v)
+            result += largest(h)
+        return result
+
+    rng = random.Random(73)
+    baseline = mean(area(rng.sample(list(graph), len(order))) for _ in range(100))
+    assert area(order) < baseline
+
+
 @pytest.mark.parametrize("method", GROUPS["bridge"].split())
 @pytest.mark.parametrize("width", [4, 6, 8])
 def test_one_vertex_bottleneck(method, width):
     graph = nx.barbell_graph(width, 0)
-    cls = getattr(node, method)
-    model = (
-        cls(max_iterations=40, random_state=42) if method in ("MHRL", "AMH") else cls()
-    )
+    model = bridge_selector(method)
     before = graph.copy()
     residual, selected = NetworkDismantler(model, NodeRemovalOperator()).dismantle(
         graph, 1
