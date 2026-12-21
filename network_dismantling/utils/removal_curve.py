@@ -20,3 +20,41 @@ def target_count(graph: nx.Graph, order: list, fraction: float = 0.01) -> int:
             return i + 1
         active.add(v)
     return 0
+
+
+def reinsert(graph: nx.Graph, order: list, fraction: float = 0.01) -> list:
+    """Return an inclusion-minimal target set by greedy reverse reinsertion.
+
+    Restore the cheapest merges first, using the input ranking to break ties.
+    This is optional postprocessing and is evaluated separately from raw scores.
+    """
+    k = target_count(graph, order, fraction)
+    selected = order[:k]
+    remaining = dict.fromkeys(reversed(selected))
+    present = set(order[k:])
+    parts = nx.utils.UnionFind(present)
+    for u, v in graph.edges:
+        if u in present and v in present:
+            parts.union(u, v)
+    limit = fraction * len(graph)
+    while remaining:
+        best = None
+        size = limit
+        blocked = []
+        for v in remaining:
+            groups = {parts[u] for u in graph[v] if u in present}
+            cost = 1 + sum(parts.weights[group] for group in groups)
+            if cost > limit:
+                blocked.append(v)
+            elif best is None or cost < size:
+                best = v
+                size = cost
+        # A merge already exceeding the limit cannot become cheaper.
+        for v in blocked:
+            del remaining[v]
+        if best is None:
+            break
+        del remaining[best]
+        parts.union(best, *(u for u in graph[best] if u in present))
+        present.add(best)
+    return [v for v in selected if v not in present]
