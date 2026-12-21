@@ -291,6 +291,25 @@ def spectral_bisection(cls):
         assert largest(residual(g, cuts, True)) == n
 
 
+@reference("CoreGDM")
+def forest_stage(cls):
+    model = cls(num_training_networks=0, training_epochs=0)
+    for g in (
+        nx.path_graph(23),
+        nx.balanced_tree(2, 4),
+        nx.random_labeled_tree(19, seed=2),
+    ):
+        cuts = model.select(g, 3)
+        assert len(cuts) == 3
+        for cut in cuts:
+            h = g.subgraph(max(nx.connected_components(g), key=len))
+            assert cut in h
+            assert largest(residual(h, [cut])) == min(
+                largest(residual(h, [v])) for v in h
+            )
+            g.remove_node(cut)
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
