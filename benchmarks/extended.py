@@ -197,3 +197,7 @@ def compare(root, read, auc):
     from . import tiles
 
     yield from tiles.comparisons(root, read, expect)
+
+    from . import acquaintance
+
+    yield from acquaintance.comparisons(root, read, expect)
