@@ -45,6 +45,36 @@ def articulation_fragments(cls):
             g.remove_node(cut)
 
 
+@reference("CIDR")
+def reinsertion(cls):
+    for radius in [1, 2, 3]:
+        g = nx.barabasi_albert_graph(22, 2, seed=24)
+        h = g.copy()
+        pool = []
+        for _ in range(9):
+            distances = dict(nx.all_pairs_shortest_path_length(h))
+            scores = {
+                v: (h.degree(v) - 1)
+                * sum(h.degree(u) - 1 for u, d in distances[v].items() if d == radius)
+                for v in h
+            }
+            pool.append(max(scores, key=scores.get))
+            h.remove_node(pool[-1])
+        restored = []
+        active = set(h)
+        while pool:
+            v = min(
+                pool,
+                key=lambda x: len(
+                    nx.node_connected_component(g.subgraph(active | {x}), x)
+                ),
+            )
+            active.add(v)
+            pool.remove(v)
+            restored.append(v)
+        assert cls(radius, 9).select(g, 5) == restored[::-1][:5]
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
