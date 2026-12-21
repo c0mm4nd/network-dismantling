@@ -1,4 +1,3 @@
-from collections import defaultdict
 from typing import List
 import networkx as nx
 
@@ -75,6 +74,8 @@ class ExplosiveImmunization(NodeSelector):
         :param q: Fraction of nodes to remove in each iteration.
         :param num_iterations: Number of iterations to compute the explosive immunization score.
         """
+        if not 0 < q <= 1 or num_iterations < 1:
+            raise ValueError("q must be in (0,1] and num_iterations positive")
         self.q = q  # Fraction of nodes to remove in each iteration
         self.num_iterations = num_iterations
 
@@ -95,7 +96,7 @@ class ExplosiveImmunization(NodeSelector):
                 break
             candidates = sorted(scores.items(), key=lambda x: x[1], reverse=True)
             num_to_remove = min(
-                int(self.q * len(G_copy)), num_nodes - len(nodes_to_remove)
+                max(1, int(self.q * len(G_copy))), num_nodes - len(nodes_to_remove)
             )
             for node, _ in candidates[:num_to_remove]:
                 nodes_to_remove.append(node)
@@ -110,15 +111,16 @@ class ExplosiveImmunization(NodeSelector):
         :param G: The graph.
         :return: A dictionary with the explosive immunization scores of each node.
         """
-        scores = defaultdict(float)
-        for _ in range(self.num_iterations):
-            components = list(nx.connected_components(G))
-            for component in components:
-                if len(component) > 1:
-                    subgraph = G.subgraph(component)
-                    for node in component:
-                        s = self.compute_s(subgraph, node)
-                        scores[node] += s / self.num_iterations
+        # This local proxy maximizes disconnected ordered pairs.
+        # The per-candidate calculation is deterministic, so repeating the
+        # same trial num_iterations times would not change its average.
+        scores = {}
+        for component in nx.connected_components(G):
+            if len(component) > 1:
+                subgraph = G.subgraph(component)
+                possible = (len(component)-1)*(len(component)-2)
+                for node in subgraph:
+                    scores[node] = possible - self.compute_s(subgraph, node)
         return scores
 
     def compute_s(self, G, node):
