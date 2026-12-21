@@ -91,8 +91,8 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 For networks with geographic coordinates (`pos` attribute):
 
 - **GA-SNDHC** (2026): Genetic algorithm with cost constraints
-- **RegionCentralityRSD/RSE** (2021): Adaptive region selection
-- **DisintegrationCircleModel** (2019): Tabu search optimization
+- **RegionCentralityRSD/RSE** (2021) score regions by degree or intersecting edges. Use `select_circles` for RSD and `select_edges` for RSE.
+- **DisintegrationCircleModel** (2019) places circles by tabu search. Use `select_lcc` to minimize the largest component with a fixed circle budget.
 
 ### Edge Selection
 
