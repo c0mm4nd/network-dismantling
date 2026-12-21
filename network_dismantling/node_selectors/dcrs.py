@@ -20,15 +20,8 @@ class GDN(MessagePassing):
         self.linear_s = nn.Linear(in_feats, out_feats, bias=False)
         self.attn = nn.Linear(out_feats, 1, bias=False)
         self.activation = nn.LeakyReLU(negative_slope=leaky_relu_negative_slope)
-        self.reset_parameters()
-
-    def reset_parameters(self):
-        # Initialize attention projections.
-        gain = nn.init.calculate_gain("leaky_relu", self.activation.negative_slope)
-        nn.init.xavier_normal_(self.fc.weight, gain=gain)
-        nn.init.xavier_normal_(self.linear_t.weight, gain=gain)
-        nn.init.xavier_normal_(self.linear_s.weight, gain=gain)
-        nn.init.xavier_normal_(self.attn.weight, gain=gain)
+        # The reference GDN keeps nn.Linear's initial weights. Reapplying
+        # Xavier here can saturate diffusion scores on high-degree vertices.
 
     def forward(self, x, edge_index):
         # Normalize over the outgoing edges of each sender.

@@ -45,3 +45,13 @@ def test_sparse_dcrs_matches_dense_loss_and_gradient():
     torch.testing.assert_close(
         torch.autograd.grad(result, x)[0], torch.autograd.grad(reference, x)[0]
     )
+
+
+def test_dcrs_linear_initialization():
+    from network_dismantling.node_selectors.dcrs import GDN
+
+    torch.manual_seed(17)
+    layer = GDN(16, 32)
+    torch.manual_seed(17)
+    expected = torch.nn.Linear(16, 32)
+    torch.testing.assert_close(layer.fc.weight, expected.weight)
