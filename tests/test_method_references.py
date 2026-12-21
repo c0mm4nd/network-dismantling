@@ -209,6 +209,21 @@ def greedy_peel(cls):
             g = residual(g, [cuts[i]], edges)
 
 
+@reference("WeakNeighbor")
+def surplus_degree(cls):
+    for seed in range(3):
+        g = nx.gnp_random_graph(18, 0.58, seed=seed)
+        cuts = cls(3).select(g, 4)
+        assert len(cuts) == 4
+        for cut in cuts:
+            h = peel(g, 3)
+            surplus = {
+                v: h.degree(v) - sum(h.degree(w) for w in h[v]) / h.degree(v) for v in h
+            }
+            assert surplus[cut] == pytest.approx(max(surplus.values()))
+            g.remove_node(cut)
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
