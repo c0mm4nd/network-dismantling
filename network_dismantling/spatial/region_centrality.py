@@ -13,6 +13,7 @@ from typing import List
 from tqdm import tqdm
 
 from network_dismantling.selector import ElementSelector
+from ._grid import circles
 from .utils import SpatialUtils, Circle
 
 
@@ -54,6 +55,10 @@ class RegionCentralityRSD(NodeSelector):
         self.radius = radius
         self.grid_size = grid_size
         self.pos_attr = pos_attr
+
+    def select_circles(self, G: nx.Graph, *, seed=0) -> List:
+        """All RSD vertices under the circle budget on the intersection grid."""
+        return circles(G, self, edges=False, seed=seed)
 
     def select(self, G: nx.Graph, num_nodes: int) -> List:
         """
@@ -152,6 +157,10 @@ class RegionCentralityRSE(NodeSelector):
         self.radius = radius
         self.grid_size = grid_size
         self.pos_attr = pos_attr
+
+    def select_edges(self, G: nx.Graph, *, seed=0) -> List:
+        """RSE link removals, including tangencies. Legacy select returns vertices."""
+        return circles(G, self, edges=True, seed=seed)
 
     def select(self, G: nx.Graph, num_nodes: int) -> List:
         """

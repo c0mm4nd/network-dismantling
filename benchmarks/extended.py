@@ -181,3 +181,7 @@ def compare(root, read, auc):
     from . import routes
 
     yield from routes.comparisons(root, read, expect)
+
+    from . import roads
+
+    yield from roads.comparisons(root, read, expect)

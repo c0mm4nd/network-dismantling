@@ -336,3 +336,22 @@ def test_ga_cannot_spend_an_infeasible_budget():
     method = GA_SNDHC(num_circles=1, radius=2, grid_size=1, cost_constraint_alpha=0.2,
                       population_size=2, num_generations=3)
     assert method.select(graph, 3) == []
+
+
+def test_paper_rse_removes_tangent_and_crossing_links_without_endpoints():
+    g=nx.Graph([(0,1),(2,3),(4,5)])
+    nx.set_node_attributes(g,{0:(0,.5),1:(1,.5),2:(.5,0),3:(.5,1),4:(0,.625),5:(1,.625)},"pos")
+    model=RegionCentralityRSE(num_circles=1,radius=.125,grid_size=2)
+    assert set(model.select_edges(g))==set(g.edges)
+    assert g.size()==3
+    model.radius=.124
+    assert set(model.select_edges(g))=={(0,1),(2,3)}
+
+
+def test_paper_rsd_recalculates_over_whole_circles():
+    g=nx.path_graph(7)
+    nx.set_node_attributes(g,{i:(i/6,0.5) for i in g},"pos")
+    selector=RegionCentralityRSD(num_circles=1,radius=.17,grid_size=2)
+    assert set(selector.select_circles(g))=={2,3,4}
+    selector.num_circles=3
+    assert set(selector.select_circles(g))==set(g)
