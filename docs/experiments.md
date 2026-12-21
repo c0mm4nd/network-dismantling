@@ -1,0 +1,56 @@
+# Experiment settings and limits
+
+The [validation summary](validation.md) distinguishes performance measurements from labels, examples, stage checks and proxies. The [comparison CSV](../benchmarks/results/published.csv) reports every missed target. A one-sided pass can include a small deterioration within the stated tolerance. The separate regression check rejects any deterioration from the saved run beyond floating-point roundoff.
+
+## Table and figure comparisons
+
+- **WeakNeighbor.** [Schmidt et al., Table III](https://doi.org/10.1103/PhysRevE.99.022310) gives critical fractions for regular graphs. For each degree 3 through 7 and each core order from 2 through degree minus one, we average three 16,384-node graphs. The runner verifies that the residual core is empty.
+- **CommunityBridge.** For [Musciotto and Miccichè, Table II](https://doi.org/10.1038/s41598-023-40867-2) we use one 500-node Barabási–Albert graph with seed 0 per attachment parameter. Each of 100 detector seeds runs modularity Leiden for two iterations after each removal. We average the first removal fraction maximizing the second component. At 8 and 10 links the means are 0.494 and 0.5545 versus 0.472 and 0.527. This measures detector variability on fixed graphs.
+- **BPDH.** The [Email data](https://deim.urv.cat/~alexandre.arenas/data/xarxes/email.zip) give 1,133 vertices and 5,451 edges after loop removal. [Peng et al.](https://doi.org/10.3390/e26030248) list 1,134 vertices. Table 2 gives 0.82 for eliminating the 2-core and Table 1 gives 0.80 for the combined objective. That ordering is inconsistent for a single deletion sequence. We keep both targets. With ten BP iterations per edge, BPDH reaches both conditions at 4,531 cuts. The local BPDH_Accurate variant uses the same targets as proxies and takes 4,319 then 4,649 cuts. Both use the same forest splitter with maximum size 11. The [replay test](../tests/test_email_replay.py) checks the graph immediately before and after the last cycle disappears.
+- **APTA and LaplacianEdgeDismantling.** We read [Tian et al., Fig. 6 B-3](https://doi.org/10.1038/ncomms14223) and [Osat et al., Fig. 2c](https://doi.org/10.1103/PhysRevResearch.5.013076) on the US power grid. We round each percentage to the nearest removal count. The budgets span 1–7% of 4,941 nodes and 1–5% of 6,594 edges respectively.
+- **MultiplexHDA.** [Osat et al., Fig. 1](https://doi.org/10.1038/s41467-017-01442-2) gives approximately 0.244 before reinsertion. Three independent pairs of 10,000-node layers with 25,000 links each give a mean of 0.24533. We rank by degree product and remove ten shared nodes per round until the largest mutually connected component has at most 100 nodes.
+- **AcquaintanceImmunization.** For [Cohen et al., Fig. 1](https://doi.org/10.1103/PhysRevLett.91.247901), we use 50,000 vertices versus one million in the paper. Degrees follow a rounded continuous power law between one and the square root of graph size. We simplify the configuration graph. We locate the peak of the sum of squared component sizes excluding the largest, divided by the remaining population. Each exponent has three seeds and a random control. At exponent 2.2 the mean threshold is 0.2901 versus approximately 0.25.
+- **ShapleyCoreCut.** [Medya et al., Fig. 7](https://arxiv.org/abs/1901.02166) illustrates roughly 12 and 6 surviving Karate Club 3-core vertices after 5 and 10 edge cuts. We sample 1,603 permutations per seed using the ceiling of ln(number of candidate edges) divided by 0.05². Seeds 0–2 give medians of 16 and 15. Both miss. The reference is a count of blue circles in one illustration, with no published variance.
+
+## Spatial objectives
+
+Coordinates are normalized independently along each axis. Each reported largest connected component (LCC) is the median over seeds 0–2.
+
+- **RegionCentrality.** [Wang et al., Table II](https://doi.org/10.1063/5.0046731) report LCC sizes 1,469 and 1,620 on Minnesota. The reductions match the endpoints at radius 0.04 in Fig. 6b. We use ten circles and 1,000 grid divisions on the 2,642-node, 3,303-edge graph. RSD removes covered vertices, yielding 1,401. RSE removes intersecting segments, yielding 1,394. RSE keeps isolated endpoints and counts 1,189 components versus three in the table. Only the LCC is scored. The [raw data](../benchmarks/results/roads.csv) preserve all four radii and the component counts.
+- **DisintegrationCircleModel.** For [Deng et al., Fig. 5d](https://doi.org/10.1063/1.5093201) we use the undirected projection of Chicago Sketch with 933 vertices. Ten circles use a 1,000 by 1,000 search grid with 100 proposals per iteration. We stop after 150 non-improving iterations, below the paper’s 20,000. The four LCC fractions use the complement of the plotted reductions.
+- **GA_SNDHC.** [Shen et al., Fig. 1c](https://doi.org/10.1016/j.ress.2025.111612) show an OS6 layout reducing the 24-node Sioux Falls LCC by 20 vertices. With ten circles, grid size 10, radius 0.1, α = 0.5 and p = 1, the three solutions cost 38, 37 and 38. All leave four vertices in the LCC. This compares a feasible illustrated solution with a degree budget of 38. It supplies no estimate of average published GA performance.
+
+## Author code and examples
+
+[Miller et al.](https://arxiv.org/abs/2211.11141) supply four route-cut algorithms. We use Fig. 2 and three Karate Club endpoint pairs with paths ranked fifth, tenth and twentieth by length. Each cut costs one. The [runner](../benchmarks/routes.py) verifies that the prescribed path is uniquely shortest after both the reference and local cuts. Equal costs can correspond to different edge sets.
+
+[PhysNetRobustness](https://github.com/posfaim/PhysNetRobustness) supplies the intersected cells for 1,500 segments in six seeded 2D and 3D layouts. We check each traversal and the optimum first tile. The [CoreGDM release](https://github.com/NetworkScienceLab/CoreGDM) tree stage is exercised on three trees of size 18 with threshold 6 and three of size 127 with threshold 15. All have empty 2-cores. These runs omit learned rankings. BruteForce shares the three smaller targets as a proxy.
+
+The [worked examples](../benchmarks/examples.py) check seven surviving 3-core vertices in Zhang (2017) Example 2, the exact collapser and surviving 4-truss in Zhang (2020) Fig. 5, the two reinsertion choices in Zhu Fig. 1 with the candidate pool fixed, and both deletion budgets on Medya Fig. 3. These examples cover specific decisions.
+
+## Independent measurements
+
+The [budget curves](../benchmarks/results/optima.csv) compare budgets 1–3 on Florentine families and two seeded 12-vertex graphs. NetShield reaches the minimum residual spectral radius in 7/9 cases. StrongPairGreedy reaches the minimum count of mutually reachable pairs in 8/9 after dropping every fourth arc from bidirected inputs. SHEAR trains for ten episodes and attains the minimum prefix ANC in 4/9. Dynamic programming tries every possible final cut for each edge subset. These are local optima checks with no matching published budget series. NetShield’s Karate input also has a different adjacency count from the paper. StrongPairGreedy is a local greedy baseline. SHEAR lacks a matched author checkpoint here.
+
+The [diffusion traces](../benchmarks/results/diffusion.csv) use the bundled unweighted C. elegans graph with 297 vertices and 2,148 edges. We record ARI at times 1, 3, 10 and 30 after 0, 15 and 30 removals. Single-scale rankings recompute at each step. The multiscale order combines all four times. An [independent test](../tests/test_diffusion_traces.py) replays each prefix and computes one minus the normalized heat trace. Before any removal, ARI ranges from 0.9723 to 0.9966, above the roughly 0.87–0.90 in [Ghavasieh et al., Fig. 5](https://doi.org/10.1103/PhysRevResearch.5.013084). Both series remain outside the comparison counts.
+
+## Regenerating the author references
+
+The normal [reproduction commands](validation.md#running-the-checks) reuse three frozen author outputs. To recompute them, use the following commands from the repository root with the same temporary directory and Python environment. The route generator uses a working Gurobi license and restores NumPy’s former float alias within its process. The C++ build below uses macOS. On Linux, omit `-undefined dynamic_lookup` and use `-fPIC`.
+
+```sh
+git clone https://github.com/bamille1/PATHATTACK.git "$out/pathref"
+git -C "$out/pathref" checkout --detach d6d5e216abe04fc1876897de5ad8642124676ada
+uv pip install --target "$out/vendor" --no-deps gurobipy==14.0.0 pandas==2.2.3 python-dateutil six pytz tzdata
+PYTHONPATH="$PWD:$out/vendor" python -m benchmarks.routes "$out/pathref" > "$out/routes.csv"
+
+git clone https://github.com/posfaim/PhysNetRobustness.git "$out/tile"
+git -C "$out/tile" checkout --detach d2581843194260f720d46bc9a0f48b9b338ef274
+clang++ -std=c++17 -O2 -shared -undefined dynamic_lookup \
+    -I"$(python -c 'import sysconfig; print(sysconfig.get_path("include"))')" \
+    "$out/tile/pnr/PhysNetRobCPP.cpp" -o "$out/PhysNetRobCPP.so"
+PYTHONPATH="$PWD:$out" python -m benchmarks.tiles > "$out/tiles.csv"
+
+curl -fsSL https://raw.githubusercontent.com/NetworkDismantling/review/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/CoreGDM/treebreaker.py -o "$out/ref.py"
+python -m benchmarks.forests "$out/ref.py" > "$out/forests.csv"
+```

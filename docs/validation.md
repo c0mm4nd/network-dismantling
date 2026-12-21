@@ -1,6 +1,19 @@
 # Validation and reproduction
 
-All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. **28** have a publication or release comparison, including figure estimates and one proxy target. The other **29** have [independent checks](../tests/test_method_references.py) of formulas, decisions or finite-instance optima. Only the first group contributes to the paper comparison counts. The [paper index](coverage.md) includes additional references without implementations.
+All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. The [paper index](coverage.md) also lists papers without implementations.
+
+| Strongest external evidence per selector | Selectors | Passing points of this type |
+| --- | ---: | ---: |
+| Numerical targets from tables or released results | 26 | 150/159 |
+| Cost measured by running the authors’ implementation | 4 | 40/40 |
+| Estimates read from figures | 10 | 33/36 |
+| Published vertex labels | 2 | 1/2 |
+| Author code for one stage | 2 | 12/12 |
+| Worked examples | 5 | 6/6 |
+| Target borrowed from another method | 3 | 5/6 |
+| Independent checks only | 5 | — |
+
+**40 selectors** have performance comparisons, including ten that rely on figure estimates. Of the other 17, nine have label, stage or example checks and three have only a cross-method comparison. This gives **52 selectors** with some external reference. Degree and Betweenness each have both numerical and figure targets. Each counts once under numerical targets, while each point appears under its own evidence type. The five remaining methods have [independent measurements](experiments.md#independent-measurements). No method earns a paper comparison by passing a local quality check.
 
 ## Published results
 
@@ -22,8 +35,22 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
 | [FINDER](../benchmarks/results/finder.csv) | AUC divided by MIND AUC on four graphs | 3% relative | 1/4 |
 | [DNE and DNE_MF](../benchmarks/results/blogs.csv) | Weak-component robustness on BG against the DNE reference | 0.02 absolute | 2/2 |
+| [WeakNeighbor](../benchmarks/results/regular.csv) | Mean fraction to empty each regular graph’s k-core | 0.02 absolute | 15/15 |
+| [CommunityBridge](../benchmarks/results/communities.csv) | Peak of the second component across 100 Leiden trials per graph | 0.02 absolute | 3/5 |
+| [Four PATHATTACK selectors](../benchmarks/results/routes.csv) | Cost for the same unique shortest path as the authors’ code | No excess | 40/40 |
+| [RSD and RSE](../benchmarks/results/roads.csv) | Residual LCC fraction on Minnesota | 0.02 absolute | 2/2 |
+| [APTA and Laplacian](../benchmarks/results/grid_curves.csv) | Grid LCC fractions at fixed budgets | 0.02 absolute | 12/12 |
+| [MultiplexHDA](../benchmarks/results/duplex.csv) | Fraction removed on independent ER layers | 0.02 absolute | 1/1 |
+| [TileDamage](../benchmarks/results/tiles.csv) | Remaining edges after a single tile using author traversal | No excess | 6/6 |
+| [AcquaintanceImmunization](../benchmarks/results/acquaintance.csv) | Mean critical fraction at five exponents | 0.02 absolute | 4/5 |
+| [GA_SNDHC](../benchmarks/results/sioux.csv) | LCC under the illustrated Sioux Falls budget | No excess | 1/1 |
+| [ShapleyCoreCut](../benchmarks/results/shapley.csv) | Remaining 3-core vertices on Karate Club | No excess | 0/2 |
+| [CoreGDM tree stage and BruteForce](../benchmarks/results/forests.csv) | Cuts before the tree threshold | No excess | 9/9 |
+| [DisintegrationCircleModel](../benchmarks/results/chicago.csv) | LCC fractions on Chicago Sketch | 0.02 absolute | 4/4 |
+| [BPDH and its local variant](../benchmarks/results/email_cores.csv) | Fractions to reach a forest and the final size bound | 0.02 absolute | 2/4 |
+| [CollapsedCore, CollapsedTruss, CIDR and GreedyCoreCut](../benchmarks/examples.py) | Decisions and survivors in worked examples | Exact labels or no excess | 5/5 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **143/150** meet the selected targets. These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **247/261** meet the selected targets, including **223/235** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
 ### LGD-NA
 
@@ -106,7 +133,7 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
-# Include all 57 selectors. First use downloads the two verified checkpoints.
+# Include all 57 selectors. First use downloads the two verified checkpoints and the Email graph.
 ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
 python -m benchmarks.check
 ```
@@ -130,6 +157,26 @@ python -m benchmarks.transport "$out/cache" > "$out/transport.csv"
 python -m benchmarks.finder > "$out/finder.csv"
 python -m benchmarks.blogs "$out/cache" --workers 4 > "$out/blogs.csv"
 python -m benchmarks.coverage "$out/cache" --nirm "$out/NIRM_onepass.pkl" --check benchmarks/results/coverage.csv > "$out/coverage.csv"
+for module in regular grid_curves duplex acquaintance shapley diffusion optima
+do
+    python -m "benchmarks.$module" > "$out/$module.csv"
+done
+for module in roads sioux chicago
+do
+    python -m "benchmarks.$module" "$out/cache" > "$out/$module.csv"
+done
+echo 'method,forest,largest,cuts' > "$out/email_cores.csv"
+for method in BPDH BPDH_Accurate
+do
+    python -m benchmarks.email_cores "$out/cache" "$method" >> "$out/email_cores.csv"
+done
+uv pip install --target "$out/extra" igraph==0.11.9 texttable==1.7.6
+PYTHONPATH="$PWD:$out/extra" python -m benchmarks.communities > "$out/communities.csv"
+# Frozen author outputs. The report reruns local implementations against these.
+for module in routes tiles forests
+do
+    cp "benchmarks/results/$module.csv" "$out/"
+done
 python -m benchmarks.report "$out" > "$out/published.csv"
 python -m benchmarks.report --methods "$out" > "$out/methods.csv"
 python -m benchmarks.regression "$out"
@@ -149,11 +196,11 @@ The [runner](../benchmarks/coverage.py) measures one objective for every public 
 - Eighteen selectors must beat the mean of 100 random deletion sequences on each of Karate Club, Les Misérables and Florentine families. The test sums the largest component after each removal through a quarter of the graph, matching the actual number of deletions if APTA stops early.
 - Small graphs exercise bridge optima, cycle and core collapse, directed reachability, budgeted path cuts and spatial coverage. The MIND checkpoint misses the single-deletion optimum on two joined eight-node cliques. The test records this expected failure explicitly. Its residual size is 15 versus the optimum of 8.
 - Formula tests cover examples such as [LGD-NA](../tests/test_recent_selectors.py), [BPDH](../tests/test_bpdh.py), [GND](../tests/test_gnd.py) and [SPR](../tests/test_spr.py). These comparisons do not establish published performance on larger graphs.
-- The default [GASC fixtures](../tests/conftest.py) use 16 training graphs and 40 epochs per variant. Set `ND_FULL_GASC=1` to request the model defaults. The full training budget has not been validated here. The audit uses ten training episodes each for FINDER and SHEAR. CoreGDM uses the same fixed attention checkpoint as GDM. CoreGDM has no independent published performance comparison here.
+- The default [GASC fixtures](../tests/conftest.py) use 16 training graphs and 40 epochs per variant. Set `ND_FULL_GASC=1` to request the model defaults. The full training budget has not been validated here. The audit uses ten training episodes each for FINDER and SHEAR. CoreGDM uses the same fixed attention checkpoint as GDM. Only the CoreGDM tree stage has a separate author comparison.
 
 ## Evidence by selector
 
-The additional [reference tests](../tests/test_method_references.py) cover the 29 selectors without publication comparisons. Their registry and the publication results must account for every exported selector.
+The additional [reference tests](../tests/test_method_references.py) cover 29 selectors, including 24 with external comparisons. Their registry and the publication results must account for every exported selector.
 
 | Selectors | Additional evidence |
 | --- | --- |
