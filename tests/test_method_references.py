@@ -310,6 +310,30 @@ def forest_stage(cls):
             g.remove_node(cut)
 
 
+@reference("SHEARSelector")
+def pair_connectivity_reward(cls):
+    model = cls()
+
+    def connected(g):
+        return sum(nx.has_path(g, u, v) for u, v in combinations(g, 2))
+
+    for g in (nx.path_graph(9), nx.barbell_graph(4, 1)):
+        cuts = model.select(g, g.size())
+        assert len(cuts) == g.size()
+        h = g.copy()
+        trace = [connected(g)]
+        for edge in cuts:
+            before = h.copy()
+            h.remove_edge(*edge)
+            trace.append(connected(h))
+            assert model.calculate_reward(before, h) == pytest.approx(
+                1 - trace[-1] / trace[-2]
+            )
+        assert model.evaluate_attack_sequence(g, cuts) == pytest.approx(
+            np.mean(trace[1:]) / trace[0]
+        )
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
