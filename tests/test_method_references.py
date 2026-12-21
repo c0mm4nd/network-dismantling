@@ -160,6 +160,35 @@ def marginal_shield_value(cls):
             )
 
 
+@reference("MultiplexHDA")
+def mutual_subsets(cls):
+    for seed in range(5):
+        a = nx.gnp_random_graph(9, 0.42, seed=seed)
+        b = nx.gnp_random_graph(9, 0.42, seed=seed + 21)
+        cuts = cls(b).select(a, 3)
+        for step in range(3):
+            for k in range(len(a), 1, -1):
+                candidates = [
+                    c
+                    for c in combinations(a, k)
+                    if nx.is_connected(a.subgraph(c)) and nx.is_connected(b.subgraph(c))
+                ]
+                if candidates:
+                    break
+            else:
+                assert step == len(cuts)
+                break
+
+            def best(c):
+                left, right = a.subgraph(c), b.subgraph(c)
+                return max(c, key=lambda v: left.degree(v) * right.degree(v))
+
+            v = cuts[step]
+            assert v in {best(c) for c in candidates}
+            a.remove_node(v)
+            b.remove_node(v)
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
