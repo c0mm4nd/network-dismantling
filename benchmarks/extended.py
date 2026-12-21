@@ -151,3 +151,13 @@ def compare(root, read, auc):
             for i in seeds
         ]
         yield name, method + "-ANC", median(values), ref
+
+    from . import finder
+
+    trials = read(root / "finder.csv", ["graph", "seed"])
+    expect(trials, ((name, str(seed)) for name in finder.TARGETS for seed in range(3)))
+    for name, ref in finder.TARGETS.items():
+        result = median(
+            value(trials[name, str(i)], "auc", int(auc[name,]["n"])) for i in range(3)
+        )
+        yield name, "FINDER/MIND", 100 * result / value(auc[name,], "mind_auc"), ref

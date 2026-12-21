@@ -58,6 +58,7 @@ def test_tad_rejects_altered_reference(recordings):
         "minsum",
         "geometry",
         "transport",
+        "finder",
     ],
 )
 def test_all_recorded_runs_are_required(recordings, file):

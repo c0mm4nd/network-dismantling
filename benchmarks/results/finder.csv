@@ -1,0 +1,13 @@
+graph,seed,auc
+foodweb-baydry,0,61.904296875
+foodweb-baywet,0,62.41536458333333
+dimacs10-celegansneural,0,143.60101010101016
+london_transport_multiplex_aggr,0,10.948735320686538
+foodweb-baydry,1,60.268229166666664
+foodweb-baywet,1,60.935546875
+dimacs10-celegansneural,1,144.7469135802469
+london_transport_multiplex_aggr,1,10.368563685636856
+foodweb-baydry,2,60.08723958333333
+foodweb-baywet,2,57.385416666666664
+dimacs10-celegansneural,2,134.5252525252525
+london_transport_multiplex_aggr,2,12.976513098464318

@@ -143,3 +143,7 @@ Contiguous-USA,AdaptiveDegree-ANC,prefix ANC (figure estimate),0.059350270720533
 Contiguous-USA,AdaptiveBetweenness-ANC,prefix ANC (figure estimate),0.05935027072053311,0.05934,1.02707e-05,3% relative,lower,0.0611202,True
 Contiguous-USA,GASC_BA-ANC,prefix ANC (figure estimate),0.05935027072053311,0.0583,0.0010502707,3% relative,lower,0.060049,True
 Contiguous-USA,GASC_CM-ANC,prefix ANC (figure estimate),0.05935027072053311,0.05811,0.0012402707,3% relative,lower,0.059853300000000005,True
+foodweb-baydry,FINDER/MIND,relative AUC (MIND=100),133.7668342870354,107.7,26.066834287,3% relative,lower,110.93100000000001,False
+foodweb-baywet,FINDER/MIND,relative AUC (MIND=100),135.20888709118228,106.4,28.8088870912,3% relative,lower,109.59200000000001,False
+dimacs10-celegansneural,FINDER/MIND,relative AUC (MIND=100),203.87924853004458,115.5,88.37924853,3% relative,lower,118.965,False
+london_transport_multiplex_aggr,FINDER/MIND,relative AUC (MIND=100),76.68496227519334,129.0,-52.3150377248,3% relative,lower,132.87,True
