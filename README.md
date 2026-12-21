@@ -248,7 +248,7 @@ black network_dismantling/
 
 ## References
 
-[Papers by year](docs/coverage.md) · [Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
+[Papers by year](docs/coverage.md) · [Validation and reproduction](docs/validation.md) · [Method details and benchmark scope](docs/methods.md) · [BibTeX](docs/references.bib)
 
 - **LGD-NA** (Adler et al., ICLR 2026) — [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html)
 - **MIND** (Tian et al., AAAI 2026) — [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790)

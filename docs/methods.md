@@ -4,7 +4,7 @@
 
 ## 2026 methods
 
-LGD-NA, MIND and TAD accept a removal budget and leave the input graph intact. They use topology only and require simple, loop-free graphs. The comparisons below describe the authors' experiments. The papers use different networks, stopping rules and metrics, so their results do not give a shared ranking.
+LGD-NA, MIND and TAD accept a removal budget and leave the input graph intact. They use topology only and require simple, loop-free graphs by default. The comparisons below describe the authors' experiments. The papers use different networks, stopping rules and metrics, so their results do not give a shared ranking.
 
 For higher-order networks, see the [SPR adaptation](#spr) below.
 
@@ -26,7 +26,7 @@ Each round sums incident weights at each node, removes a maximum-strength node a
 
 [Tian et al.](https://doi.org/10.1609/aaai.v40i31.39790) report the lowest overall normalized LCC area among the methods in their real-network comparison (Figure 2). [Full text](https://arxiv.org/abs/2508.00706).
 
-[`MIND`](../network_dismantling/node_selectors/mind.py) runs the pretrained actor with six message-passing layers. Each node starts with an all-ones vector. A virtual node aggregates graph context, and the policy chooses the highest-scoring real node at each step. The default uses a fixed removal budget. With `target_fraction=0.1`, components below 10% of the original size leave the policy's observation. Those nodes remain in the returned graph. Selection stops when the LCC falls below that threshold or the budget runs out.
+[`MIND`](../network_dismantling/node_selectors/mind.py) runs the pretrained actor with six message-passing layers. Each node starts with an all-ones vector. A virtual node aggregates graph context, and the policy chooses the highest-scoring real node at each step. The default uses a fixed removal budget. With `target_fraction=0.1`, components below 10% of the original size leave the policy's observation. Those nodes remain in the returned graph. The [Table 5 comparison](validation.md#mind) sets `allow_self_loops=True` to retain the original loops. Selection stops when the LCC falls below that threshold or the budget runs out.
 
 The [upstream checkpoint](https://github.com/HaozheTian/MIND-ND/blob/80d5b3ce0fc1408b678b3684b1c753d3cbbdaf26/saved/mind.ckpt) is distributed under the [MIT license](../network_dismantling/node_selectors/weights/MIND-LICENSE.md). The package stores only the `policy_state_dict` tensors as a compressed NumPy archive. No download or training is required. To reproduce the archive from that checkpoint, run the following in a directory containing `mind.ckpt`.
 
@@ -43,7 +43,7 @@ np.savez_compressed("mind.npz", **{name: tensor.numpy() for name, tensor in acto
 
 [Liu et al.](https://doi.org/10.1038/s41467-026-74467-1) study the giant strongly connected component (GSCC) on synthetic and 14 real directed networks. Their reported gains depend on degree heterogeneity and directionality. Use `nx.strongly_connected_components` to measure this objective.
 
-[`TAD`](../network_dismantling/directed/tad.py) solves the sparse trophic-level system in Equation 3, fixing one arbitrary height per weak component. For each edge from a higher level to a lower one, both endpoints receive `(1 + level_drop) ** 2`. The strict inequality follows the Results section and [authors' implementation](https://github.com/GavinHust/TAD/blob/main/Code/TAD_analysis.py). The method ranks nodes once. Equal heights make no contribution, so on balanced graphs all scores can tie. Ties follow the input node order.
+[`TAD`](../network_dismantling/directed/tad.py) solves the sparse trophic-level system in Equation 3, fixing one arbitrary height per weak component. For each edge from a higher level to a lower one, both endpoints receive `(1 + level_drop) ** 2`. The strict inequality follows the Results section and [authors' implementation](https://github.com/GavinHust/TAD/blob/main/Code/TAD_analysis.py). The method ranks nodes once. Equal heights make no contribution, so on balanced graphs all scores can tie. Ties follow the input node order by default. The [published curve comparison](validation.md#tad) uses `reference_solver=True` for LSMR and descending NumPy argsort.
 
 ## Classical methods and their objectives
 
@@ -71,8 +71,8 @@ Import these classes from `network_dismantling.node_selectors`.
 | Clusella et al. (2016), [Explosive percolation](https://doi.org/10.1103/PhysRevLett.117.208301) | `ExplosiveImmunization` | A simplified batch removal heuristic inspired by explosive immunization. |
 | Ren et al. (2019), [Generalized network dismantling](https://doi.org/10.1073/pnas.1806108116) | `GND(node_costs=costs, use_reinsertion=True)` | Spectral partitioning with a node-to-cost mapping and optional reinsertion. |
 | Fan et al. (2020), [Finding key players](https://doi.org/10.1038/s42256-020-0177-2) | `FINDER` | Learn a sequential node selection policy with a deep Q-network. |
-| Grassia et al. (2021), [Machine learning dismantling](https://doi.org/10.1038/s41467-021-25485-8) | `GDM` | Learn node scores with a graph attention network. |
-| Grassia et al. (2023), [CoreGDM](https://doi.org/10.1007/978-3-031-28276-8_8) | [`CoreGDM`](../network_dismantling/node_selectors/gdm.py) | The local variant trains a graph convolutional model, scores the residual 2-core and falls back to input order on a forest. |
+| Grassia et al. (2021), [Machine learning dismantling](https://doi.org/10.1038/s41467-021-25485-8) | `GDM` | Train a graph attention network on high-degree surrogate labels. |
+| Grassia et al. (2023), [CoreGDM](https://doi.org/10.1007/978-3-031-28276-8_8) | [`CoreGDM`](../network_dismantling/node_selectors/gdm.py) | The local variant trains a graph convolutional model on core degrees, scores the residual 2-core and falls back to input order on a forest. |
 | Ghavasieh et al. (2023), [Dismantling information flow](https://doi.org/10.1103/PhysRevResearch.5.013084) | `EntanglementCentrality`, `MultiscaleEntanglementCentrality` | Assess changes in diffusion using network entropy at one or more time scales. |
 | Hong et al. (2025), [Structural vulnerability](https://doi.org/10.1016/j.chaos.2025.116148) | `GASC_BA`, `GASC_CM` | Train attention networks with shortcut connections using synthetic graphs. Both constructors start training. |
 | Wu et al. (2025), [Reinforcement learning and meta-heuristics](https://doi.org/10.1088/2632-072X/adfff1) | `AMH`, `MHRL` | Search over removal sequences using adaptive operator selection or Q-learning. |
@@ -88,7 +88,7 @@ Import these classes from `network_dismantling.node_selectors`.
 | Node coordinates · `spatial` | `RegionCentralityRSD`, `RegionCentralityRSE` | [Wang et al. (2021)](https://doi.org/10.1063/5.0046731) recalculate degree or edge sums in candidate regions. |
 | Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |
 
-[PATHATTACK](../network_dismantling/edge_selectors/pathattack.py) provides `PathAttackLPSelector` and `PathAttackGreedySelector`. [Miller et al. (2021)](https://doi.org/10.1007/978-3-030-86520-7_33) target a specified shortest path by cutting alternative routes. The [2023 extension](https://doi.org/10.1145/3622941) also studies other objectives.
+[PATHATTACK](../network_dismantling/edge_selectors/pathattack.py) provides `PathAttackLPSelector` and `PathAttackGreedySelector`. The LP variant uses SciPy HiGHS. [Miller et al. (2021)](https://doi.org/10.1007/978-3-030-86520-7_33) target a specified shortest path by cutting alternative routes. The [2023 extension](https://doi.org/10.1145/3622941) also studies other objectives.
 
 [`SHEARSelector`](../network_dismantling/edge_selectors/shear.py) learns an edge removal sequence using deep reinforcement learning ([Chen et al., 2023](https://doi.org/10.1016/j.knosys.2023.110562)). Train the model before interpreting its ranking. Other edge baselines include `NaiveEdgeCutSelector` and `EigenScoreCutSelector`.
 
@@ -188,10 +188,10 @@ The AAMAS extended abstract proposes a game-theoretic ranking. This implementati
 
 [Zhang et al. (2023)](https://doi.org/10.1145/3543507.3583233) · [Implementation](../network_dismantling/node_selectors/dcrs.py) · [Tests](../tests/test_dcrs.py)
 
-The WWW 2023 selector combines diffusion on the original graph with a second graph linking nodes with similar features. It trains on the input at selection time, using degree features by default. The dense similarity and loss matrices limit graph size. Use `DCRSSelector(epochs=1, device="cpu")` for a smoke test.
+The WWW 2023 selector combines diffusion on the original graph with a second graph linking nodes with similar features. Diffusion starts with ones by default and normalizes attention over outgoing edges. Degree, egonet edges and their neighborhood aggregates define the role graph. The loss uses sparse edges, but the cosine similarity matrix is dense. The best observed ranking minimizes the removal count for a 1% largest-component target. Use `DCRSSelector(epochs=1, device="cpu")` for a smoke test.
 
 ### SPR
 
 [Zhou et al. (2026)](https://doi.org/10.1038/s42005-026-02601-y) · [Implementation](../network_dismantling/node_selectors/spr.py) · [Tests](../tests/test_spr.py)
 
-This CPU adaptation learns a static ranking on the input graph. It combines eight node features, recursive egonet features clustered by NMF, learned role filters and attention over vertices, edges and triangles. Training uses Eq. 12 on closed neighborhoods. Compared with the [research code](https://github.com/zhouwn/spr/tree/104e2b7aed0a787ec426d968deb79d4769f87a4e), this version fixes the role cap, uses second-degree filters and a fixed epoch budget, and omits dataset-specific tuning. Exact betweenness and triangle enumeration favor small graphs. The published scores have not been reproduced here.
+This CPU adaptation learns a static ranking on the input graph. It combines eight node features, recursive egonet features clustered by NMF, learned role filters and attention over vertices, edges and triangles. Training uses Eq. 12 on closed neighborhoods. Compared with the [research code](https://github.com/zhouwn/spr/tree/104e2b7aed0a787ec426d968deb79d4769f87a4e), this version uses a smaller role feature matrix, a configurable training budget and degree-two filters by default. The vertex channel uses normalized adjacency with self-loops. The role and simplex channels accept separate filter and dropout settings. Exact betweenness and triangle enumeration favor small graphs. See the [target set comparisons](validation.md#target-set-size) for the remaining FilmTrust gap.
