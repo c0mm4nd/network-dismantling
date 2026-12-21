@@ -201,3 +201,7 @@ def compare(root, read, auc):
     from . import acquaintance
 
     yield from acquaintance.comparisons(root, read, expect)
+
+    from . import sioux
+
+    yield from sioux.comparisons(root, read, expect)
