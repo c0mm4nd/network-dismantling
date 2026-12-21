@@ -1,12 +1,15 @@
 import networkx as nx
 import pytest
+from network_dismantling.edge_selectors import NaiveEdgeCutSelector
 from network_dismantling.edge_selectors import (
     PathAttackLPSelector,
     PathAttackGreedySelector,
 )
 
 
-@pytest.mark.parametrize("cls", [PathAttackLPSelector, PathAttackGreedySelector])
+@pytest.mark.parametrize(
+    "cls", [PathAttackLPSelector, NaiveEdgeCutSelector, PathAttackGreedySelector]
+)
 def test_protected_path_and_budget(cls):
     g = nx.Graph([(0, 1), (1, 2), (2, 3), (0, 3), (0, 4), (4, 3)])
     original = g.copy()

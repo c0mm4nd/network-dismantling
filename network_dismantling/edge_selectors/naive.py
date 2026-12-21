@@ -46,7 +46,7 @@ class NaiveEdgeCutSelector(EdgeSelector):
 
         Args:
             G: Input graph
-            num_edges: Number of edges to select (not used in this algorithm)
+            num_edges: Maximum cut prefix to return
 
         Returns:
             List of selected edges to cut
@@ -60,7 +60,7 @@ class NaiveEdgeCutSelector(EdgeSelector):
             if not (G.has_edge(*edge) or G.has_edge(edge[1], edge[0])):
                 raise ValueError(f"Edge {edge} from desired path not found in graph")
 
-        return self._naive_edge_cut(G)
+        return self._naive_edge_cut(G)[:num_edges] if num_edges > 0 else []
 
     def _normalize_edge(self, edge: Tuple[Any, Any]) -> Tuple[Any, Any]:
         """Normalize edge representation for undirected graphs."""
