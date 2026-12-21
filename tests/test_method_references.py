@@ -334,6 +334,20 @@ def pair_connectivity_reward(cls):
         )
 
 
+@reference("TileDamage")
+def interior_intersections(cls):
+    for dim in (2, 3):
+        g = nx.Graph()
+        for axis in range(dim):
+            for end in (0, 1):
+                p = [0.5] * dim
+                p[axis] = 0.1 + 0.8 * end
+                g.add_node(2 * axis + end, pos=p)
+            g.add_edge(2 * axis, 2 * axis + 1)
+        # Only the central tile intersects every segment, all endpoints are outside.
+        assert set(cls(5).select_tiles(g, 1)) == set(g.edges)
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
