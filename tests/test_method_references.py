@@ -75,6 +75,23 @@ def reinsertion(cls):
         assert cls(radius, 9).select(g, 5) == restored[::-1][:5]
 
 
+@reference("CommunityBridge")
+def intercommunity_links(cls):
+    g = nx.barabasi_albert_graph(24, 3, seed=4)
+    groups = [set(range(10)), set(range(10, 18)), set(range(18, 24))]
+
+    def partition(h):
+        return [c & set(h) for c in groups]
+
+    cuts = cls(partition).select(g, 6)
+    assert len(cuts) == 6
+    for v in cuts:
+        c = max(partition(g), key=len)
+        counts = Counter(u for u, w in nx.edge_boundary(g, c))
+        assert v in c and counts[v] == max(counts.values())
+        g.remove_node(v)
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
