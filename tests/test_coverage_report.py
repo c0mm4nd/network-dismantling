@@ -39,3 +39,14 @@ def test_live_small_graph_quality(name):
     assert optimum == pytest.approx(float(row["minimum"]))
     assert value >= optimum - 1e-8
     assert value <= float(row["measured"]) + 1e-8
+
+
+def test_reject_worse_selector_measurement():
+    row = TABLE["Degree",]
+    experiment = row["graph"], row["objective"], int(row["actions"])
+    with pytest.raises(ValueError, match="outside"):
+        coverage.check_result(
+            "Degree",
+            row,
+            (*experiment, float(row["measured"]) + 1, float(row["minimum"])),
+        )

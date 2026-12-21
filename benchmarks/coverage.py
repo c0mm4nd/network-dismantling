@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from hashlib import sha256
 import inspect
 from itertools import combinations
-from math import comb
+from math import comb, isclose, isfinite
 from pathlib import Path
 import random
 import sys
@@ -296,11 +296,38 @@ def run(cls, weights, nirm):
     return fixed(g, "Karate", model, 2, "LCC after vertex cuts", largest)
 
 
+def check_result(name, row, observation):
+    graph, measure, actions, value, optimum = observation
+    if (graph, measure, str(actions)) != (
+        row["graph"],
+        row["objective"],
+        row["actions"],
+    ):
+        raise ValueError(f"Changed graph, objective or budget for {name}")
+    if not isclose(float(row["minimum"]), optimum, abs_tol=1e-8):
+        raise ValueError(f"Changed optimum for {name}")
+    if (
+        not isfinite(value)
+        or value < optimum - 1e-8
+        or value > float(row["measured"]) + 1e-8
+    ):
+        raise ValueError(f"{name}: {value} outside [{optimum}, {row['measured']}]")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--nirm", type=Path, required=True)
+    parser.add_argument(
+        "--check", type=Path, help="Fail on regressions against a previous coverage CSV"
+    )
     args = parser.parse_args()
+    if args.check:
+        from .check import read
+
+        previous = read(args.check, ["method"])
+        if set(previous) != {(k,) for k in selectors()}:
+            raise ValueError("Incomplete coverage baseline")
     if sha256(args.nirm.read_bytes()).hexdigest() != NIRM_HASH:
         raise ValueError("Expected the authors' NIRM one-pass checkpoint")
     torch.set_num_threads(1)
@@ -317,3 +344,7 @@ if __name__ == "__main__":
             [name, graph, measure, actions, value, optimum, value - optimum]
         )
         sys.stdout.flush()
+        if args.check:
+            check_result(
+                name, previous[name,], (graph, measure, actions, value, optimum)
+            )
