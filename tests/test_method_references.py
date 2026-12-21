@@ -396,6 +396,32 @@ def region_centrality(cls):
         assert cuts in [a | b for a in best(set()) for b in best(a)]
 
 
+@reference("DisintegrationCircleModel", "GA_SNDHC")
+def circle_optimum(cls):
+    for seed in range(3):
+        g = nx.barabasi_albert_graph(16, 2, seed=seed)
+        cells = layout(g)
+        ga = cls.__name__ == "GA_SNDHC"
+        kwargs = (
+            dict(
+                num_generations=6,
+                population_size=20,
+                node_cost_function=lambda graph, v: 1,
+                cost_constraint_alpha=0.5,
+            )
+            if ga
+            else dict(max_iterations=10, num_candidates=12)
+        )
+        cuts = set(
+            cls(num_circles=2, grid_size=2, radius=0.1, **kwargs).select(g, len(g))
+        )
+        options = [a | b for a, b in combinations(cells, 2)]
+        assert cuts in options
+        assert largest(residual(g, cuts)) == min(
+            largest(residual(g, c)) for c in options
+        )
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
