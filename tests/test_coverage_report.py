@@ -1,5 +1,6 @@
 from pathlib import Path
 import math
+import os
 
 import pytest
 from benchmarks import coverage
@@ -20,25 +21,25 @@ def test_exactly_one_objective_per_public_selector():
         )
 
 
-# The checkpoint and long-training cases are exercised by the full runner.
-@pytest.mark.parametrize(
-    "name",
-    sorted(
-        set(SELECTORS)
-        - {"NIRM", "GDM", "CoreGDM", "FINDER", "GASC_BA", "GASC_CM", "SHEARSelector"}
-    ),
-)
+@pytest.mark.parametrize("name", sorted(SELECTORS))
 def test_live_small_graph_quality(name):
-    row = TABLE[name,]
-    label, score, budget, value, optimum = coverage.run(SELECTORS[name], None, None)
-    assert (label, score, str(budget)) == (
-        row["graph"],
-        row["objective"],
-        row["actions"],
-    )
-    assert optimum == pytest.approx(float(row["minimum"]))
-    assert value >= optimum - 1e-8
-    assert value <= float(row["measured"]) + 1e-8
+    nirm = weights = None
+    if name in {"NIRM", "GDM", "CoreGDM"}:
+        cache = os.getenv("ND_BENCHMARK_CACHE")
+        if not cache:
+            pytest.skip("Set ND_BENCHMARK_CACHE to enable author checkpoint tests")
+        if name == "NIRM":
+            nirm = coverage.nirm_checkpoint(Path(cache))
+        else:
+            weights = coverage.checkpoint(Path(cache))
+    observed = coverage.run(SELECTORS[name], weights, nirm)
+    coverage.check_result(name, TABLE[name,], observed)
+
+
+def test_verify_cached_checkpoint(tmp_path):
+    (tmp_path / "NIRM_onepass.pkl").write_bytes(b"invalid")
+    with pytest.raises(ValueError, match="checkpoint"):
+        coverage.nirm_checkpoint(tmp_path)
 
 
 def test_reject_worse_selector_measurement():

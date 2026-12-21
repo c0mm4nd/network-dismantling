@@ -25,6 +25,27 @@ from network_dismantling import (
 )
 from .baselines import checkpoint
 from .tas import NIRM_HASH
+from urllib.request import urlopen
+
+NIRM_URL = (
+    "https://raw.githubusercontent.com/JiazhengZhang/NIRM/"
+    "d6ce63fe5e1cedf50a0baebecc6b2ac3647a70cb/checkpoints/NIRM_onepass.pkl"
+)
+
+
+def nirm_checkpoint(cache):
+    cache.mkdir(exist_ok=True, parents=True)
+    path = cache / "NIRM_onepass.pkl"
+    if path.exists():
+        data = path.read_bytes()
+    else:
+        with urlopen(NIRM_URL, timeout=90) as response:
+            data = response.read()
+    if sha256(data).hexdigest() != NIRM_HASH:
+        raise ValueError("Unexpected NIRM checkpoint")
+    if not path.exists():
+        path.write_bytes(data)
+    return path
 
 
 def selectors():
