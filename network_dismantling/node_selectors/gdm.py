@@ -12,6 +12,7 @@ from tqdm import tqdm
 from network_dismantling.utils.early_stopper import EarlyStopper
 
 from .node_selector import NodeSelector
+from .grassia import GrassiaGAT
 
 
 class GATLayer(nn.Module):
@@ -55,6 +56,7 @@ class GDM(NodeSelector):
         *,
         num_training_networks: int = 1000,
         training_epochs: int = 100,
+        checkpoint=None,
     ):
         """
         Initialize the dismantling strategy.
@@ -72,7 +74,10 @@ class GDM(NodeSelector):
         self.model = None
         self.early_stopper = early_stopper
 
-        self.train_model()
+        if checkpoint is None:
+            self.train_model()
+        else:
+            self.model=GrassiaGAT.load(checkpoint)
 
     def train_model(self):
         """
@@ -134,6 +139,9 @@ class GDM(NodeSelector):
         """
         if not G or num_nodes <= 0:
             return []
+        if isinstance(self.model, GrassiaGAT):
+            scores = self.model.scores(G)
+            return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
         self.model.eval()
         data = Data(x=self.extract_features(G), edge_index=from_networkx(G).edge_index)
         if torch.cuda.is_available():
