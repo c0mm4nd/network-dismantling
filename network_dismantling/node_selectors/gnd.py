@@ -4,7 +4,7 @@ from scipy.sparse import diags
 
 from ..utils.common import require_simple_undirected
 from typing import List
-from tqdm import tqdm  # type: ignore
+from ..utils.trees import split_forest
 
 from .node_selector import NodeSelector
 
@@ -162,62 +162,44 @@ class CoreHD(NodeSelector):
     4. Repeat until the 2-core is empty or desired number of nodes removed
     """
 
-    def _get_2core_subgraph(self, G: nx.Graph) -> nx.Graph:
-        """
-        Get the 2-core of the graph.
+    def __init__(self, seed=0):
+        self.seed = seed
 
-        The 2-core is the maximal subgraph where all nodes have degree >= 2.
+    def decycle(self, graph, budget=None):
+        """Algorithm 1. Peel vertices falling below degree two after each cut."""
+        import random
 
-        :param G: The graph.
-        :return: The 2-core subgraph.
-        """
-        # Get the core numbers for all nodes
-        core_numbers = nx.core_number(G)
+        require_simple_undirected(graph)
+        rng = random.Random(self.seed)
+        core = nx.k_core(graph, k=2)
+        removed = []
+        while core and (budget is None or len(removed) < budget):
+            maximum = max(dict(core.degree).values())
+            cut = rng.choice([v for v in core if core.degree[v] == maximum])
+            removed.append(cut)
+            pending = [cut]
+            while pending:
+                v = pending.pop()
+                if v in core:
+                    pending.extend(u for u in core[v] if core.degree[u] <= 2)
+                    core.remove_node(v)
+        return removed
 
-        # Get nodes that belong to the 2-core or higher
-        nodes_in_2core = [node for node, core in core_numbers.items() if core >= 2]
+    def select(self, G: nx.Graph, num_nodes: int) -> list:
+        if num_nodes <= 0 or not G:
+            return []
+        order = self.decycle(G, num_nodes)
+        forest = G.copy()
+        forest.remove_nodes_from(order)
+        order.extend(split_forest(forest, num_nodes - len(order)))
+        return order
 
-        # Return the subgraph induced by these nodes
-        return G.subgraph(nodes_in_2core).copy()
+    def dismantling_set(self, G: nx.Graph, fraction=0.01) -> list:
+        """Decycle, split trees and restore vertices up to the LCC limit."""
+        from ..utils.removal_curve import reinsert
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Dismantle the graph by removing nodes based on the CoreHD algorithm.
-
-        Removes nodes of highest degree from the 2-core recursively.
-
-        :param G: The graph to dismantle.
-        :param num_nodes: The number of nodes to remove.
-        :return: A list of node indices to remove.
-        """
-        # Make a copy of the graph to avoid modifying the original
-        G_work = G.copy()
-        nodes_to_remove = []
-
-        for _ in tqdm(range(num_nodes), desc="CoreHD Dismantling"):
-            # Get the 2-core of the current graph
-            two_core = self._get_2core_subgraph(G_work)
-
-            # If the 2-core is empty, the remaining graph is a forest
-            # We can break trees by removing any remaining nodes
-            if two_core.number_of_nodes() == 0:
-                # Get any remaining node
-                remaining_nodes = list(G_work.nodes())
-                if len(remaining_nodes) == 0:
-                    break
-                # For tree-breaking, we can just pick any node (e.g., highest degree)
-                degrees = dict(G_work.degree())
-                if degrees:
-                    node_to_remove = max(degrees, key=degrees.get)
-                else:
-                    break
-            else:
-                # Find the node with highest degree in the 2-core
-                degrees_in_2core = dict(two_core.degree())
-                node_to_remove = max(degrees_in_2core, key=degrees_in_2core.get)
-
-            # Remove the selected node
-            nodes_to_remove.append(node_to_remove)
-            G_work.remove_node(node_to_remove)
-
-        return nodes_to_remove
+        order = self.decycle(G)
+        forest = G.copy()
+        forest.remove_nodes_from(order)
+        order.extend(split_forest(forest, len(forest), fraction * len(G)))
+        return reinsert(G, order + list(forest), fraction)

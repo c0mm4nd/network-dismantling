@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "datasets" / "review"
 HASHES = {
+    "opsahl-powergrid": "ecf86cc679a4d48e7c3d94f44249665d12eacea4cce55952a5161742e62c0e2f",
     "foodweb-baydry": "5bf26fc195d621785ceecdaf132339ce9e1ad717046f881d9dcc0e072e3277a8",
     "foodweb-baywet": "26150f09fec7d78494cffad4533ee9e20a84887034143883d603b3dda2628a2e",
     "maayan-foodweb": "95018cd54fd5a2457f97e7e343a372cc8df0fc71b609ce70164800943b489783",
