@@ -13,7 +13,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.nn import GATConv
-from torch_geometric.data import Data
+from torch_geometric.data import Batch, Data
 from torch_geometric.utils import from_networkx
 import numpy as np
 from typing import List, Optional
@@ -225,6 +225,9 @@ class GASC_BA(NodeSelector):
             G = nx.barabasi_albert_graph(num_nodes, m)
             train_networks.append(G)
 
+        self._fit_networks(train_networks)
+
+    def _fit_networks(self, train_networks):
         # Initialize model
         self.model = GASCModel(
             input_dim=2,  # degree + betweenness
@@ -243,12 +246,12 @@ class GASC_BA(NodeSelector):
         # Loss function
         criterion = UnsupervisedLoss()
 
-        print(f"Training GASC-BA model for {self.training_epochs} epochs...")
+        print(f"Training {type(self).__name__} model for {self.training_epochs} epochs...")
 
         train_networks = [self._prepare_data(g) for g in train_networks]
         if not train_networks:
             raise ValueError("No training graphs generated")
-        for epoch in tqdm(range(self.training_epochs), desc="Training GASC-BA"):
+        for epoch in tqdm(range(self.training_epochs), desc=f"Training {type(self).__name__}"):
             self.model.train()
             total_loss = 0
             num_batches = 0
@@ -259,17 +262,11 @@ class GASC_BA(NodeSelector):
             # Process in batches
             for i in range(0, len(train_networks), self.batch_size):
                 batch_networks = train_networks[i:i + self.batch_size]
-                batch_loss = 0
-
-                for sample in batch_networks:
-                    data = sample.clone().to(self.device)
-
-                    # Forward pass
-                    scores = self.model(data)
-
-                    # Compute loss
-                    loss = criterion(scores, data.edge_index, data.num_nodes)
-                    batch_loss += loss
+                # A disconnected union preserves all node neighborhoods and
+                # the sum in Eqs. 5–7. Keep one optimizer step per minibatch.
+                data = Batch.from_data_list(batch_networks).to(self.device)
+                scores = self.model(data)
+                batch_loss = criterion(scores, data.edge_index, data.num_nodes)
 
                 # Backward pass
                 optimizer.zero_grad()
@@ -406,107 +403,35 @@ class GASC_CM(GASC_BA):
         print(f"Generating {self.num_training_networks} Configuration Model networks...")
         print("Tailoring to target graph's degree distribution...")
 
-        # Calculate degree distribution of target graph
-        target_degrees = [d for n, d in self.target_graph.degree()]
-        target_avg_degree = np.mean(target_degrees)
-
-        print(f"Target graph: {self.target_graph.number_of_nodes()} nodes, "
-              f"avg degree: {target_avg_degree:.2f}")
-
-        # Generate Configuration Model networks
+        degrees = np.array([d for _, d in self.target_graph.degree()], dtype=int)
+        if not len(degrees) or not degrees.max():
+            raise ValueError("GASC-CM requires at least one target edge")
         train_networks = []
-        for _ in tqdm(range(self.num_training_networks), desc="Generating CM networks"):
-            # Sample network size
-            num_nodes = np.random.randint(30, 51)
+        for _ in range(self.num_training_networks):
+            n = np.random.randint(30, 51)
+            sequence = self._tailored_sequence(degrees, n)
+            g = nx.Graph(nx.configuration_model(sequence))
+            g.remove_edges_from(list(nx.selfloop_edges(g)))
+            train_networks.append(g)
+        self._fit_networks(train_networks)
 
-            # Sample degrees using roulette wheel selection (50 iterations)
-            sampled_degrees = []
-            for _ in range(num_nodes):
-                # Roulette wheel selection from target degree distribution
-                degree = np.random.choice(target_degrees)
-                sampled_degrees.append(degree)
-
-            # Ensure sum of degrees is even for Configuration Model
-            if sum(sampled_degrees) % 2 != 0:
-                sampled_degrees[0] += 1
-
-            # Generate graph using Configuration Model
-            try:
-                G = nx.configuration_model(sampled_degrees)
-                G = nx.Graph(G)  # Remove multi-edges and self-loops
-                G.remove_edges_from(nx.selfloop_edges(G))
-
-                # Only keep if connected
-                if nx.is_connected(G):
-                    train_networks.append(G)
-            except:
-                # If configuration model fails, fall back to BA
-                m = max(2, int(target_avg_degree / 2))
-                G = nx.barabasi_albert_graph(num_nodes, m)
-                train_networks.append(G)
-
-        print(f"Successfully generated {len(train_networks)} training networks")
-
-        # Initialize model
-        self.model = GASCModel(
-            input_dim=2,  # degree + betweenness
-            hidden_dim=self.hidden_dim,
-            num_gat_layers=self.num_gat_layers,
-            heads=self.heads
-        ).to(self.device)
-
-        # Optimizer with weight decay
-        optimizer = torch.optim.Adam(
-            self.model.parameters(),
-            lr=self.learning_rate,
-            weight_decay=1e-5
-        )
-
-        # Loss function
-        criterion = UnsupervisedLoss()
-
-        print(f"Training GASC-CM model for {self.training_epochs} epochs...")
-
-        train_networks = [self._prepare_data(g) for g in train_networks]
-        if not train_networks:
-            raise ValueError("No training graphs generated")
-        for epoch in tqdm(range(self.training_epochs), desc="Training GASC-CM"):
-            self.model.train()
-            total_loss = 0
-            num_batches = 0
-
-            # Shuffle networks for each epoch
-            np.random.shuffle(train_networks)
-
-            # Process in batches
-            for i in range(0, len(train_networks), self.batch_size):
-                batch_networks = train_networks[i:i + self.batch_size]
-                batch_loss = 0
-
-                for sample in batch_networks:
-                    data = sample.clone().to(self.device)
-
-                    # Forward pass
-                    scores = self.model(data)
-
-                    # Compute loss
-                    loss = criterion(scores, data.edge_index, data.num_nodes)
-                    batch_loss += loss
-
-                # Backward pass
-                optimizer.zero_grad()
-                batch_loss.backward()
-                optimizer.step()
-
-                total_loss += batch_loss.item()
-                num_batches += 1
-
-            avg_loss = total_loss / num_batches
-
-            if (epoch + 1) % 10 == 0:
-                print(f"Epoch {epoch + 1}/{self.training_epochs}, Loss: {avg_loss:.4f}")
-
-            # Early stopping
-            if self.early_stopper is not None and self.early_stopper.should_stop(avg_loss):
-                print(f"Early stopping at epoch {epoch + 1}")
-                break
+    @staticmethod
+    def _tailored_sequence(degrees, n):
+        """Section 3.3. Sample 50 candidate sequences and match the mean degree."""
+        # The expected maximum is mean(target) / mean(normalized degrees),
+        # capped by the number of available neighbors in a simple graph.
+        samples = np.rint(degrees / degrees.max() * min(degrees.max(), n-1)).astype(int)
+        if np.all(samples % 2) and n % 2:
+            # No odd-length sequence of odd degrees has even total degree.
+            n = n+1 if n<50 else n-1
+        candidates = np.random.choice(samples, size=(50, n))
+        totals = candidates.sum(axis=1)
+        even = candidates[totals % 2 == 0]
+        if not len(even):
+            # The support may contain just one rare degree of the other parity.
+            # Resample a final entry of matching parity without an unbounded retry.
+            even = candidates.copy()
+            for row in even:
+                choices = samples[samples % 2 == row[:-1].sum() % 2]
+                row[-1] = np.random.choice(choices)
+        return even[np.argmin(abs(even.mean(axis=1) - degrees.mean()))].tolist()

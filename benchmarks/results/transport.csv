@@ -1,0 +1,21 @@
+graph,method,seed,sizes
+Eastern-Massachusetts,Degree,0,74 67 66
+Eastern-Massachusetts,Betweenness,0,74 73 66
+Eastern-Massachusetts,AdaptiveDegree,0,74 67 66
+Eastern-Massachusetts,AdaptiveBetweenness,0,74 73 66
+Eastern-Massachusetts,GASC_BA,0,74 67 66
+Eastern-Massachusetts,GASC_BA,1,74 67 66
+Eastern-Massachusetts,GASC_BA,2,74 67 66
+Eastern-Massachusetts,GASC_CM,0,74 67 66
+Eastern-Massachusetts,GASC_CM,1,74 67 66
+Eastern-Massachusetts,GASC_CM,2,74 67 66
+Contiguous-USA,Degree,0,49 48 47 46
+Contiguous-USA,Betweenness,0,49 48 47 46
+Contiguous-USA,AdaptiveDegree,0,49 48 47 46
+Contiguous-USA,AdaptiveBetweenness,0,49 48 47 46
+Contiguous-USA,GASC_BA,0,49 48 47 46
+Contiguous-USA,GASC_BA,1,49 48 47 46
+Contiguous-USA,GASC_BA,2,49 48 47 46
+Contiguous-USA,GASC_CM,0,49 48 47 46
+Contiguous-USA,GASC_CM,1,49 48 47 46
+Contiguous-USA,GASC_CM,2,49 48 47 46

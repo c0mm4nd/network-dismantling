@@ -123,3 +123,31 @@ def compare(root, read, auc):
     for rule, ref in geometry.TARGETS.items():
         sizes = list(map(int, curves[rule,]["sizes"].split()))
         yield "opsahl-ucsocial", f"LGDNA-{rule}-AUC", geometry.auc(sizes), ref
+
+    from . import transport
+
+    curves = read(root / "transport.csv", ["graph", "method", "seed"])
+    groups = {
+        (name, cls.__name__): (
+            ref,
+            range(3 if cls in (transport.GASC_BA, transport.GASC_CM) else 1),
+        )
+        for name, (_, refs) in transport.TARGETS.items()
+        for cls, ref in zip(transport.METHODS, refs, strict=True)
+    }
+    expect(
+        curves,
+        (
+            (name, method, str(i))
+            for (name, method), (_, seeds) in groups.items()
+            for i in seeds
+        ),
+    )
+    for (name, method), (ref, seeds) in groups.items():
+        values = [
+            transport.anc(
+                name, list(map(int, curves[name, method, str(i)]["sizes"].split()))
+            )
+            for i in seeds
+        ]
+        yield name, method + "-ANC", median(values), ref

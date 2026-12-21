@@ -192,3 +192,35 @@ def test_gasc_karate_fragmentation(request, fixture):
     assert len(set(order)) == 4
     graph.remove_nodes_from(order)
     assert max(map(len, nx.connected_components(graph))) <= 17
+
+
+def test_cm_samples_closest_even_degree_sum():
+    from network_dismantling.node_selectors import GASC_CM
+
+    degrees = np.array([1, 1, 2, 3, 4, 6])
+    np.random.seed(9)
+    choices = np.random.choice(degrees, size=(50, 40))
+    even = [row for row in choices if sum(row) % 2 == 0]
+    best = min(even, key=lambda row: abs(np.mean(row) - degrees.mean()))
+    np.random.seed(9)
+    assert GASC_CM._tailored_sequence(degrees, 40) == list(best)
+    assert GASC_CM._tailored_sequence(np.array([3, 3]), 31) == [3] * 32
+
+
+def test_batched_loss_preserves_disjoint_neighborhoods():
+    from network_dismantling.node_selectors.gasc import GASCModel
+    from torch_geometric.data import Batch
+    from torch_geometric.utils import from_networkx
+
+    data = [from_networkx(nx.path_graph(4)), from_networkx(nx.cycle_graph(6))]
+    for g in data:
+        g.x = torch.rand(g.num_nodes, 2)
+    model = GASCModel(hidden_dim=4, heads=2).eval()
+    loss = UnsupervisedLoss()
+    def evaluate(g):
+        return loss(model(g), g.edge_index, g.num_nodes)
+    joint = evaluate(Batch.from_data_list(data))
+    separate = sum(map(evaluate, data))
+    torch.testing.assert_close(joint, separate)
+    for a,b in zip(torch.autograd.grad(joint,tuple(model.parameters())),torch.autograd.grad(separate,tuple(model.parameters()))):
+        torch.testing.assert_close(a,b,rtol=1e-4,atol=1e-5)
