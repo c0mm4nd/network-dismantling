@@ -52,6 +52,9 @@ class GDM(NodeSelector):
         num_layers=3,
         heads=8,
         early_stopper: Optional[EarlyStopper] = None,
+        *,
+        num_training_networks: int = 1000,
+        training_epochs: int = 100,
     ):
         """
         Initialize the dismantling strategy.
@@ -64,6 +67,8 @@ class GDM(NodeSelector):
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
         self.heads = heads
+        self.num_training_networks = num_training_networks
+        self.training_epochs = training_epochs
         self.model = None
         self.early_stopper = early_stopper
 
@@ -76,7 +81,7 @@ class GDM(NodeSelector):
         This method trains the GDM model on synthetic networks to predict the importance of each node in the graph.
         """
         # Generate synthetic networks for training
-        train_networks = self.generate_synthetic_networks(1000, 25)
+        train_networks = self.generate_synthetic_networks(self.num_training_networks, 25)
 
         # Prepare training data
         train_data = []
@@ -105,7 +110,7 @@ class GDM(NodeSelector):
             self.model = self.model.to("cuda")
 
         optimizer = torch.optim.Adam(self.model.parameters(), lr=0.001)
-        for epoch in tqdm(range(100), desc="Training GDM model"):
+        for epoch in tqdm(range(self.training_epochs), desc="Training GDM model"):
             self.model.train()
             total_loss = 0
             for data in train_data:
@@ -127,6 +132,8 @@ class GDM(NodeSelector):
         :param num_nodes: The number of nodes to remove.
         :return: A list of node indices to remove.
         """
+        if not G or num_nodes <= 0:
+            return []
         self.model.eval()
         data = Data(x=self.extract_features(G), edge_index=from_networkx(G).edge_index)
         if torch.cuda.is_available():
@@ -135,7 +142,7 @@ class GDM(NodeSelector):
         with torch.no_grad():
             importance = self.model(data)
         nodes_to_remove = sorted(
-            enumerate(importance), key=lambda x: x[1], reverse=True
+            zip(G, importance), key=lambda x: x[1], reverse=True
         )[:num_nodes]
         return [node for node, _ in nodes_to_remove]
 
@@ -163,10 +170,11 @@ class GDM(NodeSelector):
         :return: A tensor of node features.
         """
         features = []
+        cores = nx.core_number(G)
         for node in G.nodes():
             degree = G.degree(node)
             clustering = nx.clustering(G, node)
-            k_core = nx.core_number(G)[node]
+            k_core = cores[node]
             chi_square = (
                 sum((G.degree(n) - degree) ** 2 for n in G.neighbors(node)) / degree
                 if degree > 0
