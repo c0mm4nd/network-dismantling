@@ -182,3 +182,13 @@ def test_gasc_loss_and_gradients(graph):
     expected=scores.sum()+sum((1+scores[list(graph[v])]).reciprocal().prod() for v in graph)
     torch.testing.assert_close(actual,expected)
     torch.testing.assert_close(torch.autograd.grad(actual,scores)[0],torch.autograd.grad(expected,scores)[0])
+
+
+@pytest.mark.parametrize("fixture", ["gasc_ba", "gasc_cm"])
+def test_gasc_karate_fragmentation(request, fixture):
+    graph = nx.Graph(nx.karate_club_graph().edges)
+    selector = request.getfixturevalue(fixture)
+    order = selector.select(graph, 4)
+    assert len(set(order)) == 4
+    graph.remove_nodes_from(order)
+    assert max(map(len, nx.connected_components(graph))) <= 17
