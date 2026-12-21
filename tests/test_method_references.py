@@ -116,6 +116,18 @@ def heat_kernel(cls):
             g.remove_edges_from(list(g.edges(v)))
 
 
+@reference("AcquaintanceImmunization")
+def nomination_law(cls):
+    g = nx.lollipop_graph(5, 4)
+    samples = 4096
+    counts = Counter(cls(seed=i).select(g, 1)[0] for i in range(samples))
+    for v in g:
+        probability = sum(1 / g.degree(u) for u in g[v]) / len(g)
+        assert counts[v] / samples == pytest.approx(
+            probability, abs=5 * (probability * (1 - probability) / samples) ** 0.5
+        )
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
