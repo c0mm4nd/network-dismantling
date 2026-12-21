@@ -77,3 +77,14 @@ def compare():
     yield "Zhu2018-Fig1", "CIDR-label-errors", sum(
         a != b for a, b in zip(order, [1, 2], strict=True)
     ), 0
+
+    # Medya et al. Examples 2.3 and 2.5, two K4s connected by a matching.
+    g = nx.disjoint_union(nx.complete_graph(4), nx.complete_graph(4))
+    g.add_edges_from([(2, 4), (3, 5)])
+    for count, ref in [(1, 4), (2, 0)]:
+        h = g.copy()
+        cuts = edge.GreedyCoreCut(3).select(g, count)
+        h.remove_edges_from(cuts)
+        yield f"Medya-Fig3-b{count}", "GreedyCoreCut-vertices", len(
+            nx.k_core(h, 3)
+        ), ref
