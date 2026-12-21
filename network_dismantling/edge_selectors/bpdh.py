@@ -13,160 +13,100 @@ by removing edges, transforming the network into a forest.
 import networkx as nx
 import numpy as np
 from typing import List, Tuple
-from tqdm import tqdm
+from scipy.special import expit
+
+from ..utils.common import require_simple_undirected
 
 from .edge_selector import EdgeSelector
 
 
 class BPDH(EdgeSelector):
-    """
-    BPDH: Belief Propagation-guided High-order Dismantling.
+    """Edge belief propagation (Peng et al., Eqs. 4–7).
 
-    Removes edges to eradicate all higher-order structures (k ≥ 2) and
-    transform the network into a forest (tree-like structure without cycles).
-
-    Key Features:
-    - Targets higher-order structures, not just connectivity
-    - Edge-based dismantling (more general than node removal)
-    - Uses k-core as proxy for diverse higher-order structures
-    - Time complexity: O(M ln M) where M is number of edges
-
-    Reference:
-    Peng, P., Fan, T., & Lü, L. (2024). arXiv:2401.10028v1
+    Stop at the requested empty k-core unless a connectivity limit is also
+    given. The optional max_component is an absolute node count.
     """
 
     def __init__(
-        self,
-        target_k=2,
-        max_iterations=1000,
-        epsilon=1e-6,
+        self, target_k=2, max_iterations=1000, epsilon=1e-6, x=1.0, max_component=None
     ):
-        """
-        Initialize BPDH selector.
-
-        Args:
-            target_k: Target k-core level to dismantle (default: 2)
-                     H=0 means dismantle ALL higher-order structures with k ≥ 2
-            max_iterations: Maximum iterations for belief propagation (default: 1000)
-            epsilon: Convergence threshold (default: 1e-6)
-        """
-        super().__init__()
+        if target_k < 2 or max_iterations < 1 or epsilon <= 0:
+            raise ValueError("Invalid core or convergence parameters")
+        if max_component is not None and max_component < 1:
+            raise ValueError("max_component must be positive")
         self.target_k = target_k
         self.max_iterations = max_iterations
         self.epsilon = epsilon
+        self.x = x
+        self.max_component = max_component
 
     def select(self, G: nx.Graph, num_edges: int) -> List[Tuple]:
-        """
-        Select edges using BPDH algorithm.
-
-        Iteratively removes edges with highest marginal probability
-        until higher-order structures are eliminated.
-
-        Args:
-            G: Graph to dismantle
-            num_edges: Number of edges to select for removal
-
-        Returns:
-            List of edges (tuples) to remove
-        """
-        if G.number_of_edges() == 0:
-            return []
-
-        G_work = G.copy()
-        edges_to_remove = []
-
-        for step in tqdm(range(num_edges), desc=f"BPDH (k={self.target_k})"):
-            if G_work.number_of_edges() == 0:
-                break
-
-            # Check if 2-core is already empty (network is a forest)
-            k_core = nx.k_core(G_work, k=self.target_k)
-            if k_core.number_of_nodes() == 0:
-                print(f"2-core empty after {step} edge removals. Network is now a forest.")
-                break
-
-            # Compute marginal probabilities for all edges using belief propagation
-            edge_probabilities = self._compute_edge_probabilities(G_work)
-
-            if len(edge_probabilities) == 0:
-                break
-
-            # Select edge with highest marginal probability
-            best_edge = max(edge_probabilities, key=edge_probabilities.get)
-
-            # Remove the edge
-            edges_to_remove.append(best_edge)
-            G_work.remove_edge(*best_edge)
-
-        return edges_to_remove
-
-    def _compute_edge_probabilities(self, G: nx.Graph) -> dict:
-        """
-        Compute marginal probabilities for edges using belief propagation.
-
-        This is a simplified implementation based on k-core contribution.
-
-        Args:
-            G: Current graph
-
-        Returns:
-            Dict mapping edges to their marginal probabilities
-        """
-        edge_probabilities = {}
-
-        # Compute k-core
-        k_core = nx.k_core(G, k=self.target_k)
-
-        if k_core.number_of_nodes() == 0:
-            return edge_probabilities
-
-        # For each edge, estimate its contribution to k-core maintenance
-        for edge in G.edges():
-            u, v = edge
-
-            # Check if edge is in k-core
-            if u in k_core.nodes() and v in k_core.nodes():
-                # Estimate importance based on how removing it affects k-core size
-                prob = self._estimate_edge_importance(G, edge, k_core)
-                edge_probabilities[edge] = prob
+        require_simple_undirected(G)
+        graph = G.copy()
+        removed = []
+        for _ in range(min(num_edges, graph.number_of_edges())):
+            cores = nx.core_number(graph)
+            if max(cores.values(), default=0) < self.target_k:
+                largest = max(nx.connected_components(graph), key=len)
+                if self.max_component is None or len(largest) <= self.max_component:
+                    break
+                if max(cores.values(), default=0) < 2:
+                    # In a tree, maximizing the split product minimizes the larger part.
+                    scores = nx.edge_betweenness_centrality(graph.subgraph(largest))
+                else:
+                    scores = self._compute_edge_probabilities(graph)
             else:
-                # Edge not in k-core has low importance
-                edge_probabilities[edge] = 0.0
+                scores = self._compute_edge_probabilities(graph)
+            edge = max(scores, key=scores.get)
+            graph.remove_edge(*edge)
+            removed.append(edge)
+        return removed
 
-        return edge_probabilities
+    def _compute_edge_probabilities(self, G):
+        """Cavity messages on directed arcs of the line graph, with damping."""
+        edges = list(G.edges)
+        n = len(edges)
+        incident = {v: [] for v in G}
+        for index, (u, v) in enumerate(edges):
+            incident[u].append(index)
+            incident[v].append(index)
+        pairs = [
+            (i, j) for group in incident.values() for i in group for j in group if i < j
+        ]
+        if not pairs:
+            return dict.fromkeys(edges, float(expit(-self.x)))
+        a, b = np.asarray(pairs).T
+        src, dst = np.r_[a, b], np.r_[b, a]
+        reverse = np.roll(np.arange(len(src)), len(a))
+        empty = np.full(len(src), 0.5)
+        root = np.full(len(src), 0.5)
 
-    def _estimate_edge_importance(self, G: nx.Graph, edge: Tuple, k_core: nx.Graph) -> float:
-        """
-        Estimate edge importance for k-core disruption.
+        def incoming():
+            norm = np.maximum(empty + root, 1e-100)
+            factors = np.log(norm)
+            ratios = (1 - empty) / norm
+            return (
+                np.bincount(dst, factors, minlength=n),
+                np.bincount(dst, ratios, minlength=n),
+                factors,
+                ratios,
+            )
 
-        Simplified version: measures how much k-core size changes after removing edge.
-
-        Args:
-            G: Current graph
-            edge: Edge to evaluate
-            k_core: Current k-core subgraph
-
-        Returns:
-            Importance score (marginal probability)
-        """
-        u, v = edge
-
-        # Base importance: product of degrees in k-core
-        u_degree_in_kcore = k_core.degree(u) if u in k_core else 0
-        v_degree_in_kcore = k_core.degree(v) if v in k_core else 0
-
-        if u_degree_in_kcore == 0 or v_degree_in_kcore == 0:
-            return 0.0
-
-        # Importance is higher for edges connecting high-degree nodes in k-core
-        importance = np.sqrt(u_degree_in_kcore * v_degree_in_kcore)
-
-        # Normalize by total edges in k-core
-        total_edges_in_kcore = k_core.number_of_edges()
-        if total_edges_in_kcore > 0:
-            importance /= total_edges_in_kcore
-
-        return importance
+        for _ in range(self.max_iterations):
+            logprod, total, factors, ratios = incoming()
+            # Remove the reverse message for the cavity i -> j.
+            other = np.maximum(total[src] - ratios[reverse], 0)
+            logits = self.x + logprod[src] - factors[reverse] + np.log1p(other)
+            new_empty = expit(-logits)
+            new_root = expit(logits) / (1 + other)
+            delta = max(abs(new_empty - empty).max(), abs(new_root - root).max())
+            empty = (empty + new_empty) / 2
+            root = (root + new_root) / 2
+            if delta < self.epsilon:
+                break
+        logprod, total, _, _ = incoming()
+        scores = expit(-self.x - logprod - np.log1p(total))
+        return dict(zip(edges, scores.tolist()))
 
 
 class BPDH_Accurate(EdgeSelector):
@@ -174,7 +114,8 @@ class BPDH_Accurate(EdgeSelector):
     More accurate BPDH implementation with actual k-core size testing.
 
     Uses greedy approach: for each edge, temporarily remove it and measure
-    the actual reduction in k-core size.
+    the actual reduction in k-core size. For a zero 2-core target it cuts
+    only non-bridges, achieving the minimum number of forest cuts.
     """
 
     def __init__(
@@ -192,7 +133,9 @@ class BPDH_Accurate(EdgeSelector):
         """
         super().__init__()
         self.target_k = target_k
-        self.dismantling_targets = dismantling_targets or {k: 0.0 for k in range(2, target_k + 1)}
+        self.dismantling_targets = dismantling_targets or {
+            k: 0.0 for k in range(2, target_k + 1)
+        }
 
     def select(self, G: nx.Graph, num_edges: int) -> List[Tuple]:
         """
@@ -205,54 +148,28 @@ class BPDH_Accurate(EdgeSelector):
         Returns:
             List of edges to remove
         """
-        if G.number_of_edges() == 0:
-            return []
-
-        G_work = G.copy()
-        edges_to_remove = []
-
-        for step in tqdm(range(num_edges), desc=f"BPDH Accurate (k={self.target_k})"):
-            if G_work.number_of_edges() == 0:
+        require_simple_undirected(G)
+        graph = G.copy()
+        removed = []
+        for _ in range(min(num_edges, graph.number_of_edges())):
+            if self._check_targets_met(graph):
                 break
+            if self.target_k == 2 and self.dismantling_targets == {2: 0.0}:
+                # Only a non-bridge decreases cycle rank. Prefer cycles with
+                # low-degree endpoints to trigger additional core peeling.
+                bridges = {frozenset(e) for e in nx.bridges(graph)}
+                candidates = (e for e in graph.edges if frozenset(e) not in bridges)
+                edge = min(candidates, key=lambda e: sum(graph.degree[v] for v in e))
+            else:
 
-            # Check if all targets are met
-            if self._check_targets_met(G_work):
-                print(f"All dismantling targets met after {step} edge removals.")
-                break
+                def gain(edge):
+                    trial = nx.restricted_view(graph, [], [edge])
+                    return self._compute_kcore_reduction(graph, trial)
 
-            # Find best edge to remove
-            best_edge = None
-            max_reduction = -1
-
-            # Sample edges for efficiency (full search is O(M²))
-            edges_to_test = list(G_work.edges())
-            if len(edges_to_test) > 100:
-                # Sample 100 edges randomly for large graphs
-                edges_to_test = np.random.choice(
-                    len(edges_to_test), size=min(100, len(edges_to_test)), replace=False
-                )
-                edges_to_test = [list(G_work.edges())[i] for i in edges_to_test]
-
-            for edge in edges_to_test:
-                # Temporarily remove edge
-                G_test = G_work.copy()
-                G_test.remove_edge(*edge)
-
-                # Measure reduction in k-core sizes
-                reduction = self._compute_kcore_reduction(G_work, G_test)
-
-                if reduction > max_reduction:
-                    max_reduction = reduction
-                    best_edge = edge
-
-            if best_edge is None:
-                break
-
-            # Remove best edge
-            edges_to_remove.append(best_edge)
-            G_work.remove_edge(*best_edge)
-
-        return edges_to_remove
+                edge = max(graph.edges, key=gain)
+            removed.append(edge)
+            graph.remove_edge(*edge)
+        return removed
 
     def _check_targets_met(self, G: nx.Graph) -> bool:
         """

@@ -4,6 +4,8 @@ Test suite for BPDH (Belief Propagation-guided Higher-order Dismantling) algorit
 Tests edge-based dismantling that targets higher-order structures (k-cores, cliques).
 """
 
+import random
+
 import pytest
 import networkx as nx
 import numpy as np
@@ -49,9 +51,14 @@ class TestBPDH:
         print(f"  Dismantled 2-core size: {dismantled_kcore.get(2, 0)}")
         print(f"  Is forest: {metrics.is_forest(dismantled_graph)}")
 
-        # Should reduce k-core structures
-        assert dismantled_kcore.get(2, 0) < original_kcore.get(2, 0), \
-            "BPDH should reduce 2-core size"
+        # A dense core can persist after ten cuts. Check early structural
+        # damage, then require full decycling within the complete edge budget.
+        assert dismantled_kcore[3] < original_kcore[3]
+        assert dismantled_kcore[4] == 0
+        full, sequence = dismantler.dismantle(self.karate, self.karate.size())
+        assert sequence[:10] == removed_edges
+        assert nx.is_forest(full)
+        assert len(nx.k_core(full, k=2)) == 0
 
     def test_bpdh_accurate(self):
         """Test BPDH_Accurate with actual k-core testing."""
@@ -63,7 +70,7 @@ class TestBPDH:
 
         # Execute dismantling
         dismantled_graph, removed_edges = dismantler.dismantle(
-            self.ba_graph, num_elements=self.num_remove
+            self.ba_graph, num_elements=self.ba_graph.size()-len(self.ba_graph)+1
         )
 
         # Check k-core distribution
@@ -72,8 +79,8 @@ class TestBPDH:
 
         print(f"\nBPDH_Accurate on BA graph:")
         print(f"  Removed edges: {len(removed_edges)}")
-        print(f"  Remaining 2-core nodes: {dismantled_kcore.get(2, 0)}")
-        print(f"  Remaining 3-core nodes: {dismantled_kcore.get(3, 0)}")
+        print(f"  Remaining 2-core fraction: {dismantled_kcore.get(2, 0)}")
+        print(f"  Remaining 3-core fraction: {dismantled_kcore.get(3, 0)}")
         print(f"  Is forest: {metrics.is_forest(dismantled_graph)}")
 
         # Should significantly reduce or eliminate 2-cores
@@ -112,7 +119,7 @@ class TestBPDH:
 
         # Test on Erdős-Rényi graph
         dismantled_graph, removed_edges = dismantler.dismantle(
-            self.er_graph, num_elements=30
+            self.er_graph, num_elements=self.er_graph.size()-len(self.er_graph)+nx.number_connected_components(self.er_graph)
         )
 
         # Check if result is a forest
@@ -187,6 +194,7 @@ class TestBPDH:
         print(f"Original 2-core size: {original_2core_size}")
         print("-"*60)
 
+        previous = original_2core_size
         for fraction in removal_fractions:
             num_remove = int(graph.number_of_edges() * fraction)
 
@@ -196,15 +204,17 @@ class TestBPDH:
 
             kcore_dist = metrics.compute_kcore_distribution(dismantled_graph)
             remaining_2core = kcore_dist.get(2, 0)
+            assert 0 <= remaining_2core <= previous
+            previous = remaining_2core
             reduction = (1 - remaining_2core / original_2core_size) * 100 if original_2core_size > 0 else 100
 
             print(f"Remove {fraction*100:4.1f}% edges: "
-                  f"2-core reduced to {remaining_2core:3d} nodes ({reduction:5.2f}% reduction)")
+                  f"2-core reduced to {remaining_2core:.2%} ({reduction:5.2f}% reduction)")
 
         print("="*60)
 
         # Should see rapid collapse with small removals
-        assert True, "Explosive vulnerability test completed"
+        assert previous < original_2core_size
 
     def test_bpdh_vs_random_edge_removal(self):
         """Compare BPDH against random edge removal."""
@@ -215,7 +225,7 @@ class TestBPDH:
         class RandomEdgeSelector:
             def select(self, G, num_elements):
                 edges = list(G.edges())
-                return edges[:min(num_elements, len(edges))]
+                return random.Random(42).sample(edges, num_elements)
 
         selectors = {
             'BPDH': bpdh,
@@ -244,7 +254,7 @@ class TestBPDH:
         print("BPDH vs Random Edge Removal")
         print("="*60)
         for name, result in results.items():
-            print(f"{name:10s}: 2-core={result['kcore_2']:3d}, "
+            print(f"{name:10s}: 2-core={result['kcore_2']:.2%}, "
                   f"Triangles={result['triangles']:3d}, "
                   f"Forest={result['is_forest']}")
         print("="*60)
@@ -285,3 +295,47 @@ class TestBPDH:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v', '-s'])
+
+@pytest.mark.parametrize("graph", [nx.barbell_graph(5, 2), nx.disjoint_union(nx.cycle_graph(6), nx.complete_graph(5)), nx.barabasi_albert_graph(100,3,seed=42)])
+def test_forest_lower_bound(graph):
+    minimum = graph.size() - len(graph) + nx.number_connected_components(graph)
+    selector = BPDH_Accurate()
+    edges = selector.select(graph, graph.size())
+    assert len(edges) == minimum
+    trial = graph.copy()
+    trial.remove_edges_from(edges[:-1])
+    assert not nx.is_forest(trial)
+    trial.remove_edge(*edges[-1])
+    assert nx.is_forest(trial)
+    assert nx.number_connected_components(trial) == nx.number_connected_components(graph)
+
+
+@pytest.mark.parametrize("x", [0.2, 1.0, 3.0])
+def test_bp_matches_scalar_cavity_equations(x):
+    graph = nx.barbell_graph(3,1)
+    line = nx.line_graph(graph)
+    messages={(i,j):(.5,.5) for i in line for j in line[i]}
+    def update(i,exclude):
+        product,ratio=1.,0.
+        for k in line[i]:
+            if k==exclude:
+                continue
+            a,b=messages[k,i]
+            product*=a+b
+            ratio+=(1-a)/(a+b)
+        root=np.exp(x)*product
+        normalizer=1+root*(1+ratio)
+        return np.array([1/normalizer,root/normalizer])
+    for _ in range(200):
+        messages={(i,j):0.5*(np.asarray(old)+update(i,j)) for (i,j),old in messages.items()}
+    scores=BPDH(x=x,epsilon=1e-11)._compute_edge_probabilities(graph)
+    assert scores==pytest.approx({i:update(i,None)[0] for i in line},abs=1e-8)
+
+
+def test_connectivity_stage_after_cycle_removal():
+    graph=nx.path_graph(16)
+    assert BPDH().select(graph,12)==[]
+    edges=BPDH(max_component=4).select(graph,12)
+    assert len(edges)==3
+    graph.remove_edges_from(edges)
+    assert max(map(len,nx.connected_components(graph)))==4

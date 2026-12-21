@@ -81,7 +81,7 @@ Import these classes from `network_dismantling.node_selectors`.
 
 | Input and module | Selector | Paper and objective |
 |---|---|---|
-| Edges · `edge_selectors` | `BPDH`, `BPDH_Accurate` | [Peng et al. (2024)](https://doi.org/10.3390/e26030248) study higher-order dismantling. These implementations use k-cores as a proxy. |
+| Edges · `edge_selectors` | `BPDH`, `BPDH_Accurate` | [Peng et al. (2024)](https://doi.org/10.3390/e26030248) study higher-order dismantling. BPDH uses edge messages from Eqs. 4–7 with damping, a k-core stop and an optional absolute `max_component` limit. BPDH_Accurate is a separate greedy baseline. For a zero 2-core target it minimizes the number of forest cuts. |
 | Edges · `edge_selectors` | `CEP` | [Wu et al. (2026)](https://doi.org/10.1016/j.ipm.2025.104295) use community structure to guide edge percolation. |
 | `nx.DiGraph` · `directed` | `DNE`, `DNE_MF` | [Wu et al. (2025)](https://doi.org/10.1016/j.chaos.2025.116404) model directed information flow across time scales. |
 | Node coordinates · `spatial` | `DisintegrationCircleModel` | [Deng et al. (2019)](https://doi.org/10.1063/1.5093201) place removal circles using tabu search. |

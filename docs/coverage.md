@@ -60,7 +60,7 @@ The selection includes major AI, data mining and web conferences, multidisciplin
 |---|---|---|
 | WWW Companion | [Critical Nodes Detection: Node Merging Approach](https://doi.org/10.1145/3589335.3651485) | Reference |
 | Communications Physics | [Identifying key players in complex networks via network entanglement](https://doi.org/10.1038/s42005-023-01483-8) | Reference |
-| Entropy | [Network Higher-Order Structure Dismantling](https://doi.org/10.3390/e26030248) | Core proxy · [`BPDH`](../network_dismantling/edge_selectors/bpdh.py) |
+| Entropy | [Network Higher-Order Structure Dismantling](https://doi.org/10.3390/e26030248) | Core stopping rule · [`BPDH`](../network_dismantling/edge_selectors/bpdh.py) |
 | IEEE TSMC Systems | [Cost-Effective Network Disintegration Through Targeted Enumeration](https://doi.org/10.1109/tsmc.2024.3454780) | Reference |
 | Information Sciences | [Dismantling complex networks with graph contrastive learning and multi-hop aggregation](https://doi.org/10.1016/j.ins.2024.120780) | Reference |
 | Nature Communications | [DomiRank Centrality reveals structural fragility of complex networks via node dominance](https://doi.org/10.1038/s41467-023-44257-0) | [`DomiRank`](methods.md#domirank) |
