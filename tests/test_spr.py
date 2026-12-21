@@ -73,3 +73,22 @@ def test_spr_polynomial_initializations():
     torch.testing.assert_close(layer.coef, torch.tensor([4.0, 2.0, 1.0]) / 7)
     layer.initialize_polynomial(10, 0.5, "Random")
     torch.testing.assert_close(layer.coef.abs().sum(), torch.tensor(1.0))
+
+
+def test_training_input_and_coalesced_support():
+    from network_dismantling.node_selectors.spr import _support_degree
+
+    graph = nx.karate_club_graph()
+    features, roles, factors, channels = _inputs(graph, 12, 0)
+    assert features.shape == (34, 8)
+    torch.testing.assert_close(
+        features[:, 0], torch.tensor([graph.degree[v] / 17 for v in graph])
+    )
+    assert factors.shape[1] == 14
+    assert roles.max() < 12
+    for indices in channels[1:]:
+        incidence = torch.zeros(len(graph), len(indices))
+        for i, vs in enumerate(indices):
+            incidence[vs, i] = 1
+        expected = (incidence @ incidence.T != 0).sum(0)
+        assert torch.equal(_support_degree(indices, len(graph)), expected)

@@ -35,7 +35,7 @@ def _inputs(g: nx.Graph, roles: int, seed: int):
     x = torch.tensor([[col[v] for col in columns] for v in g], dtype=torch.float32)
     x /= x.amax(0).clamp_min(1e-10)
 
-    # One recursive sum/mean expansion of degree and egonet edge counts.
+    # Two recursive sum/mean expansions of degree and egonet edge counts.
     base = np.array(
         [(g.degree[v], g.degree[v] + n) for v, n in nx.triangles(g).items()],
         dtype=float,
@@ -43,6 +43,8 @@ def _inputs(g: nx.Graph, roles: int, seed: int):
     adj = nx.to_scipy_sparse_array(g, weight=None, dtype=float)
     sums = adj @ base
     data = np.column_stack((base, sums, sums / base[:, 0:1].clip(min=1)))
+    recursive = adj @ data[:, 2:]
+    data = np.column_stack((data, recursive, recursive / base[:, 0:1].clip(min=1)))
     data /= data.max(0).clip(min=1)
     nmf = NMF(
         n_components=min(roles, *data.shape),
@@ -66,10 +68,10 @@ def _inputs(g: nx.Graph, roles: int, seed: int):
 class _Filter(nn.Module):
     """Polynomial of normalized incidence propagation, evaluated by scatter sums."""
 
-    def __init__(self, dropout=0.0):
+    def __init__(self, dropout=0.0, inputs=8, hidden=16):
         super().__init__()
         self.dropout = nn.Dropout(dropout)
-        self.projection = nn.Linear(8, 16)
+        self.projection = nn.Linear(inputs, hidden)
         self.coef = nn.Parameter(torch.tensor([4.0, 2.0, 1.0]) / 7)
 
     def initialize_polynomial(self, degree: int, alpha: float, mode: str):
@@ -105,9 +107,9 @@ class _Filter(nn.Module):
             out = out + alpha * state
         return out
 
-    def forward(self, x, vertices, groups, weights):
+    def forward(self, x, vertices, groups, weights, degree=None):
         scale = (
-            torch.bincount(vertices, minlength=len(x))
+            (torch.bincount(vertices, minlength=len(x)) if degree is None else degree)
             .float()
             .clamp_min(1)
             .rsqrt()[:, None]
@@ -126,33 +128,79 @@ class _Filter(nn.Module):
         return out
 
 
-class _RoleRanker(nn.Module):
-    def __init__(self, role_dropout=0.0, simplex_dropout=0.0):
+class _SimplexPool(nn.Module):
+    def __init__(self, size):
         super().__init__()
-        self.role_weight = nn.Linear(6, 1)
-        self.member_weight = nn.Linear(8, 1)
-        self.simplex_weight = nn.Linear(8, 1)
+        self.query = nn.Linear(8, 8, bias=False)
+        self.key = nn.Linear(8, 8, bias=False)
+        self.pool = nn.Conv1d(size, 1, 1)
+
+    def forward(self, x):
+        similarity = self.query(x) @ self.key(x).transpose(1, 2) / x.size(-1) ** 0.5
+        return self.pool(similarity.softmax(-1) @ x).squeeze(1)
+
+
+def _channel_weights(width):
+    return nn.Sequential(
+        nn.Linear(width, width // 2), nn.ReLU(), nn.Linear(width // 2, 1)
+    )
+
+
+def _support_degree(indices, n):
+    # Count distinct neighbours in the coalesced incidence product,
+    # including the diagonal once per participating vertex.
+    pairs = indices[:, :, None] * n + indices[:, None, :]
+    return torch.bincount(pairs.unique() // n, minlength=n)
+
+
+class _RoleRanker(nn.Module):
+    def __init__(
+        self, role_dropout=0.0, simplex_dropout=0.0, role_hidden=16, simplex_hidden=12
+    ):
+        super().__init__()
         self.filters = nn.ModuleList(
-            [_Filter(role_dropout), *[_Filter(simplex_dropout) for _ in range(3)]]
+            [
+                _Filter(role_dropout, 8, role_hidden),
+                *[_Filter(simplex_dropout, 8, simplex_hidden) for _ in range(3)],
+            ]
         )
-        self.order_weight = nn.Linear(16, 1)
+        self.structural = nn.Sequential(
+            nn.Dropout(role_dropout), nn.Linear(role_hidden, 8)
+        )
+        self.role_weight = nn.Sequential(nn.Linear(14, 4), nn.ReLU(), nn.Linear(4, 1))
+        self.order_weight = _channel_weights(simplex_hidden)
+        self.processual = nn.Sequential(
+            nn.Dropout(simplex_dropout), nn.Linear(simplex_hidden, 8)
+        )
+        self.pool = nn.ModuleList([_SimplexPool(2), _SimplexPool(3)])
+        self.simplex_weight = _channel_weights(8)
         self.fuse = nn.Sequential(
-            nn.Linear(32, 8), nn.ReLU(), nn.Linear(8, 1), nn.Sigmoid()
+            nn.Linear(16, 8), nn.ReLU(), nn.Linear(8, 1), nn.Sigmoid()
         )
 
     def forward(self, x, roles, features, simplices):
-        role_weights = self.role_weight(features).softmax(0)
-        structural = self.filters[0](x, torch.arange(len(x)), roles, role_weights)
+        logits = self.role_weight(features)
+        if len(logits) > 1:
+            logits = (logits - logits.mean()) / logits.std().clamp_min(1e-6)
+        structural = self.filters[0](x, torch.arange(len(x)), roles, logits.softmax(0))
         channels = [self.filters[1].vertex_channel(x, simplices[1])]
-        for layer, indices in zip(self.filters[2:], simplices[1:]):
-            members = x[indices]
-            pooled = (self.member_weight(members).softmax(1) * members).sum(1)
-            weights = self.simplex_weight(pooled).sigmoid()
+        for pool, layer, indices in zip(self.pool, self.filters[2:], simplices[1:]):
+            weights = self.simplex_weight(pool(x[indices]))
             groups = torch.arange(len(indices)).repeat_interleave(indices.shape[1])
-            channels.append(layer(x, indices.flatten(), groups, weights))
+            channels.append(
+                layer(
+                    x,
+                    indices.flatten(),
+                    groups,
+                    weights,
+                    _support_degree(indices, len(x)),
+                )
+            )
         stacked = torch.stack(channels, 1)
         processual = (stacked * self.order_weight(stacked).softmax(1)).sum(1)
-        return self.fuse(torch.cat((structural, processual), 1)).flatten()
+        return self.fuse(
+            torch.cat((self.structural(structural), self.processual(processual)), 1)
+        ).flatten()
 
 
 def _loss(scores: Tensor, edges: Tensor, gamma: float = 1.0) -> Tensor:
@@ -183,7 +231,11 @@ class SPR(NodeSelector):
         weight_decay: float = 1e-4,
         role_filter: tuple[int, float, str] | None = None,
         simplex_filter: tuple[int, float, str] | None = None,
+        role_hidden: int = 16,
+        simplex_hidden: int = 12,
     ):
+        self.role_hidden = role_hidden
+        self.simplex_hidden = simplex_hidden
         if epochs < 1 or roles < 1:
             raise ValueError("epochs and roles must be positive")
         self.epochs = epochs
@@ -209,7 +261,12 @@ class SPR(NodeSelector):
         edges = inputs[-1][1]
         with torch.random.fork_rng(devices=[]):
             torch.random.default_generator.manual_seed(self.seed)
-            model = _RoleRanker(self.role_dropout, self.simplex_dropout)
+            model = _RoleRanker(
+                self.role_dropout,
+                self.simplex_dropout,
+                self.role_hidden,
+                self.simplex_hidden,
+            )
             if self.role_filter is not None:
                 model.filters[0].initialize_polynomial(*self.role_filter)
             if self.simplex_filter is not None:
@@ -224,7 +281,12 @@ class SPR(NodeSelector):
                 optimizer.zero_grad()
                 scores = model(*inputs)
                 loss = _loss(scores, edges, self.gamma)
-                order = scores.detach().argsort(descending=True, stable=True).tolist()
+                # Rank with dropout off so model selection sees the inference policy.
+                model.eval()
+                with torch.no_grad():
+                    ranking = model(*inputs)
+                model.train()
+                order = ranking.argsort(descending=True, stable=True).tolist()
                 count = target_count(graph, order)
                 if count < best_count or (count == best_count and len(G) < 100):
                     best_order = order

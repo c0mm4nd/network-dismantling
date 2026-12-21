@@ -27,6 +27,9 @@ REFERENCES = {
 CONFIG = {
     "librec-filmtrust-trust": dict(
         roles=5,
+        role_hidden=16,
+        simplex_hidden=12,
+        epochs=500,
         role_filter=(13, 0.7432573685773806, "NPPR"),
         simplex_filter=(16, 0.1814378980923047, "NPPR"),
         gamma=0.7237959372272174,
@@ -37,6 +40,9 @@ CONFIG = {
     ),
     "maayan-figeys": dict(
         roles=12,
+        role_hidden=12,
+        simplex_hidden=12,
+        epochs=500,
         role_filter=(10, 0.46527933723706144, "Random"),
         simplex_filter=(15, 0.299285976689246, "PPR"),
         gamma=0.7329516100689181,
