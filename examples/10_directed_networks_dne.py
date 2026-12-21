@@ -217,7 +217,7 @@ def example_nri_metric():
     G_after.remove_nodes_from(removed)
 
     # Compute NRI after
-    nri_after = selector.compute_nri(G_after)
+    nri_after = selector.compute_nri(G_after, reference=G)
     print(f"NRI after removing {removed}: {nri_after:.4f}")
     print(f"NRI reduction: {(nri_before - nri_after)/nri_before*100:.2f}%")
 

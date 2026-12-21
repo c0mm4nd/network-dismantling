@@ -111,7 +111,7 @@ class TestDNE:
         G_after.remove_nodes_from(removed)
 
         # Compute NRI after
-        nri_after = selector.compute_nri(G_after)
+        nri_after = selector.compute_nri(G_after, reference=self.cycle)
         assert 0 <= nri_after <= 1, "NRI should be normalized"
 
         print(f"\nNRI Metric Test:")
@@ -235,3 +235,24 @@ class TestDNE:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "-s"])
+
+
+def test_received_information_normalized_to_intact_graph():
+    graph=nx.DiGraph([(0,1),(1,0)])
+    method=DNE(tau=2, use_mean_field=False)
+    assert method.received_information(graph)==pytest.approx(1-np.exp(-4))
+    assert method.compute_nri(graph)==1
+    graph2=nx.DiGraph([(0,1)])
+    assert method.compute_nri(graph2,graph)==pytest.approx(2*np.exp(-2)/(1-np.exp(-4)))
+
+
+def test_dne_incident_arcs_and_mean_field_partition():
+    graph=nx.complete_graph(4,create_using=nx.DiGraph)
+    method=DNE(tau=.1,use_mean_field=False)
+    star=nx.star_graph(3).to_directed()
+    entropy=method._compute_directed_entropy
+    expected=entropy(star)+entropy(graph.subgraph([1,2,3]))-entropy(graph)
+    assert method._compute_dne_score(graph,0,entropy(graph))==pytest.approx(expected)
+    s=3*np.exp(-.1*8/3)
+    mf=DNE_MF(tau=.1)
+    assert mf._compute_directed_entropy(graph)==pytest.approx(.2*s/(np.log(2)*(1+s))+np.log2(1+s))

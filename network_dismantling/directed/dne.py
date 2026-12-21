@@ -189,20 +189,12 @@ class DNE(NodeSelector):
         else:
             S_prime = self._compute_directed_entropy(G_prime)
 
-        # G_vi: subnetwork of node and its edges
-        # Include the node and all nodes it connects to/from
-        neighbors = set(G.successors(node)) | set(G.predecessors(node)) | {node}
-        G_vi = G.subgraph(neighbors).copy()
-
-        if G_vi.number_of_nodes() == 0:
-            S_vi = 0.0
-        else:
-            S_vi = self._compute_directed_entropy(G_vi)
-
-        # DNE score
-        dne = S_prime + S_vi - S_current
-
-        return abs(dne)  # Use absolute value as in the paper
+        # Eq. 8 retains only the edges incident to v, including both directions.
+        star=nx.DiGraph()
+        star.add_node(node)
+        star.add_edges_from(G.in_edges(node,data=True))
+        star.add_edges_from(G.out_edges(node,data=True))
+        return S_prime + self._compute_directed_entropy(star) - S_current
 
     def _compute_directed_entropy(self, G: nx.DiGraph) -> float:
         """
@@ -311,7 +303,7 @@ class DNE(NodeSelector):
         For small tau, uses analytical approximation:
         S_D^MF ≈ 2τS / (ln2(C+S)) + log₂(ZN)
 
-        Time complexity: O(N²)
+        Dense eigensolver cost: O(N³)
 
         Parameters
         ----------
@@ -333,38 +325,14 @@ class DNE(NodeSelector):
         # Symmetric matrix: L_s = 2I - P - P†
         L_s = 2 * np.eye(N) - P - P.T
 
-        # Compute eigenvalues of L_s
-        try:
-            eigenvalues = np.linalg.eigvalsh(L_s)
-        except:
-            eigenvalues = np.linalg.eigvals(L_s).real
-
-        # Sort eigenvalues
-        eigenvalues = np.sort(eigenvalues)
-
-        # Count strongly connected components
-        try:
-            C = nx.number_strongly_connected_components(G)
-        except:
-            C = 1
-
-        # Calculate S = Σ_{i=C+1}^N exp(-τλ_i^s / N)
-        if len(eigenvalues) > C:
-            lambda_s = eigenvalues[C:]
-            S = np.sum(np.exp(-self.tau * lambda_s / N))
-        else:
-            S = 0.0
-
-        # Normalization constant Z
-        Z = 1.0  # Simplified
-
-        # Mean-field approximation
-        if C + S > 0:
-            entropy = (2 * self.tau * S) / (np.log(2) * (C + S)) + np.log2(Z * N)
-        else:
-            entropy = 0.0
-
-        return max(0.0, entropy)
+        # Eqs. 18–21. The 1/N factor is outside the exponential in U.
+        # Use the measured partition function rather than assuming Z = 1.
+        from scipy.special import logsumexp
+        values=-self.tau*np.linalg.eigvalsh(L_s)
+        components=nx.number_strongly_connected_components(G)
+        log_s=logsumexp(values[components:])
+        fraction=np.exp(log_s-np.logaddexp(np.log(components),log_s))
+        return float((2*self.tau*fraction+logsumexp(values))/np.log(2))
 
     def _get_transition_matrix(self, G: nx.DiGraph) -> np.ndarray:
         """
@@ -399,47 +367,19 @@ class DNE(NodeSelector):
 
         return P
 
-    def compute_nri(self, G: nx.DiGraph) -> float:
-        """
-        Compute Normalized Received Information (NRI).
-
-        NRI measures functional robustness of directed networks.
-
-        RI = Σᵢⱼ⟨xⱼ|e^(-τ(I-P))|xᵢ⟩(1-δᵢⱼ)
-        NRI = RI / RI₀
-
-        Parameters
-        ----------
-        G : nx.DiGraph
-            Directed graph
-
-        Returns
-        -------
-        float
-            NRI value
-        """
-        if G.number_of_nodes() == 0:
+    def received_information(self,G: nx.DiGraph) -> float:
+        """Eq. 3. Exclude the diagonal of the propagation matrix."""
+        if not G:
             return 0.0
+        P=self._get_transition_matrix(G)
+        propagation=linalg.expm(self.tau*(P-np.eye(len(G))))
+        return float(propagation.sum()-np.trace(propagation))
 
-        N = G.number_of_nodes()
-        P = self._get_transition_matrix(G)
-        H = np.eye(N) - P
-
-        # Propagation operator
-        try:
-            G_prop = linalg.expm(-self.tau * H)
-        except:
-            eigenvalues, eigenvectors = np.linalg.eig(H)
-            G_prop = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ np.linalg.inv(eigenvectors)
-
-        # Received Information: RI = Σᵢⱼ G_prop[j,i] (i≠j)
-        RI = 0.0
-        for i in range(N):
-            for j in range(N):
-                if i != j:
-                    RI += np.abs(G_prop[j, i])
-
-        return RI
+    def compute_nri(self, G: nx.DiGraph, reference=None) -> float:
+        """Eq. 4. Pass the intact graph when evaluating a residual graph."""
+        value=self.received_information(G)
+        baseline=value if reference is None else self.received_information(reference)
+        return value / baseline if baseline else 0.0
 
 
 class DNE_MF(DNE):
