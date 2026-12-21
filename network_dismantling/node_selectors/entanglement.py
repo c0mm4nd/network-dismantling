@@ -15,7 +15,7 @@ import networkx as nx
 import numpy as np
 from scipy import linalg
 from typing import List
-from tqdm import tqdm
+
 
 from .node_selector import NodeSelector
 
@@ -64,114 +64,35 @@ class EntanglementCentrality(NodeSelector):
         Returns:
             List of node indices to remove
         """
-        G_work = G.copy()
-        nodes_to_remove = []
+        # The paper keeps detached vertices in the state space.
+        h=G.copy()
+        order=[]
+        while len(order)<num_nodes and h.number_of_edges():
+            best=max(self.gains(h).items(),key=lambda pair: pair[1])[0]
+            h.remove_edges_from(list(h.edges(best)))
+            order.append(best)
+        return order
 
-        # Initial entropy
-        S_current = self._compute_von_neumann_entropy(G_work)
-
-        for step in tqdm(range(num_nodes), desc=f"Entanglement (tau={self.tau})"):
-            if G_work.number_of_nodes() == 0:
-                break
-
-            # Compute entanglement for all remaining nodes
-            max_entanglement = -np.inf
-            best_node = None
-
-            remaining_nodes = list(G_work.nodes())
-
-            for node in remaining_nodes:
-                # Temporarily detach node (isolate it)
-                G_temp = G_work.copy()
-                G_temp.remove_node(node)
-
-                if G_temp.number_of_nodes() == 0:
-                    entanglement = 0
-                else:
-                    # Compute entropy after removing node
-                    S_after = self._compute_von_neumann_entropy(G_temp)
-
-                    # Entanglement = change in entropy
-                    entanglement = abs(S_after - S_current)
-
-                if entanglement > max_entanglement:
-                    max_entanglement = entanglement
-                    best_node = node
-
-            if best_node is None:
-                break
-
-            # Remove the node with maximum entanglement
-            nodes_to_remove.append(best_node)
-            G_work.remove_node(best_node)
-
-            # Update current entropy
-            if G_work.number_of_nodes() > 0:
-                S_current = self._compute_von_neumann_entropy(G_work)
-
-        return nodes_to_remove
+    def gains(self, graph):
+        """Signed entropy increase after detaching a non-isolated vertex."""
+        before=self._compute_von_neumann_entropy(graph)
+        scores={}
+        for v in graph:
+            if graph.degree[v]:
+                trial=graph.copy()
+                trial.remove_edges_from(list(trial.edges(v)))
+                scores[v]=self._compute_von_neumann_entropy(trial)-before
+        return scores
 
     def _compute_von_neumann_entropy(self, G: nx.Graph) -> float:
-        """
-        Compute von Neumann entropy of the network.
-
-        S(τ, W) = -Tr(ρ̂(τ, W) log₂ ρ̂(τ, W))
-
-        where ρ̂(τ, W) = Û(τ, W) / Tr(Û(τ, W))
-        and Û(τ, W) = exp(-τ Ĥ(W))
-        and Ĥ(W) = K̂(W) - W (Laplacian matrix)
-
-        Args:
-            G: NetworkX graph
-
-        Returns:
-            Von Neumann entropy value
-        """
-        if G.number_of_nodes() == 0:
+        if not G:
             return 0.0
-
-        # Get Laplacian matrix
-        L = nx.laplacian_matrix(G).toarray()
-
-        # Compute propagator: U = exp(-tau * L)
-        try:
-            U = linalg.expm(-self.tau * L)
-        except Exception as e:
-            # Fallback: use eigenvalue decomposition
-            eigenvalues, eigenvectors = np.linalg.eigh(L)
-            U = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ eigenvectors.T
-
-        # Compute density matrix: rho = U / Tr(U)
-        trace_U = np.trace(U)
-
-        if trace_U == 0 or np.isnan(trace_U):
-            return 0.0
-
-        rho = U / trace_U
-
-        # Ensure rho is Hermitian and positive semidefinite
-        rho = (rho + rho.T) / 2
-        rho = np.maximum(rho, 0)  # Clip negative values
-
-        # Compute eigenvalues of density matrix
-        try:
-            eigenvalues = np.linalg.eigvalsh(rho)
-        except:
-            eigenvalues = np.linalg.eigvals(rho).real
-
-        # Filter out zero and negative eigenvalues
-        eigenvalues = eigenvalues[eigenvalues > 1e-12]
-
-        if len(eigenvalues) == 0:
-            return 0.0
-
-        # Normalize eigenvalues
-        eigenvalues = eigenvalues / np.sum(eigenvalues)
-
-        # Compute von Neumann entropy: S = -sum(λ * log2(λ))
-        entropy = -np.sum(eigenvalues * np.log2(eigenvalues + 1e-15))
-
-        return entropy
+        # The eigenvalues of exp(-tau L) are exp(-tau lambda_i).
+        values=np.linalg.eigvalsh(nx.laplacian_matrix(G).toarray())
+        probabilities=np.exp(-self.tau*values.clip(min=0))
+        probabilities=probabilities[probabilities>0]
+        probabilities/=probabilities.sum()
+        return float(-probabilities @ np.log2(probabilities))
 
     def compute_ari(self, G: nx.Graph) -> float:
         """
@@ -296,38 +217,9 @@ class MultiscaleEntanglementCentrality(NodeSelector):
         Returns:
             List of node indices to remove
         """
-        print(f"Multi-scale entanglement analysis (tau = {self.tau_values})")
-
-        # Compute entanglement scores for each scale
-        all_scores = {}
-
-        for node in G.nodes():
-            all_scores[node] = 0.0
-
-        # Aggregate scores across all timescales
-        for tau, selector in zip(self.tau_values, self.selectors):
-            print(f"Analyzing scale tau={tau}...")
-
-            G_temp = G.copy()
-            S_current = selector._compute_von_neumann_entropy(G_temp)
-
-            for node in G.nodes():
-                # Temporarily remove node
-                G_test = G.copy()
-                G_test.remove_node(node)
-
-                if G_test.number_of_nodes() > 0:
-                    S_after = selector._compute_von_neumann_entropy(G_test)
-                    entanglement = abs(S_after - S_current)
-                else:
-                    entanglement = 0.0
-
-                all_scores[node] += entanglement
-
-        # Sort nodes by aggregated score
-        sorted_nodes = sorted(all_scores.items(), key=lambda x: x[1], reverse=True)
-
-        # Select top num_nodes
-        selected_nodes = [node for node, score in sorted_nodes[:num_nodes]]
-
-        return selected_nodes
+        # This local extension uses the sum of gains across diffusion times.
+        scores={v:0.0 for v in G if G.degree[v]}
+        for method in self.selectors:
+            for v,gain in method.gains(G).items():
+                scores[v]+=gain
+        return sorted(scores,key=scores.get,reverse=True)[:max(0,num_nodes)]

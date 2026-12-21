@@ -236,3 +236,21 @@ class TestEntanglementCentrality:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v', '-s'])
+
+
+def test_detachment_keeps_isolates_in_density_matrix():
+    from scipy.linalg import expm
+    graph=nx.path_graph(6)
+    graph.add_node("isolated")
+    mode=EntanglementCentrality(tau=1.2)
+    def entropy(h):
+        propagator=expm(-1.2*nx.laplacian_matrix(h).toarray())
+        p=np.linalg.eigvalsh(propagator/np.trace(propagator))
+        return -sum(p*np.log2(p))
+    gains=mode.gains(graph)
+    assert "isolated" not in gains
+    for v in gains:
+        h=graph.copy()
+        h.remove_edges_from(list(h.edges(v)))
+        assert gains[v]==pytest.approx(entropy(h)-entropy(graph))
+    assert mode._compute_von_neumann_entropy(nx.empty_graph(7))==pytest.approx(np.log2(7))
