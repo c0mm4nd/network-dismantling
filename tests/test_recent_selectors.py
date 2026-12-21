@@ -121,3 +121,18 @@ def test_geometry_incremental_matches_full_recalculation(rule):
             scores = model._strengths(g)
             assert cut == max(g, key=scores.get)
             g.remove_node(cut)
+
+
+@pytest.mark.parametrize("rule", ["CND", "RA2", "RA2num"])
+def test_geometry_college_messages(rule):
+    from pathlib import Path
+    from benchmarks import geometry
+    from benchmarks.check import read
+    from benchmarks.baselines import auc
+
+    g = geometry.graph("opsahl-ucsocial")
+    measured = auc(g, LGDNA(rule)) / len(g)
+    prior = read(Path(geometry.__file__).parent / "results" / "geometry.csv", ["rule"])
+    saved = geometry.auc(list(map(int, prior[rule,]["sizes"].split())))
+    assert 0 < measured <= saved + 1e-10
+    assert measured <= geometry.TARGETS[rule] * 1.03
