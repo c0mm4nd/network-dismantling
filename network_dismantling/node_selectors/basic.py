@@ -35,6 +35,9 @@ class BruteForce(NodeSelector):
         original_size = G.number_of_nodes()
         target_size = int(original_size * self.target_size_ratio)
 
+        if self.is_dismantled(G,target_size):
+            return []
+
         # If max_depth is not set, use num_nodes
         max_depth = self.max_depth if self.max_depth is not None else num_nodes
 
@@ -56,7 +59,7 @@ class BruteForce(NodeSelector):
         :param target_size: The target size of the largest connected component.
         :return: True if the largest connected component is smaller than the target size, False otherwise.
         """
-        largest_cc = max(nx.connected_components(G), key=len)
+        largest_cc = max(nx.connected_components(G), key=len, default=set())
         return len(largest_cc) <= target_size
 
     def greedy_fallback(self, G: nx.Graph, num_nodes: int) -> List[int]:
@@ -72,7 +75,7 @@ class BruteForce(NodeSelector):
         """
         nodes_to_remove = []
         G_copy = G.copy()
-        for _ in range(num_nodes):
+        for _ in range(min(num_nodes,len(G))):
             node_to_remove = max(G_copy.nodes(), key=G_copy.degree)
             nodes_to_remove.append(node_to_remove)
             G_copy.remove_node(node_to_remove)
