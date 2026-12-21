@@ -11,7 +11,7 @@ def direction(metric):
 
 
 def limit(metric, ref):
-    if direction(metric) == "exact":
+    if direction(metric) == "exact" or metric.endswith(("-cost", "-vertices")):
         return ref
     if metric == "AD/MIND":
         return ref / 1.03

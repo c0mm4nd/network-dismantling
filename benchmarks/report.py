@@ -9,6 +9,14 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric.endswith("-cost"):
+        return "cut cost", "no excess"
+    if metric.endswith("-vertices"):
+        return "residual vertices", "no excess"
+    if metric.endswith("-fraction") and metric != "CEP-fraction":
+        return "vertex fraction", "0.02"
+    if metric.endswith("-LCC"):
+        return "LCC fraction", "0.02"
     if metric.endswith("-ANC"):
         return "prefix ANC (figure estimate)", "3% relative"
     if metric.endswith("-AUC"):
