@@ -209,3 +209,7 @@ def compare(root, read, auc):
     from . import examples
 
     yield from examples.compare()
+
+    from . import shapley
+
+    yield from shapley.comparisons(root, read, expect)
