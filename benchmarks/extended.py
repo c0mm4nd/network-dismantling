@@ -189,3 +189,7 @@ def compare(root, read, auc):
     from . import grid_curves
 
     yield from grid_curves.comparisons(root, read, expect)
+
+    from . import duplex
+
+    yield from duplex.comparisons(root, read, expect)

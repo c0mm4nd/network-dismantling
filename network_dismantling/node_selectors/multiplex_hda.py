@@ -8,23 +8,6 @@ from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
 
-def _largest_mutual_component(a: nx.Graph, b: nx.Graph) -> set[Any]:
-    """Refine connected components until each block is connected in both layers."""
-    pending = [set(a)]
-    blocks = []
-    while pending:
-        nodes = pending.pop()
-        for layer in (a, b):
-            pieces = list(nx.connected_components(layer.subgraph(nodes)))
-            if len(pieces) > 1:
-                pending.extend(pieces)
-                break
-        else:
-            blocks.append(nodes)
-    rank = {v: i for i, v in enumerate(a)}
-    return max(blocks, key=lambda block: (len(block), -min(rank[v] for v in block)))
-
-
 class MultiplexHDA(NodeSelector):
     """Recompute degree products inside the largest mutually connected component.
 
@@ -32,7 +15,13 @@ class MultiplexHDA(NodeSelector):
     Each selected label denotes a physical node shared by both layers.
     """
 
-    def __init__(self, second_layer: nx.Graph):
+    def __init__(
+        self, second_layer: nx.Graph, *, batch_size: int = 1, stop_size: int = 1
+    ):
+        if batch_size < 1 or stop_size < 1:
+            raise ValueError("Positive batch and stopping sizes required")
+        self.batch_size = batch_size
+        self.stop_size = stop_size
         self.second_layer = second_layer
 
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
@@ -40,18 +29,41 @@ class MultiplexHDA(NodeSelector):
         require_simple_undirected(self.second_layer)
         if G.nodes != self.second_layer.nodes:
             raise ValueError("Both layers must have the same node labels")
-        a, b = G.copy(), self.second_layer.copy()
+        # Blocks can only split under removals. Unchanged blocks need no traversal.
+        layers = [{v: set(h[v]) for v in h} for h in (G, self.second_layer)]
+        rank = {v: i for i, v in enumerate(G)}
+        pending = [set(G)] if G else []
         selected = []
-        for _ in range(min(len(G), num_nodes)):
-            component = _largest_mutual_component(a, b)
-            if len(component) < 2:
-                break
-            left, right = a.subgraph(component), b.subgraph(component)
-            node = max(
-                (v for v in a if v in component),
-                key=lambda v: left.degree[v] * right.degree[v],
-            )
-            selected.append(node)
-            a.remove_node(node)
-            b.remove_node(node)
+        while pending and len(selected) < num_nodes:
+            nodes = pending.pop()
+            if len(nodes) <= self.stop_size:
+                continue
+            for adj in layers:
+                remaining = nodes.copy()
+                parts = []
+                while remaining:
+                    start = remaining.pop()
+                    piece = {start}
+                    stack = [start]
+                    while stack:
+                        fresh = adj[stack.pop()] & remaining
+                        stack.extend(fresh)
+                        piece.update(fresh)
+                        remaining.difference_update(fresh)
+                    parts.append(piece)
+                if len(parts) > 1:
+                    pending.extend(parts)
+                    break
+            else:
+
+                def priority(v):
+                    product = len(layers[0][v] & nodes) * len(layers[1][v] & nodes)
+                    return -product, rank[v]
+
+                count = min(self.batch_size, num_nodes - len(selected))
+                cuts = sorted(nodes, key=priority)[:count]
+                selected.extend(cuts)
+                pending.append(nodes.difference(cuts))
+            pending = [c for c in pending if len(c) > self.stop_size]
+            pending.sort(key=lambda c: (len(c), -min(map(rank.get, c))))
         return selected
