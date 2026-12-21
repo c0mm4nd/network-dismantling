@@ -200,6 +200,7 @@ class TestSpatialAlgorithms:
         results = {}
 
         for alpha in alpha_values:
+            np.random.seed(42)  # Compare the same initial population.
             selector = GA_SNDHC(
                 num_circles=5,
                 radius=0.05,
@@ -214,6 +215,7 @@ class TestSpatialAlgorithms:
             # Calculate total cost (degree sum)
             total_cost = sum(self.medium_spatial.degree(node) for node in removed_nodes)
 
+            assert total_cost <= alpha * sum(dict(self.medium_spatial.degree).values())
             results[alpha] = {
                 'removed': len(removed_nodes),
                 'total_cost': total_cost
@@ -312,3 +314,25 @@ class TestSpatialAlgorithms:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v', '-s'])
+
+
+def test_ga_decodes_far_grid_cells_and_counts_overlaps_once(monkeypatch):
+    graph = nx.path_graph(5)
+    centers = [(0.0, 0.0), (0.1, 0.1), (0.89, 0.9), (0.9, 0.9)]
+    nx.set_node_attributes(graph, {i: (0.9, 0.9) if i == 2 else (0.3, 0.3) for i in graph}, "pos")
+    method = GA_SNDHC(num_circles=2, radius=0.02, grid_size=2)
+    chromosome = np.array([0, 0, 1, 1])
+    monkeypatch.setattr(SpatialUtils, "create_grid_partition", lambda *args: centers)
+    monkeypatch.setattr(method, "_genetic_algorithm", lambda *args: chromosome)
+    assert method.select(graph, 5) == [2]
+    costs = dict(graph.degree)
+    assert method._evaluate_fitness(graph, centers, chromosome, costs, 2) == pytest.approx(0.6)
+    assert method._evaluate_fitness(graph, centers, chromosome, costs, 1) < 0
+
+
+def test_ga_cannot_spend_an_infeasible_budget():
+    graph = nx.path_graph(3)
+    nx.set_node_attributes(graph, (0.5, 0.5), "pos")
+    method = GA_SNDHC(num_circles=1, radius=2, grid_size=1, cost_constraint_alpha=0.2,
+                      population_size=2, num_generations=3)
+    assert method.select(graph, 3) == []

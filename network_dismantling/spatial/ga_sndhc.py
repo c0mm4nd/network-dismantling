@@ -99,7 +99,7 @@ class GA_SNDHC(NodeSelector):
         Returns:
             List of nodes to remove
         """
-        if G.number_of_nodes() == 0:
+        if not G or num_nodes <= 0 or self.num_circles == 0:
             return []
 
         # Compute node costs
@@ -114,17 +114,17 @@ class GA_SNDHC(NodeSelector):
         print(f"Running Genetic Algorithm for {self.num_circles} circles...")
         best_solution = self._genetic_algorithm(G, grid_centers, node_costs, max_cost)
 
-        # Extract nodes from best solution
-        selected_nodes = set()
-        for circle_index in range(self.num_circles):
-            if best_solution[circle_index] == 1:  # Circle is selected
-                center = grid_centers[circle_index % len(grid_centers)]
-                nodes_in_circle = SpatialUtils.get_nodes_in_circle(
-                    G, center, self.radius, self.pos_attr
-                )
-                selected_nodes.update(nodes_in_circle)
+        selected = self._covered_nodes(G, grid_centers, best_solution)
+        return [v for v in G if v in selected][:num_nodes]
 
-        return list(selected_nodes)[:num_nodes]
+    def _covered_nodes(self, G, centers, individual):
+        """Decode every active locus and count overlapping circles only once."""
+        covered = set()
+        for index in np.flatnonzero(individual):
+            covered.update(SpatialUtils.get_nodes_in_circle(
+                G, centers[index], self.radius, self.pos_attr
+            ))
+        return covered
 
     def _compute_node_costs(self, G: nx.Graph) -> dict:
         """
@@ -170,13 +170,13 @@ class GA_SNDHC(NodeSelector):
             selected_indices = np.where(individual == 1)[0]
             if len(selected_indices) != self.num_circles:
                 individual = np.zeros(len(grid_centers), dtype=int)
-                selected = np.random.choice(len(grid_centers), self.num_circles, replace=False)
+                selected = np.random.choice(len(grid_centers), min(self.num_circles, len(grid_centers)), replace=False)
                 individual[selected] = 1
             population.append(individual)
 
         # Evolution
-        best_fitness = -np.inf
-        best_solution = None
+        best_fitness = 0.0
+        best_solution = np.zeros(len(grid_centers), dtype=int)
 
         for generation in tqdm(range(self.num_generations), desc="GA Evolution"):
             # Evaluate fitness
@@ -209,7 +209,7 @@ class GA_SNDHC(NodeSelector):
                 parent2 = population[np.random.choice(len(population), p=probabilities)]
 
                 # Crossover (single-point)
-                if np.random.random() < self.crossover_prob:
+                if len(grid_centers) > 1 and np.random.random() < self.crossover_prob:
                     crossover_point = np.random.randint(1, len(grid_centers))
                     child = np.concatenate([parent1[:crossover_point], parent2[crossover_point:]])
                 else:
@@ -220,6 +220,10 @@ class GA_SNDHC(NodeSelector):
                     mutation_point = np.random.randint(len(grid_centers))
                     child[mutation_point] = 1 - child[mutation_point]
 
+                active = np.flatnonzero(child)
+                if len(active) > self.num_circles:
+                    excess = np.random.choice(active, len(active) - self.num_circles, replace=False)
+                    child[excess] = 0
                 new_population.append(child)
 
             population = new_population
@@ -250,28 +254,9 @@ class GA_SNDHC(NodeSelector):
         Returns:
             Fitness value (penalized if cost constraint violated)
         """
-        # Get selected circles
-        selected_indices = np.where(individual == 1)[0]
-
-        # Create dismantled graph
+        nodes_to_remove = self._covered_nodes(G, grid_centers, individual)
+        total_cost = sum(node_costs[v] for v in nodes_to_remove)
         G_dismantled = G.copy()
-        nodes_to_remove = set()
-        total_cost = 0.0
-
-        for idx in selected_indices:
-            if idx >= len(grid_centers):
-                continue
-
-            center = grid_centers[idx]
-            nodes_in_circle = SpatialUtils.get_nodes_in_circle(
-                G, center, self.radius, self.pos_attr
-            )
-
-            # Update cost
-            for node in nodes_in_circle:
-                total_cost += node_costs.get(node, 0)
-
-            nodes_to_remove.update(nodes_in_circle)
 
         # Check cost constraint
         if total_cost > max_cost:
