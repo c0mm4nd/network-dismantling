@@ -1,0 +1,50 @@
+"""Independent formula and finite-instance checks beyond the fixed quality baseline."""
+
+from collections import Counter
+from itertools import combinations
+from math import comb
+
+import networkx as nx
+import numpy as np
+import pytest
+from scipy.linalg import expm
+from scipy.stats import entropy
+
+from benchmarks.coverage import largest, residual, selectors
+
+CHECKS = {}
+
+
+def reference(*names):
+    def register(fn):
+        for name in names:
+            if name in CHECKS:
+                raise ValueError(f"Duplicate check for {name}")
+            CHECKS[name] = fn
+        return fn
+
+    return register
+
+
+@reference("APTA")
+def articulation_fragments(cls):
+    for seed in range(5):
+        g = nx.random_labeled_tree(19, seed=seed)
+        cuts = cls().select(g, 3)
+        assert len(cuts) == 3
+        for cut in cuts:
+            parts = list(nx.connected_components(g))
+            size = max(map(len, parts))
+            scores = {
+                v: largest(residual(g.subgraph(c), [v]))
+                for c in parts
+                if len(c) == size
+                for v in c
+            }
+            assert scores[cut] == min(scores.values())
+            g.remove_node(cut)
+
+
+@pytest.mark.parametrize("name", sorted(CHECKS))
+def test_independent_reference(name):
+    CHECKS[name](selectors()[name])
