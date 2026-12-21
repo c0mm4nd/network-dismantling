@@ -370,6 +370,32 @@ def parallel_routes(cls):
         ) == [path]
 
 
+@reference("RegionCentralityRSD", "RegionCentralityRSE")
+def region_centrality(cls):
+    for seed in range(4):
+        g = nx.gnp_random_graph(16, 0.32, seed=seed)
+        cells = layout(g)
+        cuts = set(cls(num_circles=2, grid_size=2, radius=0.1).select(g, len(g)))
+
+        def score(c, removed):
+            incidences = [
+                int(u in c) + int(v in c)
+                for u, v in g.edges
+                if u not in removed and v not in removed
+            ]
+            return (
+                sum(incidences)
+                if cls.__name__.endswith("RSD")
+                else sum(map(bool, incidences))
+            )
+
+        def best(removed):
+            scores = [score(c, removed) for c in cells]
+            return [c for c, x in zip(cells, scores) if x == max(scores)]
+
+        assert cuts in [a | b for a in best(set()) for b in best(a)]
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
@@ -387,3 +413,17 @@ def peel(g, k, truss=False):
             h.remove_nodes_from(weak)
         if not weak:
             return h
+
+
+def layout(g):
+    cells = [set(range(i, len(g), 4)) for i in range(4)]
+    nx.set_node_attributes(
+        g,
+        {
+            v: (0.25 + 0.5 * (i % 2), 0.25 + 0.5 * (i // 2))
+            for i, c in enumerate(cells)
+            for v in c
+        },
+        "pos",
+    )
+    return cells
