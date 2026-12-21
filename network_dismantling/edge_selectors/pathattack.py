@@ -15,8 +15,8 @@ import numpy as np
 import time
 from typing import List, Tuple, Any, Optional, Dict, cast
 
-import gurobipy as gp
-from gurobipy import GRB
+from scipy.optimize import linprog
+from scipy.sparse import csr_matrix
 
 from network_dismantling.utils.common import ensure_graph_attributes, get_edges, get_path_length, randomized_rounding
 
@@ -62,7 +62,7 @@ class PathAttackLPSelector(EdgeSelector):
         
         Args:
             G: Input graph
-            num_edges: Number of edges to select (not used in this algorithm)
+            num_edges: Maximum cut prefix to return
             
         Returns:
             List of selected edges to cut
@@ -76,7 +76,7 @@ class PathAttackLPSelector(EdgeSelector):
             if not (G.has_edge(*edge) or G.has_edge(edge[1], edge[0])):
                 raise ValueError(f"Edge {edge} from desired path not found in graph")
         
-        return self._pathattack_lp(G)
+        return self._pathattack_lp(G)[:max(0,num_edges)] if num_edges>0 else []
     
     def _pathattack_lp(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
         """
@@ -120,48 +120,21 @@ class PathAttackLPSelector(EdgeSelector):
         costs = nx.get_edge_attributes(G, "cost")
         c = np.array([costs.get(e, 1.0) for e in E])  # Fixed: Added default value
         
-        # Setup optimization
-        zeros = np.zeros(M)
-        ones = np.ones(M)
-        max_length = np.dot(w, xp)  # Length of desired path
-        
-        # Create Gurobi model
-        mod = gp.Model('pathattack_lp')
-        if not self.verbose:
-            mod.setParam('OutputFlag', 0)
-        
-        # Decision variables
-        delta = mod.addMVar(shape=M, vtype=GRB.CONTINUOUS, name="delta")
-        
-        # Constraints
-        mod.addConstr(delta <= ones, "deltaUpper")
-        mod.addConstr(delta >= zeros, "deltaLower")
-        mod.addConstr(xp @ delta == 0, "dontCutDesiredPath")
-        
-        # Objective: minimize cost
-        mod.setObjective(delta @ c, GRB.MINIMIZE)
-        
-        # Iterative constraint generation
-        done = False
+        max_length = np.dot(w, xp)
+        bounds = list(zip(np.zeros(M), 1-xp))
+        constraints = []
         nConst = 0
-        
-        while not done:
-            if self.verbose:
-                print('Optimizing...')
-            
-            mod.optimize()
-            
-            if mod.status != GRB.OPTIMAL:
-                if self.verbose:
-                    print(f"Optimization failed with status {mod.status}")
-                break
-            
-            deltaHat = np.array(delta.X)
-            
-            if self.verbose:
-                print('Finding violating constraints...')
-            
-            # Find new shortest paths that are not sufficiently cut
+        while True:
+            result = linprog(
+                c,
+                A_ub=csr_matrix(constraints) if constraints else None,
+                b_ub=-np.ones(nConst) if nConst else None,
+                bounds=bounds,
+                method="highs",
+            )
+            if not result.success:
+                raise RuntimeError(result.message)
+            deltaHat = result.x
             Gtemp = G.copy()
             
             # Remove edges where delta = 1
@@ -218,7 +191,7 @@ class PathAttackLPSelector(EdgeSelector):
                     print(f'Path {p}: cut={cut:.6f}, length={length:.3f}')
             
             if len(pConst) == 0:
-                done = True
+                break
             else:
                 # Add new constraints
                 for p in pConst:
@@ -233,9 +206,11 @@ class PathAttackLPSelector(EdgeSelector):
                         xHat[ind] = 1
                     
                     nConst += 1
-                    mod.addConstr(xHat @ delta >= 1, f"path_constraint_{nConst}")
+                    constraints.append(-xHat)
         
         # Randomized rounding
+        if not nConst:
+            return []
         cutEdges, entropy, nTries = randomized_rounding(
             G, self.source, self.target, E, deltaHat, nConst, 
             self.desired_path, max_length
@@ -291,7 +266,7 @@ class PathAttackGreedySelector(EdgeSelector):
         
         Args:
             G: Input graph
-            num_edges: Number of edges to select (not used in this algorithm)
+            num_edges: Maximum cut prefix to return
             
         Returns:
             List of selected edges to cut
@@ -305,7 +280,7 @@ class PathAttackGreedySelector(EdgeSelector):
             if not (G.has_edge(*edge) or G.has_edge(edge[1], edge[0])):
                 raise ValueError(f"Edge {edge} from desired path not found in graph")
         
-        return self._pathattack_greedy(G)
+        return self._pathattack_greedy(G)[:max(0,num_edges)] if num_edges>0 else []
     
     def _normalize_edge(self, edge: Tuple[Any, Any]) -> Tuple[Any, Any]:
         """Normalize edge representation for undirected graphs."""

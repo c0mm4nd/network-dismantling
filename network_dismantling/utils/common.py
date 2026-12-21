@@ -177,7 +177,7 @@ def randomized_rounding(
         numTries += 1
         if numTries > 100:
             print("failed after 100 tries, using all edges with nonzero probability")
-            sample = (delta > 0).astype(int)
+            cutEdges = [E[i] for i in np.flatnonzero(delta > 0)]
             break
         else:
             sample = np.zeros(delta.shape)
