@@ -1,0 +1,130 @@
+graph,comparison,unit,measured,published,difference,tolerance,within_tolerance
+foodweb-baydry,AD/MIND,relative AUC (MIND=100),108.42003352407374,108.4,0.0200335241,3% relative,True
+foodweb-baywet,AD/MIND,relative AUC (MIND=100),107.38616664740553,107.4,-0.0138333526,3% relative,True
+maayan-foodweb,AD/MIND,relative AUC (MIND=100),120.16147503435641,120.2,-0.0385249656,3% relative,True
+econ-wm1,AD/MIND,relative AUC (MIND=100),103.4353323382211,103.4,0.0353323382,3% relative,True
+dimacs10-celegansneural,AD/MIND,relative AUC (MIND=100),117.32675239415525,117.3,0.0267523942,3% relative,True
+arenas-meta,AD/MIND,relative AUC (MIND=100),100.57540069233698,100.6,-0.0245993077,3% relative,True
+london_transport_multiplex_aggr,AD/MIND,relative AUC (MIND=100),129.16435994368956,129.2,-0.0356400563,3% relative,True
+librec-filmtrust-trust,AD/MIND,relative AUC (MIND=100),121.8179302711677,122.8,-0.9820697288,3% relative,True
+maayan-figeys,AD/MIND,relative AUC (MIND=100),103.66987273131,103.7,-0.0301272687,3% relative,True
+maayan-vidal,AD/MIND,relative AUC (MIND=100),107.16100746187658,107.2,-0.0389925381,3% relative,True
+maayan-Stelzl,AD/MIND,relative AUC (MIND=100),105.26158235990981,104.9,0.3615823599,3% relative,True
+moreno_propro,AD/MIND,relative AUC (MIND=100),122.10980503692191,124.1,-1.9901949631,3% relative,True
+dimacs10-polblogs,AD/MIND,relative AUC (MIND=100),111.56736765659852,111.5,0.0673676566,3% relative,True
+opsahl-ucsocial,AD/MIND,relative AUC (MIND=100),107.68448058547503,107.7,-0.0155194145,3% relative,True
+librec-filmtrust-trust,Degree,target set (%),23.913,22.77,1.143,2 pp,True
+librec-filmtrust-trust,Betweenness,target set (%),33.8673,33.75,0.1173,2 pp,True
+librec-filmtrust-trust,DomiRank,target set (%),20.2517,22.08,-1.8283,2 pp,True
+librec-filmtrust-trust,NIRM,target set (%),44.508,44.39,0.118,2 pp,True
+librec-filmtrust-trust,DCRSSelector,target set (%),20.3661,19.11,1.2561,2 pp,True
+librec-filmtrust-trust,SPR,target set (%),18.1922,14.3,3.8922,2 pp,False
+librec-filmtrust-trust,GND,target set (%),12.5858,13.42,-0.8342,2 pp,True
+maayan-figeys,Degree,target set (%),17.7758,18.89,-1.1142,2 pp,True
+maayan-figeys,Betweenness,target set (%),18.937,18.89,0.047,2 pp,True
+maayan-figeys,DomiRank,target set (%),10.5851,10.5,0.0851,2 pp,True
+maayan-figeys,NIRM,target set (%),39.5712,39.53,0.0412,2 pp,True
+maayan-figeys,DCRSSelector,target set (%),9.7365,8.93,0.8065,2 pp,True
+maayan-figeys,SPR,target set (%),9.1559,8.71,0.4459,2 pp,True
+maayan-figeys,GND,target set (%),9.2005,11.3,-2.0995,2 pp,False
+FoodWebs_little_rock,TAD@5%,GSCC fraction,0.03260869565217391,0.03260869565217391,0.0,0.02,True
+FoodWebs_little_rock,TAD@10%,GSCC fraction,0.03260869565217391,0.03260869565217391,0.0,0.02,True
+FoodWebs_little_rock,TAD@18%,GSCC fraction,0.010869565217391304,0.010869565217391304,0.0,0.02,True
+FoodWebs_little_rock,TAD@25%,GSCC fraction,0.010869565217391304,0.010869565217391304,0.0,0.02,True
+FoodWebs_Weddel_sea,TAD@5%,GSCC fraction,0.12215320910973085,0.12215320910973085,0.0,0.02,True
+FoodWebs_Weddel_sea,TAD@10%,GSCC fraction,0.020703933747412008,0.020703933747412008,0.0,0.02,True
+FoodWebs_Weddel_sea,TAD@18%,GSCC fraction,0.002070393374741201,0.002070393374741201,0.0,0.02,True
+FoodWebs_Weddel_sea,TAD@25%,GSCC fraction,0.002070393374741201,0.002070393374741201,0.0,0.02,True
+subelj_cora.e,TAD@5%,GSCC fraction,0.0002158335491668825,0.0002158335491668825,0.0,0.02,True
+subelj_cora.e,TAD@10%,GSCC fraction,0.0001295001295001295,0.0001295001295001295,0.0,0.02,True
+subelj_cora.e,TAD@18%,GSCC fraction,0.0001295001295001295,0.0001295001295001295,0.0,0.02,True
+subelj_cora.e,TAD@25%,GSCC fraction,8.6333419666753e-05,8.6333419666753e-05,0.0,0.02,True
+p2p-Gnutella08,TAD@5%,GSCC fraction,0.10982383748611331,0.10982383748611331,0.0,0.02,True
+p2p-Gnutella08,TAD@10%,GSCC fraction,0.0011109347722583717,0.0011109347722583717,0.0,0.02,True
+p2p-Gnutella08,TAD@18%,GSCC fraction,0.00015870496746548166,0.00015870496746548166,0.0,0.02,True
+p2p-Gnutella08,TAD@25%,GSCC fraction,0.00015870496746548166,0.00015870496746548166,0.0,0.02,True
+Wiki-Vote,TAD@5%,GSCC fraction,0.10892480674631061,0.10892480674631061,0.0,0.02,True
+Wiki-Vote,TAD@10%,GSCC fraction,0.0033731553056921995,0.0033731553056921995,0.0,0.02,True
+Wiki-Vote,TAD@18%,GSCC fraction,0.000140548137737175,0.000140548137737175,0.0,0.02,True
+Wiki-Vote,TAD@25%,GSCC fraction,0.000140548137737175,0.000140548137737175,0.0,0.02,True
+p2p-Gnutella06,TAD@5%,GSCC fraction,0.22083285534013997,0.22083285534013997,0.0,0.02,True
+p2p-Gnutella06,TAD@10%,GSCC fraction,0.0037857060915452564,0.0037857060915452564,0.0,0.02,True
+p2p-Gnutella06,TAD@18%,GSCC fraction,0.00011471836641046231,0.00011471836641046231,0.0,0.02,True
+p2p-Gnutella06,TAD@25%,GSCC fraction,0.00011471836641046231,0.00011471836641046231,0.0,0.02,True
+FoodWebs_reef,TAD@5%,GSCC fraction,0.46,0.46,0.0,0.02,True
+FoodWebs_reef,TAD@10%,GSCC fraction,0.14,0.14,0.0,0.02,True
+FoodWebs_reef,TAD@18%,GSCC fraction,0.08,0.08,0.0,0.02,True
+FoodWebs_reef,TAD@25%,GSCC fraction,0.04,0.04,0.0,0.02,True
+out.moreno_blogs_blogs,TAD@5%,GSCC fraction,0.5138888888888888,0.5138888888888888,0.0,0.02,True
+out.moreno_blogs_blogs,TAD@10%,GSCC fraction,0.41911764705882354,0.41911764705882354,0.0,0.02,True
+out.moreno_blogs_blogs,TAD@18%,GSCC fraction,0.10375816993464053,0.10375816993464053,0.0,0.02,True
+out.moreno_blogs_blogs,TAD@25%,GSCC fraction,0.004084967320261438,0.004084967320261438,0.0,0.02,True
+Neural_net_celegans_neural,TAD@5%,GSCC fraction,0.6296296296296297,0.6296296296296297,0.0,0.02,True
+Neural_net_celegans_neural,TAD@10%,GSCC fraction,0.5353535353535354,0.5353535353535354,0.0,0.02,True
+Neural_net_celegans_neural,TAD@18%,GSCC fraction,0.21548821548821548,0.21548821548821548,0.0,0.02,True
+Neural_net_celegans_neural,TAD@25%,GSCC fraction,0.026936026936026935,0.026936026936026935,0.0,0.02,True
+net_green_eggs,TAD@5%,GSCC fraction,0.14,0.14,0.0,0.02,True
+net_green_eggs,TAD@10%,GSCC fraction,0.08,0.04,0.04,0.02,False
+net_green_eggs,TAD@18%,GSCC fraction,0.02,0.02,0.0,0.02,True
+net_green_eggs,TAD@25%,GSCC fraction,0.02,0.02,0.0,0.02,True
+Social-leader2Inter,TAD@5%,GSCC fraction,0.3125,0.3125,0.0,0.02,True
+Social-leader2Inter,TAD@10%,GSCC fraction,0.25,0.25,0.0,0.02,True
+Social-leader2Inter,TAD@18%,GSCC fraction,0.0625,0.0625,0.0,0.02,True
+Social-leader2Inter,TAD@25%,GSCC fraction,0.0625,0.0625,0.0,0.02,True
+Neural_rhesus_brain_1,TAD@5%,GSCC fraction,0.8801652892561983,0.8801652892561983,0.0,0.02,True
+Neural_rhesus_brain_1,TAD@10%,GSCC fraction,0.8057851239669421,0.8057851239669421,0.0,0.02,True
+Neural_rhesus_brain_1,TAD@18%,GSCC fraction,0.6322314049586777,0.6322314049586777,0.0,0.02,True
+Neural_rhesus_brain_1,TAD@25%,GSCC fraction,0.5289256198347108,0.5289256198347108,0.0,0.02,True
+Trade_net_trade_basic,TAD@5%,GSCC fraction,0.8333333333333334,0.8333333333333334,0.0,0.02,True
+Trade_net_trade_basic,TAD@10%,GSCC fraction,0.75,0.75,0.0,0.02,True
+Trade_net_trade_basic,TAD@18%,GSCC fraction,0.625,0.625,0.0,0.02,True
+Trade_net_trade_basic,TAD@25%,GSCC fraction,0.5416666666666666,0.5416666666666666,0.0,0.02,True
+Trade_net_trade_food,TAD@5%,GSCC fraction,0.9583333333333334,0.9583333333333334,0.0,0.02,True
+Trade_net_trade_food,TAD@10%,GSCC fraction,0.875,0.875,0.0,0.02,True
+Trade_net_trade_food,TAD@18%,GSCC fraction,0.75,0.75,0.0,0.02,True
+Trade_net_trade_food,TAD@25%,GSCC fraction,0.625,0.625,0.0,0.02,True
+C.elegans,Betweenness-R,robustness,0.3481390787788094,0.347,0.0011390788,0.02,True
+C.elegans,DomiRank-R,robustness,0.32240474328016416,0.307,0.0154047433,0.02,True
+C.elegans,AMH-R,robustness,0.222573660284098,0.243,-0.0204263397,0.02,False
+C.elegans,MHRL-R,robustness,0.2266435397748529,0.224,0.0026435398,0.02,True
+Jazz,Betweenness-R,robustness,0.39544434241403936,0.393,0.0024443424,0.02,True
+Jazz,DomiRank-R,robustness,0.43153759820426485,0.427,0.0045375982,0.02,True
+Jazz,AMH-R,robustness,0.309942862973166,0.34,-0.030057137,0.02,False
+Jazz,MHRL-R,robustness,0.26782981328435873,0.246,0.0218298133,0.02,False
+David-Copperfield,Betweenness-R,robustness,0.282047193877551,0.278,0.0040471939,0.02,True
+David-Copperfield,DomiRank-R,robustness,0.25167410714285715,0.244,0.0076741071,0.02,True
+David-Copperfield,AMH-R,robustness,0.2220184948979592,0.221,0.0010184949,0.02,True
+David-Copperfield,MHRL-R,robustness,0.22082270408163265,0.21,0.0108227041,0.02,True
+opsahl-powergrid,CoreHD-decycling,vertex fraction,0.10544424205626392,0.1050394656952034,0.0004047764,0.02,True
+opsahl-powergrid,CoreHD-dismantling,vertex fraction,0.06314511232544019,0.06618093503339405,-0.0030358227,0.02,True
+opsahl-powergrid,CI4,vertex fraction,0.1121230520137624,0.09633677393240235,0.0157862781,0.02,True
+opsahl-powergrid,MinSum,vertex fraction,0.0649666059502125,0.074,-0.009033394,0.02,True
+opsahl-powergrid,CEP-fraction,edge fraction,0.10994843797391568,0.103,0.006948438,0.02,True
+opsahl-powergrid,CEP-robustness,robustness,0.01926868071450578,0.022,-0.0027313193,0.02,True
+foodweb-baydry,ExplosiveImmunization/MIND,relative AUC (MIND=100),103.7801283162823,113.8,-10.0198716837,3% relative,False
+foodweb-baydry,GDM/MIND,relative AUC (MIND=100),111.02826426218138,110.6,0.4282642622,3% relative,True
+foodweb-baywet,ExplosiveImmunization/MIND,relative AUC (MIND=100),103.4034438922917,112.0,-8.5965561077,3% relative,False
+foodweb-baywet,GDM/MIND,relative AUC (MIND=100),108.19369004969374,107.8,0.3936900497,3% relative,True
+dimacs10-celegansneural,ExplosiveImmunization/MIND,relative AUC (MIND=100),105.90571569705374,120.3,-14.3942843029,3% relative,False
+dimacs10-celegansneural,GDM/MIND,relative AUC (MIND=100),116.43282821039887,113.8,2.6328282104,3% relative,True
+london_transport_multiplex_aggr,ExplosiveImmunization/MIND,relative AUC (MIND=100),109.35448664209675,112.0,-2.6455133579,3% relative,True
+london_transport_multiplex_aggr,GDM/MIND,relative AUC (MIND=100),95.2594865630091,105.4,-10.140513437,3% relative,False
+librec-filmtrust-trust,ExplosiveImmunization/MIND,relative AUC (MIND=100),97.99882178624347,117.8,-19.8011782138,3% relative,False
+librec-filmtrust-trust,GDM/MIND,relative AUC (MIND=100),112.70864201938699,109.8,2.9086420194,3% relative,True
+maayan-figeys,ExplosiveImmunization/MIND,relative AUC (MIND=100),97.40887257938226,160.5,-63.0911274206,3% relative,False
+maayan-figeys,GDM/MIND,relative AUC (MIND=100),103.76663900802879,103.0,0.766639008,3% relative,True
+dimacs10-polblogs,ExplosiveImmunization/MIND,relative AUC (MIND=100),97.32444453633615,126.2,-28.8755554637,3% relative,False
+dimacs10-polblogs,GDM/MIND,relative AUC (MIND=100),110.23908779130024,109.3,0.9390877913,3% relative,True
+opsahl-ucsocial,ExplosiveImmunization/MIND,relative AUC (MIND=100),95.48544987451864,127.8,-32.3145501255,3% relative,False
+opsahl-ucsocial,GDM/MIND,relative AUC (MIND=100),107.93856807422986,107.8,0.1385680742,3% relative,True
+Karate,"DistanceCriticalNodes(3,5)",pairs,41,41,0,exact,True
+Karate,"DistanceCriticalNodes(3,10)",pairs,6,6,0,exact,True
+Karate,"DistanceCriticalNodes(3,15)",pairs,0,0,0,exact,True
+Karate,"DistanceCriticalNodes(4,5)",pairs,44,44,0,exact,True
+Karate,"DistanceCriticalNodes(4,10)",pairs,6,6,0,exact,True
+Karate,"DistanceCriticalNodes(4,15)",pairs,0,0,0,exact,True
+Karate,"DistanceCriticalNodes(5,5)",pairs,45,45,0,exact,True
+Karate,"DistanceCriticalNodes(5,10)",pairs,6,6,0,exact,True
+Karate,"DistanceCriticalNodes(5,15)",pairs,0,0,0,exact,True
+Karate,GirvanNewman-label-errors,mismatched labels,1,0,1,exact,False
+Path100,FitnessCentrality-label-errors,mismatched labels,0,0,0,exact,True

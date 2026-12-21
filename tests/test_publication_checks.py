@@ -76,3 +76,12 @@ def test_verify_all_grid_models_before_picking_minimum(recordings):
     path.write_text("\n".join(lines))
     with pytest.raises(ValueError, match="Fixed checkpoint"):
         list(check.compare(recordings))
+
+
+def test_publication_report_up_to_date(recordings):
+    from io import StringIO
+    from benchmarks.report import write_report
+
+    report = StringIO()
+    write_report(report, recordings)
+    assert report.getvalue() == (recordings / "published.csv").read_text()
