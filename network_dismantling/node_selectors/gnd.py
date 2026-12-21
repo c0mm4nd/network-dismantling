@@ -1,5 +1,8 @@
 import networkx as nx
 import numpy as np
+from scipy.sparse import diags
+
+from ..utils.common import require_simple_undirected
 from typing import List
 from tqdm import tqdm  # type: ignore
 
@@ -60,183 +63,83 @@ class GND(NodeSelector):
         Returns:
             List of node indices to remove
         """
-        if G.number_of_nodes() == 0:
-            return []
-
-        # Set up node costs (default to unit costs)
-        if self.node_costs is None:
-            costs = {node: 1.0 for node in G.nodes()}
-        else:
-            costs = self.node_costs
-
-        # Create cost matrix W
-        node_list = list(G.nodes())
-        N = len(node_list)
-
-        W = np.diag([costs.get(node, 1.0) for node in node_list])
-
-        # Get adjacency matrix
-        A = nx.adjacency_matrix(G, nodelist=node_list).toarray()
-
-        # Construct cost-weighted network: B = AW + WA - A
-        B = A @ W + W @ A - A
-
-        # Compute node-weighted Laplacian: Lw = DB - B
-        D = np.diag(np.sum(B, axis=1))
-        Lw = D - B
-
-        # Apply power Laplacian operator to find spectral partition
-        # Use power iteration method
-        v = self._power_iteration(Lw, self.power, self.epsilon, self.max_iterations)
-
-        # Create spectral partition based on sign of v
-        partition_1 = [node_list[i] for i in range(N) if v[i] >= 0]
-        partition_2 = [node_list[i] for i in range(N) if v[i] < 0]
-
-        # Fine-tune with weighted vertex cover
-        nodes_to_remove = self._weighted_vertex_cover(
-            G, partition_1, partition_2, costs, num_nodes
-        )
-
-        # Optional reinsertion step (GNDR)
+        require_simple_undirected(G)
+        costs = {v: float((self.node_costs or {}).get(v, 1.0)) for v in G}
+        if any(not np.isfinite(c) or c < 0 for c in costs.values()):
+            raise ValueError("Node costs must be finite and nonnegative")
+        graph = G.copy()
+        removed = []
+        while graph and len(removed) < num_nodes:
+            component = max(nx.connected_components(graph), key=len)
+            if len(component) == 1:
+                break
+            part = graph.subgraph(component)
+            nodes = list(part)
+            a = nx.to_scipy_sparse_array(part, nodelist=nodes, weight=None, dtype=float)
+            w = diags([costs[v] for v in nodes])
+            b = a @ w + w @ a - a
+            laplacian = diags(b.sum(axis=1)) - b
+            vector = self._power_iteration(
+                laplacian, self.power, self.epsilon, self.max_iterations
+            )
+            side = {v for v, x in zip(nodes, vector) if x >= 0}
+            cut = self._weighted_vertex_cover(
+                part, side, component - side, costs, num_nodes - len(removed)
+            )
+            if not cut:
+                raise nx.NetworkXError("Empty cut on a connected component")
+            removed.extend(cut)
+            graph.remove_nodes_from(cut)
         if self.use_reinsertion:
-            nodes_to_remove = self._reinsertion(G, nodes_to_remove, costs)
-
-        # Limit to num_nodes
-        return nodes_to_remove[:num_nodes]
+            return self._reinsertion(G, removed, costs)
+        return removed
 
     def _power_iteration(self, Lw, power, epsilon, max_iterations):
-        """
-        Power iteration method to compute eigenvector.
-
-        Computes eigenvector corresponding to smallest eigenvalue of Lw^power.
-
-        Args:
-            Lw: Node-weighted Laplacian
-            power: Power to raise Laplacian to
-            epsilon: Convergence threshold
-            max_iterations: Maximum iterations
-
-        Returns:
-            Eigenvector v
-        """
-        N = Lw.shape[0]
-
-        # Initialize random vector
-        v = np.random.randn(N)
-        v = v / np.linalg.norm(v)
-
-        # Power iteration
+        """Shift the spectrum and project out the constant mode (Ren et al.)."""
+        n = Lw.shape[0]
+        v = np.random.default_rng(0).normal(size=n)
+        v -= v.mean()
+        v /= np.linalg.norm(v)
+        bound = np.asarray(abs(Lw).sum(axis=1)).max()
         for _ in range(max_iterations):
-            v_old = v
-
-            # Compute Lw^power * v
-            v_new = v
+            previous = v
             for _ in range(power):
-                v_new = Lw @ v_new
-
-            # Normalize
-            norm = np.linalg.norm(v_new)
-            if norm > 0:
-                v = v_new / norm
-            else:
+                candidate = bound * v - Lw @ v
+                candidate -= candidate.mean()
+                norm = np.linalg.norm(candidate)
+                if norm < 1e-14:
+                    return v
+                v = candidate / norm
+            if np.linalg.norm(previous - v) < epsilon:
                 break
-
-            # Check convergence
-            if np.linalg.norm(v - v_old) < epsilon:
-                break
-
         return v
 
-    def _weighted_vertex_cover(self, G, partition_1, partition_2, costs, num_nodes):  # noqa: ARG002
-        """
-        Weighted vertex cover fine-tuning.
+    def _weighted_vertex_cover(self, G, partition_1, partition_2, costs, num_nodes):
+        """Greedy cost per uncovered *crossing* edge on the bipartite cut."""
+        crossing = nx.Graph()
+        crossing.add_nodes_from(G)
+        crossing.add_edges_from(nx.edge_boundary(G, partition_1, partition_2))
+        selected = []
+        while crossing.number_of_edges() and len(selected) < num_nodes:
+            node = min(
+                (v for v in crossing if crossing.degree[v]),
+                key=lambda v: costs[v] / crossing.degree[v],
+            )
+            selected.append(node)
+            crossing.remove_node(node)
+        return selected
 
-        Greedily selects nodes to remove based on cost-to-degree ratio.
-
-        Args:
-            G: Original graph
-            partition_1: First partition from spectral bisection (unused in current implementation)
-            partition_2: Second partition from spectral bisection (unused in current implementation)
-            costs: Node removal costs
-            num_nodes: Target number of nodes to remove
-
-        Returns:
-            List of nodes to remove
-        """
-        G_work = G.copy()
-        nodes_to_remove = []
-
-        # Combine partitions
-        all_nodes = list(G_work.nodes())
-
-        for _ in tqdm(range(num_nodes), desc="GND Weighted Vertex Cover"):
-            if len(all_nodes) == 0:
-                break
-
-            # Compute cost-to-degree ratio for each node
-            best_node = None
-            best_ratio = float("inf")
-
-            for node in all_nodes:
-                if node not in G_work:
-                    continue
-
-                degree = G_work.degree(node)
-                if degree == 0:
-                    continue
-
-                cost = costs.get(node, 1.0)
-                ratio = cost / degree  # Lower is better
-
-                if ratio < best_ratio:
-                    best_ratio = ratio
-                    best_node = node
-
-            if best_node is None:
-                break
-
-            # Remove best node
-            nodes_to_remove.append(best_node)
-            G_work.remove_node(best_node)
-            all_nodes.remove(best_node)
-
-        return nodes_to_remove
-
-    def _reinsertion(self, G, nodes_to_remove, costs):  # noqa: ARG002
-        """
-        Reinsertion step for GNDR variant.
-
-        Tries to reinsert removed nodes if they don't affect dismantling quality.
-
-        Args:
-            G: Original graph
-            nodes_to_remove: Initial set of nodes to remove
-            costs: Node removal costs (unused in current implementation)
-
-        Returns:
-            Refined list of nodes to remove
-        """
-        # Try to reinsert nodes in reverse order
-        final_nodes = list(nodes_to_remove)
-
-        for node in reversed(nodes_to_remove):
-            # Try removing this node from the removal set
-            test_nodes = [n for n in final_nodes if n != node]
-
-            # Check if removing test_nodes still fragments the network sufficiently
-            G_test = G.copy()
-            G_test.remove_nodes_from(test_nodes)
-
-            # If LCC is still small, we can skip removing this node
-            if G_test.number_of_nodes() > 0:
-                lcc_size = len(max(nx.connected_components(G_test), key=len))
-
-                # If LCC is small enough, remove this node from removal list
-                if lcc_size < 0.01 * G.number_of_nodes():
-                    final_nodes.remove(node)
-
-        return final_nodes
+    def _reinsertion(self, G, nodes_to_remove, costs):
+        """Recover expensive vertices without increasing the achieved LCC size."""
+        residual = G.copy()
+        residual.remove_nodes_from(nodes_to_remove)
+        limit = max(map(len, nx.connected_components(residual)), default=0)
+        for v in sorted(nodes_to_remove, key=costs.get, reverse=True):
+            residual.add_node(v)
+            residual.add_edges_from((v, w) for w in G[v] if w in residual)
+            if len(nx.node_connected_component(residual, v)) > limit:
+                residual.remove_node(v)
+        return [v for v in nodes_to_remove if v not in residual]
 
 
 class CoreHD(NodeSelector):

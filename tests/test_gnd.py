@@ -92,11 +92,11 @@ class TestGND:
         def low_degree_cost(G, node):
             """Lower cost for low-degree nodes."""
             max_degree = max(dict(G.degree()).values())
-            return (max_degree - G.degree(node) + 1) / max_degree
+            return 1 + G.degree(node) ** 2 / max_degree
 
         # Compare uniform cost vs heterogeneous cost
         gnd_uniform = GND(use_reinsertion=False)
-        gnd_weighted = GND(use_reinsertion=False, node_cost_function=low_degree_cost)
+        gnd_weighted = GND(use_reinsertion=False, node_costs={v: low_degree_cost(self.ba_graph, v) for v in self.ba_graph})
 
         results = {}
 
@@ -264,3 +264,26 @@ class TestGND:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v', '-s'])
+
+
+@pytest.mark.parametrize("size",[6,10,16])
+def test_shifted_iteration_targets_fiedler_mode(size):
+    laplacian = nx.laplacian_matrix(nx.path_graph(size)).astype(float)
+    v=GND()._power_iteration(laplacian, 2, 1e-10, 2000)
+    eigenvalues=np.linalg.eigvalsh(laplacian.toarray())
+    assert abs(v.sum()) < 1e-10
+    np.testing.assert_allclose(laplacian@v, eigenvalues[1]*v,atol=1e-7)
+    assert set(GND(epsilon=1e-8,max_iterations=2000).select(nx.path_graph(size),1)) <= {size//2-1,size//2}
+
+
+def test_cover_ignores_internal_edges_and_respects_cost():
+    g = nx.barbell_graph(6,0)
+    costs = dict.fromkeys(g,1)
+    costs[5] = 4
+    assert GND()._weighted_vertex_cover(g,set(range(6)),set(range(6,12)),costs,4)==[6]
+    assert GND().select(g,1)[0] in (5,6)
+
+
+def test_reinsert_preserves_largest_component_and_reduces_cost():
+    g=nx.path_graph(9)
+    assert GND()._reinsertion(g,[2,3,5],{2:10,3:1,5:1})==[3,5]
