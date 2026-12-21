@@ -90,12 +90,21 @@ class MIND(NodeSelector):
     for the authors' evaluation rule. Components smaller than this fraction
     of the original graph leave the observation, without counting as removals.
     Selection stops when the largest component falls below the threshold.
+    For the Table 5 datasets, allow_self_loops=True retains loops and maps
+    each to two arcs as in the authors' undirected-to-directed conversion.
     """
 
-    def __init__(self, target_fraction: float = 0.0, device: str = "cpu"):
+    def __init__(
+        self,
+        target_fraction: float = 0.0,
+        device: str = "cpu",
+        *,
+        allow_self_loops: bool = False,
+    ):
         if not 0 <= target_fraction <= 1:
             raise ValueError("target_fraction must lie in [0, 1]")
         self.target_fraction = target_fraction
+        self.allow_self_loops = allow_self_loops
         # All parameters come from the checkpoint. Avoid consuming the caller's RNG.
         with torch.device("meta"):
             policy = _Policy()
@@ -107,7 +116,8 @@ class MIND(NodeSelector):
 
     @torch.inference_mode()
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
-        require_simple_undirected(G)
+        if not self.allow_self_loops or G.is_directed() or G.is_multigraph():
+            require_simple_undirected(G)
         graph = G.copy()
         threshold = self.target_fraction * len(G)
         selected = []
