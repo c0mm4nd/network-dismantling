@@ -128,6 +128,17 @@ def nomination_law(cls):
         )
 
 
+@reference("BruteForce")
+def cycle_bound(cls):
+    for n in range(6, 13):
+        g = nx.cycle_graph(n)
+        cuts = cls(target_size_ratio=0.35).select(g, n)
+        # Each cut can separate one surviving run of at most floor(.35n) vertices.
+        limit = int(0.35 * n)
+        assert len(cuts) == (n + limit) // (limit + 1)
+        assert largest(residual(g, cuts)) <= limit
+
+
 @pytest.mark.parametrize("name", sorted(CHECKS))
 def test_independent_reference(name):
     CHECKS[name](selectors()[name])
