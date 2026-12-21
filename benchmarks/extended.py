@@ -213,3 +213,7 @@ def compare(root, read, auc):
     from . import shapley
 
     yield from shapley.comparisons(root, read, expect)
+
+    from . import forests
+
+    yield from forests.comparisons(root, read, expect)
