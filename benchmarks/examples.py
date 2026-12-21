@@ -45,3 +45,27 @@ def compare():
     (cut,) = node.CollapsedCore(3).select(g, 1)
     g.remove_node(cut)
     yield "Zhang2017-Ex2", "CollapsedCore-vertices", len(nx.k_core(g, 3)), 7
+
+    # Zhang et al., TKDE Fig. 5, Example 5. The four weak edges have support two.
+    g = adjacency(
+        [
+            [2, 3, 4, 5, 7],
+            [3, 5, 6],
+            [4, 5, 6, 7],
+            [6, 7],
+            [6, 7, 8, 9],
+            [7, 8, 9],
+            [8, 9],
+            [9],
+            [],
+        ]
+    )
+    weak = {e for e in g.edges if len(set(g[e[0]]) & set(g[e[1]])) == 2}
+    if weak != {(1, 2), (2, 6), (1, 4), (4, 6)} or len(nx.k_truss(g, 4)) != 9:
+        raise ValueError("Unexpected truss illustration")
+    (cut,) = node.CollapsedTruss(4).select(g, 1)
+    g.remove_node(cut)
+    survivors = set(nx.k_truss(g, 4))
+    yield "Zhang2020-Ex5", "CollapsedTruss-label-errors", len(
+        survivors ^ {5, 6, 7, 8, 9}
+    ) + int(cut != 3), 0
