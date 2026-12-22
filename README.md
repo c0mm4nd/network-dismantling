@@ -101,7 +101,7 @@ For networks with geographic coordinates (`pos` attribute):
 - **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core.
 - **GirvanNewman** recalculates edge betweenness after each cut.
-- **BPDH / BPDH_Accurate** (2024): k-core and higher-order structure elimination
+- **BPDH** (2024) uses belief propagation to remove edges. The local [BPDH_Accurate](docs/experiments.md#bpdh_accurate-forest-target) variant removes the minimum number of edges needed to leave a forest.
 - **SHEAR** learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
 - **PathAttack**: Optimal path-based cutting
 
@@ -151,7 +151,7 @@ These are starting points for experiments. Runtime depends on graph density and 
 - **Directed connectivity** — use TAD and measure the largest strongly connected component.
 - **Cost constraints**: GND with custom `node_costs`, GA-SNDHC (spatial)
 - **Information flow disruption**: EntanglementCentrality
-- **Higher-order structures (cliques)**: BPDH, BPDH_Accurate
+- **Eliminating the 2-core** with edge removals uses BPDH or BPDH_Accurate.
 - **Spatial networks**: GA-SNDHC, RegionCentralityRSD
 
 ## Spatial Networks Example

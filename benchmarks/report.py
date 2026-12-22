@@ -9,6 +9,8 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric == "BPDH_Accurate-forest-cost":
+        return "forest cuts", "exact"
     if metric == "NetShield-radius":
         return "spectral radius", "no excess"
     if metric == "StrongPairGreedy-pairs":
@@ -118,7 +120,7 @@ def evidence(metric):
         return "publication or release"
     if name == "NetShield":
         return "independent implementation"
-    if name == "StrongPairGreedy":
+    if name == "StrongPairGreedy" or metric == "BPDH_Accurate-forest-cost":
         return "certified from published bound"
     if name == "SHEARSelector":
         return "inventors' patent"

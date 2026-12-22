@@ -30,6 +30,10 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### BPDH_Accurate forest target
+
+For an undirected graph with n vertices, m edges and c components, the [cyclomatic number](https://eprints.whiterose.ac.uk/id/eprint/204184/1/Distance_based_graph_covering_problems_and_cyclomatic_number.pdf#page=4) is m − n + c. Every forest on the surviving vertices has at most n − c edges. Removing non-bridges until no cycle remains attains that lower bound and empties the 2-core. The [live comparison](../benchmarks/cycle_rank.py) checks feasibility and equality on four real graphs, a grid, a disconnected graph with isolates and six seeded synthetic graphs. The [tests](../tests/test_cycle_rank.py) also replay all 4,319 forest cuts on Email in the original order. This certificate covers the local selector’s zero 2-core objective. The separate Email component-size target still uses BPDH as a proxy.
+
 ### CoreGDM on cyclic graphs
 
 The [runner](../benchmarks/core_gdm.py) uses three pinned files from the [authors’ release](https://github.com/NetworkDismantling/review/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/CoreGDM). It runs their GAT, attention layer and tree breaker, adapting imports for dense edge indices and inference only. We use one released checkpoint. A local NetworkX driver replaces graph-tool and the training grid. It computes features, peels the 2-core and restricts static rankings to its largest component. We stop at an LCC of at most ⌈0.1N⌉.

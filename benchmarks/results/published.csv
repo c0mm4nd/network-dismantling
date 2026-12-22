@@ -393,3 +393,15 @@ Medya-Fig3-b2,GreedyCoreCut-vertices,residual vertices,0,0,0,no excess,lower,0,T
 Karate-bidirected-b5,StrongPairGreedy-pairs,mutually reachable pairs,45,45,0,exact,exact,45,True,certified from published bound
 Karate-bidirected-b10,StrongPairGreedy-pairs,mutually reachable pairs,6,6,0,exact,exact,6,True,certified from published bound
 Karate-bidirected-b15,StrongPairGreedy-pairs,mutually reachable pairs,0,0,0,exact,exact,0,True,certified from published bound
+Karate,BPDH_Accurate-forest-cost,forest cuts,45,45,0,exact,exact,45,True,certified from published bound
+Florentine,BPDH_Accurate-forest-cost,forest cuts,6,6,0,exact,exact,6,True,certified from published bound
+LesMis,BPDH_Accurate-forest-cost,forest cuts,178,178,0,exact,exact,178,True,certified from published bound
+Davis,BPDH_Accurate-forest-cost,forest cuts,58,58,0,exact,exact,58,True,certified from published bound
+Grid20,BPDH_Accurate-forest-cost,forest cuts,361,361,0,exact,exact,361,True,certified from published bound
+Mixed,BPDH_Accurate-forest-cost,forest cuts,37,37,0,exact,exact,37,True,certified from published bound
+BA256-0,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,certified from published bound
+ER256-0,BPDH_Accurate-forest-cost,forest cuts,516,516,0,exact,exact,516,True,certified from published bound
+BA256-1,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,certified from published bound
+ER256-1,BPDH_Accurate-forest-cost,forest cuts,512,512,0,exact,exact,512,True,certified from published bound
+BA256-2,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,certified from published bound
+ER256-2,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,certified from published bound

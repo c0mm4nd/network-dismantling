@@ -9,14 +9,14 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
 | Independent implementation of the same method | 1 | 20/20 |
-| Optima certified using a published lower bound | 1 | 3/3 |
+| Optima certified using a published lower bound | 2 | 15/15 |
 | Published vertex labels | 0 | 2/2 |
 | Author modules with local driver | 1 | 10/10 |
 | Author code for one stage | 0 | 12/12 |
 | Worked examples | 0 | 6/6 |
-| Target borrowed from another method | 3 | 22/23 |
+| Target borrowed from another method | 2 | 22/23 |
 
-All **57 selectors** have an external reference. **50** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **54** including CoreGDM with the authors’ GAT and tree splitter under a local driver. BruteForce, BPDH_Accurate and MultiscaleEntanglementCentrality use targets from other methods. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have an external reference. **50** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **55** including CoreGDM with the authors’ modules under a local driver and certified forest optima for BPDH_Accurate. BruteForce and MultiscaleEntanglementCentrality use targets from other methods. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
 Selectors with multiple sources count once under their strongest evidence. For example, GirvanNewman contributes a label check and 15 figure estimates. A method can miss targets even when it has an external reference.
 
@@ -58,6 +58,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [CoreGDM on ten cyclic networks](../benchmarks/results/core_gdm.csv) | Complete removal sequence to at most ⌈0.1N⌉ vertices in the LCC | Same sequence | 10/10 |
 | [CoreGDM tree stage and BruteForce](../benchmarks/results/forests.csv) | Cuts before the tree threshold | No excess | 9/9 |
 | [DisintegrationCircleModel](../benchmarks/results/chicago.csv) | LCC fractions on Chicago Sketch | 0.02 absolute | 4/4 |
+| [BPDH_Accurate](../benchmarks/cycle_rank.py) | Minimum edge cuts for a forest on 12 graphs | Exact | 12/12 |
 | [BPDH and its local variant](../benchmarks/results/email_cores.csv) | Fractions to reach a forest and the final size bound | 0.02 absolute | 2/4 |
 | [GreedyCoreCut](../benchmarks/results/enron.csv) | Percentage of Enron 5-core vertices lost at four budgets | No shortfall | 4/4 |
 | [CollapsedCore and CollapsedTruss](../benchmarks/results/facebook.csv) | Fraction of the initial core or truss lost as followers on Facebook | 2 percentage points | 2/2 |
@@ -69,9 +70,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **383/394** meet the selected targets, including **341/351** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **395/406** meet the selected targets, including **353/363** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **394/394**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **406/406**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |

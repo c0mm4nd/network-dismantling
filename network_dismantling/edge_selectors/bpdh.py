@@ -10,6 +10,8 @@ This algorithm targets higher-order structures (k-cliques, k-cavities, k-plex, e
 by removing edges, transforming the network into a forest.
 """
 
+from heapq import heapify, heappop, heappush
+
 import networkx as nx
 import numpy as np
 from typing import List, Tuple
@@ -183,25 +185,60 @@ class BPDH_Accurate(EdgeSelector):
         """
         require_simple_undirected(G)
         graph = G.copy()
+        if self.target_k == 2 and self.dismantling_targets == {2: 0.0}:
+            return self._forest_cuts(graph, num_edges)
         removed = []
         for _ in range(min(num_edges, graph.number_of_edges())):
             if self._check_targets_met(graph):
                 break
-            if self.target_k == 2 and self.dismantling_targets == {2: 0.0}:
-                # Only a non-bridge decreases cycle rank. Prefer cycles with
-                # low-degree endpoints to trigger additional core peeling.
-                bridges = {frozenset(e) for e in nx.bridges(graph)}
-                candidates = (e for e in graph.edges if frozenset(e) not in bridges)
-                edge = min(candidates, key=lambda e: sum(graph.degree[v] for v in e))
-            else:
 
-                def gain(edge):
-                    trial = nx.restricted_view(graph, [], [edge])
-                    return self._compute_kcore_reduction(graph, trial)
+            def gain(edge):
+                trial = nx.restricted_view(graph, [], [edge])
+                return self._compute_kcore_reduction(graph, trial)
 
-                edge = max(graph.edges, key=gain)
+            edge = max(graph.edges, key=gain)
             removed.append(edge)
             graph.remove_edge(*edge)
+        return removed
+
+    @staticmethod
+    def _forest_cuts(graph, budget):
+        """Cut non-bridges by increasing endpoint degree sum, then edge order."""
+        goal = min(
+            budget, graph.size() - len(graph) + nx.number_connected_components(graph)
+        )
+        if goal <= 0:
+            return []
+        edges = list(graph.edges)
+        rank = {frozenset(edge): i for i, edge in enumerate(edges)}
+        degree = dict(graph.degree)
+        queue = [(degree[u] + degree[v], i) for i, (u, v) in enumerate(edges)]
+        heapify(queue)
+        removed = []
+        bridges = set()
+        while len(removed) < goal:
+            score, i = heappop(queue)
+            u, v = edges[i]
+            if (
+                i in bridges
+                or score != degree[u] + degree[v]
+                or not graph.has_edge(u, v)
+            ):
+                continue
+            graph.remove_edge(u, v)
+            if not nx.has_path(graph, u, v):
+                # Once an edge is a bridge, later deletions cannot put it
+                # back on a cycle. It is never a candidate again.
+                graph.add_edge(u, v)
+                bridges.add(i)
+                continue
+            removed.append((u, v))
+            for x in (u, v):
+                degree[x] -= 1
+                for y in graph[x]:
+                    j = rank[frozenset((x, y))]
+                    if j not in bridges:
+                        heappush(queue, (degree[x] + degree[y], j))
         return removed
 
     def _check_targets_met(self, G: nx.Graph) -> bool:

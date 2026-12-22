@@ -202,6 +202,7 @@ def compare(root, read, auc):
         core_gdm,
         examples,
         strong_pairs,
+        cycle_rank,
     )
 
     for experiment in (
@@ -234,3 +235,4 @@ def compare(root, read, auc):
         yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()
     yield from strong_pairs.compare()
+    yield from cycle_rank.compare()
