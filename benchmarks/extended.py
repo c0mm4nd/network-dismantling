@@ -205,6 +205,7 @@ def compare(root, read, auc):
         cycle_rank,
         component_order,
         multiscale,
+        wu,
     )
 
     for experiment in (
@@ -240,3 +241,4 @@ def compare(root, read, auc):
     yield from cycle_rank.compare()
     yield from component_order.compare()
     yield from multiscale.compare()
+    yield from wu.comparisons(root, read, expect)

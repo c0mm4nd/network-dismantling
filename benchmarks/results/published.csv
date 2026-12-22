@@ -455,3 +455,8 @@ ER20-2-static-tau5,MultiscaleEntanglementCentrality-replay-ARI,mean residual ARI
 ER20-2-adaptive-tau5,MultiscaleEntanglementCentrality-replay-ARI,mean residual ARI,0.6438792236,0.6438792236,0.0,1e-9 absolute,lower,0.6438792246,True,independent numerical replay
 ER20-2-static-tau30,MultiscaleEntanglementCentrality-replay-ARI,mean residual ARI,0.7276197844,0.7276197844,0.0,1e-9 absolute,lower,0.7276197853999999,True,independent numerical replay
 ER20-2-adaptive-tau30,MultiscaleEntanglementCentrality-replay-ARI,mean residual ARI,0.650459389,0.650459389,0.0,1e-9 absolute,lower,0.65045939,True,independent numerical replay
+Airports-Brazil,MHRL-R,robustness,0.1721927626595187,0.17,0.0021927627,0.02,lower,0.19,True,publication or release
+Fat200,MHRL-R,robustness,0.144825,0.138,0.006825,0.02,lower,0.158,True,publication or release
+Ce-Gt,MHRL-R,robustness,0.0709523092968592,0.074,-0.0030476907,0.02,lower,0.094,True,publication or release
+Email-univ,MHRL-R,robustness,0.20843132565598055,0.21,-0.0015686743,0.02,lower,0.22999999999999998,True,publication or release
+USAir97,MHRL-R,robustness,0.09227572942371898,0.085,0.0072757294,0.02,lower,0.10500000000000001,True,publication or release

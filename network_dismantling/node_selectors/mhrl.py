@@ -5,6 +5,7 @@ import networkx as nx
 
 from .node_selector import NodeSelector
 from ..utils.common import require_simple_undirected
+from ..utils.removal_curve import refine_prefixes
 
 
 def _objective(graph):
@@ -39,10 +40,22 @@ def _objective(graph):
     return nodes, evaluate
 
 
+def _refine(graph, order):
+    """Stop when no adjacent exchange strictly reduces its affected LCC."""
+    while len(order) > 1:
+        candidate = refine_prefixes(graph, order, len(order))
+        if candidate == order:
+            break
+        # Each change decreases the integer area under the removal curve.
+        order = candidate
+    return order
+
+
 class _Search(NodeSelector):
     action_space = ("swap", "shift", "reverse")
 
-    def __init__(self, max_iterations, random_state):
+    def __init__(self, max_iterations, random_state, refine=False):
+        self.refine = refine
         self.max_iterations = max_iterations
         self.random_state = random_state
         self._rng = random.Random(random_state)
@@ -78,11 +91,19 @@ class _Search(NodeSelector):
             self._observe(action, value, score)
             if score < value:
                 current, value = proposal, score
-        return [nodes[i] for i in current[:num_nodes]]
+        order = [nodes[i] for i in current]
+        if self.refine:
+            order = _refine(G, order)
+        return order[:num_nodes]
 
 
 class MHRL(_Search):
-    """Q-learning over three sequence operators. State uses the last proposal."""
+    """Q-learning over sequence operators. State uses the last proposal.
+
+    For the Table 6 ablations, pass a nonempty subset of ("swap", "shift",
+    "reverse") as operators. Action IDs are stable across all subsets.
+    Set refine=True for optional adjacent exchanges after the search.
+    """
 
     def __init__(
         self,
@@ -92,19 +113,33 @@ class MHRL(_Search):
         epsilon=0.3,
         random_state=None,
         sigma=0.7,
+        *,
+        operators=None,
+        refine=False,
     ):
-        super().__init__(max_iterations, random_state)
+        super().__init__(max_iterations, random_state, refine)
+        names = self.action_space if operators is None else tuple(operators)
+        if (
+            not names
+            or len(set(names)) != len(names)
+            or not set(names) <= set(self.action_space)
+        ):
+            raise ValueError("Expected distinct operators from swap, shift, reverse")
+        self._actions = tuple(
+            i for i, name in enumerate(self.action_space) if name in names
+        )
+        self.action_space = tuple(self.action_space[i] for i in self._actions)
         self.alpha, self.gamma, self.epsilon, self.sigma = alpha, gamma, epsilon, sigma
         self._reset()
 
     def _reset(self):
         self.state = 2
-        self.Q_table = {s: dict.fromkeys(range(3), 0.0) for s in range(3)}
+        self.Q_table = {s: dict.fromkeys(self._actions, 0.0) for s in range(3)}
 
     def _choose(self):
         values = self.Q_table[self.state]
         if self._rng.random() < self.epsilon:
-            return self._rng.randrange(3)
+            return self._rng.choice(self._actions)
         best = max(values.values())
         return self._rng.choice([a for a in values if values[a] == best])
 

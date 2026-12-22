@@ -52,6 +52,7 @@ def test_tad_rejects_altered_reference(recordings):
     [
         "cep",
         "schneider",
+        "wu_mhrl",
         "corehd",
         "grid",
         "baselines",
@@ -189,6 +190,7 @@ def test_no_regression_even_inside_paper_tolerance():
         ("transport", "sizes", "74 75 66"),
         ("geometry", "sizes", "1898 1799"),
         ("blogs", "largest", "1224"),
+        ("wu_mhrl", "lcc", "0"),
         ("blog_flow", "ri", "nan"),
         ("core_gdm", "scores", "0:nan"),
         ("core_gdm", "core_steps", "0"),

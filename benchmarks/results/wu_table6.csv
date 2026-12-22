@@ -1,0 +1,57 @@
+graph,rule,operators,median_R,table6,meets_target
+C.elegans,1,reverse,0.26405468829711254,0.272,True
+C.elegans,2,shift,0.21181512090603,0.211,True
+C.elegans,3,swap,0.25291070072214855,0.256,True
+C.elegans,4,swap reverse,0.257354691698126,0.26,True
+C.elegans,5,swap shift,0.21648584611547575,0.216,True
+C.elegans,6,shift reverse,0.21246131347141448,0.212,True
+C.elegans,7,swap shift reverse,0.2266435397748529,0.212,True
+Airports-Brazil,1,reverse,0.1852456150573976,0.176,True
+Airports-Brazil,2,shift,0.1718431326845755,0.17,True
+Airports-Brazil,3,swap,0.1769710389837422,0.181,True
+Airports-Brazil,4,swap reverse,0.17930190548336344,0.182,True
+Airports-Brazil,5,swap shift,0.17563079074645999,0.171,True
+Airports-Brazil,6,shift reverse,0.17032806945982168,0.171,True
+Airports-Brazil,7,swap shift reverse,0.1721927626595187,0.168,True
+Jazz,1,reverse,0.33664932149780635,0.334,True
+Jazz,2,shift,0.30976430976430974,0.32,True
+Jazz,3,swap,0.3138710335680033,0.294,True
+Jazz,4,swap reverse,0.3159626568717478,0.307,True
+Jazz,5,swap shift,0.2808641975308642,0.293,True
+Jazz,6,shift reverse,0.317722681359045,0.277,False
+Jazz,7,swap shift reverse,0.26782981328435873,0.246,False
+Fat200,1,reverse,0.200175,0.189,True
+Fat200,2,shift,0.1558,0.154,True
+Fat200,3,swap,0.21495,0.214,True
+Fat200,4,swap reverse,0.206125,0.166,False
+Fat200,5,swap shift,0.15095,0.156,True
+Fat200,6,shift reverse,0.143975,0.134,True
+Fat200,7,swap shift reverse,0.144825,0.138,True
+David-Copperfield,1,reverse,0.23142538265306123,0.244,True
+David-Copperfield,2,shift,0.22010522959183673,0.217,True
+David-Copperfield,3,swap,0.22337372448979592,0.221,True
+David-Copperfield,4,swap reverse,0.22448979591836735,0.217,True
+David-Copperfield,5,swap shift,0.2183514030612245,0.216,True
+David-Copperfield,6,shift reverse,0.22074298469387754,0.222,True
+David-Copperfield,7,swap shift reverse,0.22082270408163265,0.21,True
+Ce-Gt,1,reverse,0.08388810767897635,0.084,True
+Ce-Gt,2,shift,0.07125585691232403,0.071,True
+Ce-Gt,3,swap,0.08145583511916189,0.078,True
+Ce-Gt,4,swap reverse,0.08073588244145682,0.081,True
+Ce-Gt,5,swap shift,0.07261922675785203,0.071,True
+Ce-Gt,6,shift reverse,0.07180587481385008,0.071,True
+Ce-Gt,7,swap shift reverse,0.0709523092968592,0.072,True
+Email-univ,1,reverse,0.23952920060855862,0.237,True
+Email-univ,2,shift,0.2077559284219153,0.206,True
+Email-univ,3,swap,0.2231319268140492,0.222,True
+Email-univ,4,swap reverse,0.2244032627840544,0.223,True
+Email-univ,5,swap shift,0.20834953014320448,0.2,True
+Email-univ,6,shift reverse,0.20808934251208822,0.206,True
+Email-univ,7,swap shift reverse,0.20843132565598055,0.208,True
+USAir97,1,reverse,0.10575736681666424,0.102,True
+USAir97,2,shift,0.08470024677021339,0.086,True
+USAir97,3,swap,0.09395412977210045,0.09,True
+USAir97,4,swap reverse,0.09653070111772391,0.094,True
+USAir97,5,swap shift,0.08714980403541879,0.095,True
+USAir97,6,shift reverse,0.0871044418638409,0.082,True
+USAir97,7,swap shift reverse,0.09227572942371898,0.085,True

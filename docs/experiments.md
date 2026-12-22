@@ -30,6 +30,25 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### Wu empirical networks
+
+[Wu et al., Tables 2 and 5](https://doi.org/10.1088/2632-072X/adfff1) report nine empirical networks. The [additional graphs](../benchmarks/wu.py) come from [struc2vec](https://github.com/leoribeiro/struc2vec/tree/77b4cc63e79a37b1496f340c7772d932038417ec/graph), [DIMACS](https://networkrepository.com/c_fat200_1.php), [Ce-Gt](https://networkrepository.com/bio-CE-GT.php), [Email](https://deim.urv.cat/~alexandre.arenas/data/xarxes/email.zip) and the bundled USAir97 dataset. We remove 71 loops from Airports-Brazil and retain the largest component of Ce-Gt. The [tests](../tests/test_wu.py) check all five graphs against Table 2 for vertex count, edge count, diameter, mean clustering and mean path length. We could not verify a copy of the 154-vertex, 206-edge Fiber network.
+
+We take the median Schneider R over seeds 0–2 after 4,000 proposals. The optional [refinement](../benchmarks/results/wu_mhrl_refined.csv) sweeps backward until no adjacent exchange strictly improves the one affected prefix. Every accepted exchange strictly decreases the integer sum of component sizes. Search and refinement use the whole permutation even when the caller requests a short prefix. Refinement adds work after the 4,000 proposals and is disabled by default.
+
+| Network | MHRL Table 5 | MHRL | With refinement |
+| --- | ---: | ---: | ---: |
+| C. elegans | .224 | .22664 | .22336 |
+| Jazz | .246 | .26783 | .26482 |
+| David Copperfield | .210 | .22082 | .22003 |
+| Airports-Brazil | .170 | .17219 | .17004 |
+| Fat200 | .138 | .14483 | .14397 |
+| Ce-Gt | .074 | .07095 | .06630 |
+| Email-univ | .210 | .20843 | .20351 |
+| USAir97 | .085 | .09228 | .08309 |
+
+[Table 6 ablations](../benchmarks/mhrl_operators.py) restrict both exploration and the Q-learning update to enabled operators. For example, `MHRL(operators=("shift", "reverse"))` applies Rule 6. We use the same seeds for all seven rules and retain the targets as printed even where Tables 5 and 6 differ. [**53 of 56** medians](../benchmarks/results/wu_table6.csv) meet the 0.02 limit. Jazz misses for Rule 6 (.31772 vs .277) and Rule 7 (.26783 vs .246). Fat200 misses for Rule 4 (.20613 vs .166). The full policy reproduces the scores of all 24 Table 5 runs.
+
 ### Multiscale entropy and information flow
 
 [Ghavasieh et al.](https://doi.org/10.1103/PhysRevResearch.5.013084) evaluate individual diffusion times. Our local extension sums the signed entropy gains over several times. The [independent calculation](../benchmarks/multiscale.py) forms the dense heat kernel with a matrix exponential and computes entropy from the singular values of the trace-normalized kernel. The selector uses Laplacian eigenvalues instead. Ranking retains detached vertices. Equation 2 measures off-diagonal flow per surviving vertex after deletion.
