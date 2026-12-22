@@ -126,7 +126,7 @@ MultiplexHDA(second_layer) implements the adaptive degree-product variant in Sup
 
 [Zhang et al. (2020)](https://doi.org/10.1109/tkde.2018.2880976) · [Implementation](../network_dismantling/node_selectors/collapsed_truss.py) · [Tests](../tests/test_collapsed_truss.py)
 
-This greedy reference counts vertices lost from the k-truss after each trial deletion. It enumerates all candidates without the accelerated pruning of the TKDE implementation.
+The selector tests vertices opposite minimum-support edges, updates triangle support locally and skips followers of earlier candidates. It counts vertices lost from the current k-truss, with only explicit cuts consuming budget. Set `paper_order=True` to visit vertices opposite more minimum-support edges first. The default resolves ties in initial truss order.
 
 ### NIRM
 
