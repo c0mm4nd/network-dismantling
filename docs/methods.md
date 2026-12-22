@@ -152,7 +152,7 @@ This is the Laplacian eigenmap variant for bond percolation. Each split groups n
 
 [Musciotto et al. (2023)](https://doi.org/10.1038/s41598-023-40867-2) · [Implementation](../network_dismantling/node_selectors/community_bridge.py) · [Tests](../tests/test_community_bridge.py)
 
-Use the highest external degree within the largest community. The detector runs again after each removal and stops below community size three or when no edges remain. The default is seeded Louvain. Pass a partition function to use another detector such as Leiden.
+With `global_ranking=True` the published rule considers every vertex, breaking external degree ties by total degree and stopping at three remaining vertices. The benchmark supplies modularity Leiden. The default preserves the preprint rule within the largest community. In this default mode the detector runs again after each removal and stops below community size three or when no edges remain. The default is seeded Louvain. Pass a partition function to use another detector such as Leiden.
 
 ### DistanceCriticalNodes
 

@@ -10,22 +10,31 @@ from .node_selector import NodeSelector
 
 
 class CommunityBridge(NodeSelector):
-    """Maximize external degree inside a largest community after each repartition."""
+    """Repartition and rank by external degree after every deletion.
+
+    Set global_ranking=True for the published code's graph-wide ranking.
+    The default preserves the preprint's largest-community restriction.
+    """
 
     def __init__(
         self,
         partition: Callable[[nx.Graph], Iterable[set]] | None = None,
         seed: int = 0,
+        *,
+        global_ranking: bool = False,
     ):
         self.partition = partition
         self.seed = seed
+        self.global_ranking = global_ranking
 
     def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
         require_simple_undirected(G)
         graph = G.copy()
         selected = []
         for _ in range(num_nodes):
-            if not graph.number_of_edges():
+            if self.global_ranking and len(graph) <= 3:
+                break
+            if not self.global_ranking and not graph.number_of_edges():
                 break
             groups = (
                 list(self.partition(graph))
@@ -36,13 +45,23 @@ class CommunityBridge(NodeSelector):
             )
             if not nx.community.is_partition(graph, groups):
                 raise ValueError("Expected a partition of the residual graph")
-            largest = max(groups, key=len)
-            if len(largest) < 3:
-                break
-            node = max(
-                (v for v in graph if v in largest),
-                key=lambda v: sum(w not in largest for w in graph[v]),
-            )
+            if self.global_ranking:
+                membership = {v: c for c in groups for v in c}
+
+                def priority(v):
+                    degree = len(graph[v])
+                    internal = sum(u in membership[v] for u in graph[v])
+                    return degree - internal, degree, internal
+
+                node = max(graph, key=priority)
+            else:
+                largest = max(groups, key=len)
+                if len(largest) < 3:
+                    break
+                node = max(
+                    (v for v in graph if v in largest),
+                    key=lambda v: sum(w not in largest for w in graph[v]),
+                )
             selected.append(node)
             graph.remove_node(node)
         return selected

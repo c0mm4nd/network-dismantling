@@ -60,7 +60,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **MIND** (AAAI 2026) learns node removal sequences from graph structure without handcrafted features.
 - **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This CPU adaptation trains on the input graph.
 - **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
-- **CommunityBridge** (2023) recomputes communities and ranks external links in the largest one.
+- **CommunityBridge** (2023) recomputes communities and ranks external links globally or within the largest community.
 - **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
 - **EntanglementCentrality** (2023): Physics-based functional dismantling
 - **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness.

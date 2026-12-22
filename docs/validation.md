@@ -40,7 +40,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [FINDER](../benchmarks/results/finder.csv) | Lower of two AUCs divided by MIND AUC on four graphs | 3% relative | 4/4 |
 | [DNE and DNE_MF](../benchmarks/results/blogs.csv) | Weak-component robustness on BG against the DNE reference | 0.02 absolute | 2/2 |
 | [WeakNeighbor](../benchmarks/results/regular.csv) | Mean fraction to empty each regular graph’s k-core | 0.02 absolute | 15/15 |
-| [CommunityBridge](../benchmarks/results/communities.csv) | Peak of the second component across 100 Leiden trials per graph | 0.02 absolute | 3/5 |
+| [CommunityBridge](../benchmarks/results/communities.csv) | Peak of the second component across 100 Leiden trials per graph | 0.02 absolute | 5/5 |
 | [Four PATHATTACK selectors](../benchmarks/results/routes.csv) | Cost for the same unique shortest path as the authors’ code | No excess | 40/40 |
 | [RSD and RSE](../benchmarks/results/roads.csv) | Residual LCC fraction on Minnesota | 0.02 absolute | 2/2 |
 | [APTA and Laplacian](../benchmarks/results/grid_curves.csv) | Grid LCC fractions at fixed budgets | 0.02 absolute | 12/12 |
@@ -190,7 +190,7 @@ for method in BPDH BPDH_Accurate
 do
     python -m benchmarks.email_cores "$out/cache" "$method" >> "$out/email_cores.csv"
 done
-uv pip install --target "$out/extra" igraph==0.11.9 texttable==1.7.6
+uv pip install --target "$out/extra" igraph==0.11.9 texttable==1.7.6 leidenalg==0.10.2
 PYTHONPATH="$PWD:$out/extra" python -m benchmarks.communities > "$out/communities.csv"
 # Frozen implementation outputs. The report reruns local implementations against these.
 for module in routes tiles forests shield

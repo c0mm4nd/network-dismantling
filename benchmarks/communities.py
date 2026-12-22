@@ -27,19 +27,22 @@ def peak(g, order):
 
 def run(case):
     import igraph as ig
+    import leidenalg as la
 
     links, seed = case
     g = nx.barabasi_albert_graph(N, links, seed=0)
-    ig.set_random_number_generator(random.Random(seed))
+    rng = random.Random(seed)
 
     def leiden(h):
         names = list(h)
         ids = dict(zip(names, range(len(h))))
         z = ig.Graph(len(h), [(ids[u], ids[v]) for u, v in h.edges])
-        parts = z.community_leiden(objective_function="modularity", n_iterations=2)
+        parts = la.find_partition(
+            z, la.ModularityVertexPartition, seed=rng.randrange(2**31)
+        )
         return [{names[i] for i in c} for c in parts]
 
-    order = CommunityBridge(leiden).select(g, len(g))
+    order = CommunityBridge(leiden, global_ranking=True).select(g, len(g))
     return links, seed, len(order), *peak(g, order)
 
 
@@ -58,7 +61,7 @@ def comparisons(root, read, expect):
     for d, ref in TABLE.items():
         samples = [rows[str(d), str(i)] for i in range(RUNS)]
         if not all(
-            0 < int(r["peak"]) <= int(r["actions"]) < N
+            0 < int(r["peak"]) <= int(r["actions"]) == N - 3
             and 1 <= int(r["second"]) <= (N - int(r["peak"])) // 2
             for r in samples
         ):

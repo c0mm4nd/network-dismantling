@@ -80,7 +80,7 @@ The selection includes major AI, data mining and web conferences, multidisciplin
 | Knowledge-Based Systems | [Searching High-value Edges Attack sequence through deep Reinforcement learning](https://doi.org/10.1016/j.knosys.2023.110562) | [`SHEARSelector`](../network_dismantling/edge_selectors/shear.py) |
 | Physical Review Research | [Dismantling the information flow in complex interconnected systems](https://doi.org/10.1103/PhysRevResearch.5.013084) | [`EntanglementCentrality`](../network_dismantling/node_selectors/entanglement.py) |
 | Physical Review Research | [Embedding-aided network dismantling](https://doi.org/10.1103/physrevresearch.5.013076) | Bond variant · [`LaplacianEdgeDismantling`](methods.md#laplacianedgedismantling) |
-| Scientific Reports | [Exploring the landscape of dismantling strategies based on the community structure of networks](https://doi.org/10.1038/s41598-023-40867-2) | Louvain variant · [`CommunityBridge`](methods.md#communitybridge) |
+| Scientific Reports | [Exploring the landscape of dismantling strategies based on the community structure of networks](https://doi.org/10.1038/s41598-023-40867-2) | Leiden and Louvain · [`CommunityBridge`](methods.md#communitybridge) |
 
 ## 2022
 
