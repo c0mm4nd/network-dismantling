@@ -33,7 +33,7 @@ GASC_CM,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
 GA_SNDHC,Karate (9 cells),LCC after circle,24,24,1,1,,worked example
 GDM,Karate,LCC after vertex cuts,26,24,8,8,,publication or release
 GND,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
-GirvanNewman,Florentine,LCC after edge cuts,13,12,1,1,,published labels
+GirvanNewman,Florentine,LCC after edge cuts,13,12,16,15,GN128-z7.5 GirvanNewman-accuracy,figure estimate + published labels
 GreedyCoreCut,Karate,2-core size,31,31,2,2,,worked example
 LGDNA,Karate,LCC after vertex cuts,26,24,3,3,,publication or release
 LaplacianEdgeDismantling,Florentine,LCC after edge cuts,15,12,5,5,,figure estimate

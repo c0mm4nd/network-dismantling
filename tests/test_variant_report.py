@@ -16,7 +16,7 @@ def test_alternates_keep_the_same_targets_and_separate_costs():
     columns = ["graph", "comparison"]
     baseline = read(ROOT / "published.csv", columns)
     alternatives = read(ROOT / "variants.csv", columns)
-    assert len(alternatives) == 13 + 56 + 5 + 6
+    assert len(alternatives) == 13 + 56 + 5 + 6 + 15
     assert alternatives.keys() <= baseline.keys()
     assert all(
         base["meets_target"] == "True" or key in alternatives
@@ -32,7 +32,9 @@ def test_alternates_keep_the_same_targets_and_separate_costs():
         assert meets(key[1], score, float(base["published"]))
         # A single checkpoint and a different graph population are separate
         # protocols. Same-input postprocessing must never worsen a result.
-        if key[1] not in {"FINDER/MIND", "AcquaintanceImmunization-fraction"}:
+        if key[1] == "GirvanNewman-accuracy":
+            assert score >= float(row["main"])
+        elif key[1] not in {"FINDER/MIND", "AcquaintanceImmunization-fraction"}:
             assert score <= float(row["main"])
 
 

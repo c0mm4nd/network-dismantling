@@ -9,7 +9,7 @@ import sys
 from network_dismantling.edge_selectors import BPDH
 
 from . import email_cores, finder_nd, schneider, shapley, tas
-from . import acquaintance_full, tad_refined, shear_splits
+from . import acquaintance_full, girvan, tad_refined, shear_splits
 from .check import compare, read
 from .extended import expect
 from .quality import meets
@@ -45,6 +45,9 @@ def alternatives(root, cache):
         yield "Email-LCC11", method + "-edges", "restore redundant edges", len(
             refined
         ) / g.size()
+
+    for name, metric, value, _ in girvan.comparisons(root, read, expect, refined=True):
+        yield name, metric, "modularity refinement", value
 
     yield from tad_refined.comparisons(root, read, expect)
     yield from acquaintance_full.comparisons(root, read, expect)

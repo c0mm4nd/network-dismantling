@@ -332,6 +332,21 @@ Dolphins,FitnessCentrality-efficiency-AOC,area over curve,0.796354661646871,0.79
 C.elegans,FitnessCentrality-nonisolated-AOC,area over curve,0.5088277000861887,0.509,-0.0001722999,0.02,higher,0.489,True,publication or release
 C.elegans,FitnessCentrality-lcc-AOC,area over curve,0.7239964175991112,0.724,-3.5824e-06,0.02,higher,0.704,True,publication or release
 C.elegans,FitnessCentrality-efficiency-AOC,area over curve,0.7755326110894285,0.776,-0.0004673889,0.02,higher,0.756,True,publication or release
+GN128-z1.0,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z1.5,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z2.0,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z2.5,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z3.0,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z3.5,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z4.0,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z4.5,GirvanNewman-accuracy,correct vertex fraction,1.0,1.0,0.0,0.02,higher,0.98,True,figure estimate
+GN128-z5.0,GirvanNewman-accuracy,correct vertex fraction,0.999921875,1.0,-7.8125e-05,0.02,higher,0.98,True,figure estimate
+GN128-z5.5,GirvanNewman-accuracy,correct vertex fraction,0.9996875,1.0,-0.0003125,0.02,higher,0.98,True,figure estimate
+GN128-z6.0,GirvanNewman-accuracy,correct vertex fraction,0.99109375,0.997,-0.00590625,0.02,higher,0.977,True,figure estimate
+GN128-z6.5,GirvanNewman-accuracy,correct vertex fraction,0.894609375,0.87,0.024609375,0.02,higher,0.85,True,figure estimate
+GN128-z7.0,GirvanNewman-accuracy,correct vertex fraction,0.57921875,0.54,0.03921875,0.02,higher,0.52,True,figure estimate
+GN128-z7.5,GirvanNewman-accuracy,correct vertex fraction,0.286171875,0.325,-0.038828125,0.02,higher,0.305,False,figure estimate
+GN128-z8.0,GirvanNewman-accuracy,correct vertex fraction,0.264453125,0.27,-0.005546875,0.02,higher,0.25,True,figure estimate
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example

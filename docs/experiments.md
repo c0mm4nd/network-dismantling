@@ -30,6 +30,12 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### GirvanNewman
+
+[Girvan and Newman, Fig. 3](https://arxiv.org/pdf/cond-mat/0112110#page=4) reports community recovery for four groups of 32 vertices. The [runner](../benchmarks/girvan.py) fixes every degree at 16 and averages over seeds 0–99 per point. For half-integer external degree we give half of each group the next higher degree. We randomize Havel–Hakimi realizations with 12 attempted switches per edge within or across groups. These generation details and the maximum one-to-one matching between the first four components and the planted groups are local choices. We recompute edge betweenness after each cut using igraph 0.11.9. Floating-point ties can differ from NetworkX.
+
+At 7.5 external neighbors the [raw partitions](../benchmarks/results/girvan.csv) score 28.62% against approximately 32.5% read from the figure. The other 14 points meet the two percentage point tolerance. An optional [local search](../benchmarks/girvan_refined.py) moves one vertex at a time to increase unweighted modularity on the original graph, keeping four nonempty groups. It uses no planted labels. The [refined partitions](../benchmarks/results/girvan_refined.csv) score 65.34% at 7.5 and preserve or improve the mean at each point. This extra step is outside the original algorithm.
+
 ### Fitness centrality
 
 [Servedio et al., Fig. 5](https://doi.org/10.1088/2632-072X/ada845) prints areas over three curves for a fixed ranking. The [runner](../benchmarks/fitness.py) uses unweighted Karate, [Train](https://networks.skewed.de/net/train_terrorists), Jazz, [Dolphins](https://networks.skewed.de/net/dolphins) and C. elegans. We store every deletion, active vertex count, largest component size and global efficiency. For each surviving graph the active fraction excludes isolates from the numerator. The LCC denominator is the original vertex count. Efficiency is the mean reciprocal distance over ordered pairs of distinct survivors, with disconnected pairs contributing zero.

@@ -15,6 +15,8 @@ def units(metric):
         return "mutually reachable pairs", "exact"
     if metric == "SHEARSelector-ANC":
         return "full pair ANC", "3% relative"
+    if metric.endswith("-accuracy"):
+        return "correct vertex fraction", "0.02"
     if metric.endswith("-AOC"):
         return "area over curve", "0.02"
     if metric.endswith("-ARI"):
@@ -108,7 +110,7 @@ def evidence(metric):
         return "certified from published bound"
     if name == "SHEARSelector":
         return "inventors' patent"
-    if name == "EntanglementCentrality":
+    if name == "EntanglementCentrality" or metric.endswith("-accuracy"):
         return "figure estimate"
     if name in {
         "BruteForce",

@@ -192,6 +192,7 @@ def compare(root, read, auc):
         shear,
         flow,
         fitness,
+        girvan,
         examples,
         strong_pairs,
     )
@@ -214,6 +215,7 @@ def compare(root, read, auc):
         shear,
         flow,
         fitness,
+        girvan,
     ):
         yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()
