@@ -5,8 +5,12 @@ import networkx as nx
 from . import shear
 
 
-def scores(root, cache, read, expect, source):
-    rows = read(root / source, ["graph", "seed"])
+def scores(root, cache, read, expect, source, *, checkpoint=None):
+    if checkpoint is None:
+        rows = read(root / source, ["graph", "seed"])
+    else:
+        full = read(root / source, ["graph", "seed", "checkpoint"])
+        rows = {(g, s): row for (g, s, c), row in full.items() if c == checkpoint}
     expect(rows, ((name, str(i)) for name in shear.TARGETS for i in range(3)))
     for name, g in shear.networks(cache):
         for seed in map(str, range(3)):

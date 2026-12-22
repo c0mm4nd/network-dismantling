@@ -118,7 +118,7 @@ The [supplementary runs](../benchmarks/results/shear_anc.csv) use `train(anc_rew
 
 The [step-based runner](../benchmarks/shear_dqn.py) follows [CN115169555A, paragraphs 91–150 and Table 1](https://patentimages.storage.googleapis.com/45/05/87/e7ae46b9ee755b/CN115169555A.pdf). The encoder aggregates sums over three hops, concatenates self and neighbor projections and normalizes endpoint products. The decoder minimizes expected cost. Per-cut cost is residual pair connectivity divided by initial connectivity and original edge count. Training fills a 20,000-transition buffer, samples 32 transitions per update, and synchronizes both target networks every 1,000 updates. Learning rate is 0.00003 and discount is 0.99.
 
-We use 5,000 of the published 250,000 updates per seed. Local choices include the degree-plus-ones input, width 64, exploration probability 0.1, edge smoothness coefficient 0.001 and BA training graphs with two attachments. Each seed uses its lowest mean ANC checkpoint across five evaluations of the same 15 synthetic graphs. The selected steps are 3,000, 4,000 and 1,000. The [raw traces](../benchmarks/results/shear_dqn.csv) include all validation scores and nine full orders.
+The reduced run uses 5,000 of the published 250,000 updates per seed. Local choices include the degree-plus-ones input, width 64, exploration probability 0.1, edge smoothness coefficient 0.001 and BA training graphs with two attachments. Each seed uses its lowest mean ANC checkpoint across five evaluations of the same 15 synthetic graphs. The selected steps are 3,000, 4,000 and 1,000. The [raw traces](../benchmarks/results/shear_dqn.csv) include all validation scores and nine full orders.
 
 The optional `group_split_edges` pass preserves the sequence of component splits and groups the cuts needed for each split. Reverse insertion identifies the two children of every split. All edges crossing between these children were already cut by the original split time. Completing these groups in split order therefore cannot delay any split or raise pair connectivity at any prefix. This requires the complete order in advance.
 
@@ -129,6 +129,20 @@ The optional `group_split_edges` pass preserves the sequence of component splits
 | C. elegans | .3890 | .2862 | .4826 | .3522 |
 
 The alternate comparison groups the original orders for all three graphs and retains the original validation-selected seed. Step-based results are a separate experiment. The raw C. elegans median increased, and the raw FWFB and C. elegans medians miss the patent targets. Both training configurations pass after grouping.
+
+### Full SHEAR training
+
+The [full run](../benchmarks/shear_full.py) performs 250,000 optimizer updates for **each** seed 0, 1 and 2. Every 5,000 steps we evaluate 15 fixed Barabási–Albert graphs, three at each size 30, 40, 50, 80 and 120. The [150 evaluations](../benchmarks/results/shear_full_validation.csv) select steps 80,000, 45,000 and 145,000 respectively by minimum mean ANC. The first evaluation agrees with the reduced run at step 5,000. We retain both the validation-selected and final models and their [18 complete orders](../benchmarks/results/shear_full.csv).
+
+| Graph | Patent | 250k median | Validation checkpoint median | 250k grouped | Validation checkpoint grouped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Jazz | .575 | .46994 | .46097 | .33149 | .33817 |
+| FWFB | .551 | .61774 | .56273 | .41462 | .44144 |
+| C. elegans | .454 | .67167 | .70973 | .38571 | .40270 |
+
+Lower is better. At 3% relative tolerance, the raw final medians pass on Jazz alone. Using synthetic validation for each seed also passes on FWFB. C. elegans deteriorates from .48263 in the reduced run. Selecting one seed by the same synthetic criterion picks seed 2 for both protocols. Its raw scores miss all three targets. The [replay](../tests/test_shear_full.py) verifies every recorded ANC independently. After offline grouping both the median and the selected seed pass on all three graphs. This extra computation needs the full sequence. These training results are reported separately from the original six main comparisons.
+
+Use `SHEARSelector.from_pretrained(seed=0, checkpoint="best")` for inference or choose `"latest"` for the final step. The [six local weight files](../network_dismantling/edge_selectors/weights) store the online encoder and decoder as numeric arrays. They omit the optimizer, target history and replay buffer. Run `python -m benchmarks.shear_archive --summary benchmarks/results .cache/nd` to compare both rules with and without grouping.
 
 ### Entanglement
 

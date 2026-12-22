@@ -178,8 +178,10 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
-# Include all 57 selectors. First use downloads the verified checkpoints, Email, Jazz, Dolphins and Train graphs and all 14 TAD networks.
+# Include all 57 selectors. First use downloads the verified checkpoints, Email, Jazz, Dolphins, Train, Minnesota, Facebook and Enron graphs and all 14 TAD networks.
 ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
+# Recompute all 18 full-budget SHEAR orders from the bundled weights.
+ND_BENCHMARK_CACHE=.cache/nd ND_REPLAY_SHEAR=1 python -m pytest -q tests/test_shear_full.py
 python -m benchmarks.variants benchmarks/results .cache/nd --check
 python -m benchmarks.check
 ```
@@ -218,6 +220,13 @@ for module in sndhc enron facebook fitness roads sioux chicago shear shear_anc s
 do
     python -m "benchmarks.$module" "$out/cache" > "$out/$module.csv"
 done
+# Separate full-budget study. Save final and validation-selected weights.
+for seed in 0 1 2
+do
+    python -m benchmarks.shear_full "$out/cache" "$out/runs" "$seed"
+done
+python -m benchmarks.shear_archive "$out/runs" "$out"
+python -m benchmarks.shear_archive --summary "$out" "$out/cache"
 echo 'method,forest,largest,cuts' > "$out/email_cores.csv"
 for method in BPDH BPDH_Accurate
 do

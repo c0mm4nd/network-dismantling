@@ -102,7 +102,7 @@ For networks with geographic coordinates (`pos` attribute):
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core.
 - **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH / BPDH_Accurate** (2024): k-core and higher-order structure elimination
-- **SHEAR** learns edge removal orders with a graph encoder and deep Q-learning. See [training and evaluation](docs/experiments.md#step-based-training-and-split-grouping).
+- **SHEAR** learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
 - **PathAttack**: Optimal path-based cutting
 
 ### Directed Network Algorithms

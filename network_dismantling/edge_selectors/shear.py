@@ -10,6 +10,8 @@ Edges Attack sequence through deep Reinforcement learning. Knowledge-Based
 Systems, 272, 110562.
 """
 
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -183,6 +185,29 @@ class SHEARSelector(EdgeSelector):
         if model_path and os.path.exists(model_path):
             self.load_model(model_path)
     
+    @classmethod
+    def from_pretrained(cls, seed: int, *, checkpoint: str = "best"):
+        """Load a bundled cost model for inference, without optimizer state.
+
+        Each seed has a validation-selected model and a final 250k-step model
+        ("latest"). These are local reproductions trained on synthetic graphs.
+        """
+        if type(seed) is not int or seed not in range(3) or checkpoint not in ("best", "latest"):
+            raise ValueError("Expected seed 0–2 and checkpoint 'best' or 'latest'")
+        path = Path(__file__).with_name("weights") / f"shear-{seed}-{checkpoint}.npz"
+        with torch.random.fork_rng(devices=[]):
+            model = cls(paper=True)
+        with np.load(path, allow_pickle=False) as archive:
+            for prefix, module in (("encoder", model.encoder), ("q_network", model.q_network)):
+                state = {
+                    key: torch.from_numpy(archive[f"{prefix}.{key}"])
+                    for key in module.state_dict()
+                }
+                module.load_state_dict(state)
+                module.eval()
+        model.update_target_network()
+        return model
+
     def get_node_features(self, G: nx.Graph) -> torch.Tensor:
         """Get node features using degree as primary feature."""
         features = []
