@@ -133,7 +133,8 @@ class SHEARSelector(EdgeSelector):
                  epsilon: float = 0.1,
                  buffer_size: int = 20000,
                  batch_size: int = 32,
-                 model_path: Optional[str] = None):
+                 model_path: Optional[str] = None,
+                 *, paper: bool = False):
         """Initialize SHEAR selector.
         
         Args:
@@ -144,7 +145,8 @@ class SHEARSelector(EdgeSelector):
             epsilon: Epsilon for epsilon-greedy policy
             buffer_size: Size of experience replay buffer
             batch_size: Batch size for training
-            model_path: Path to saved model (optional)
+            model_path: Path to saved model
+            paper: Use three sum aggregation rounds and minimize expected ANC (optional)
         """
         self.node_feature_dim = node_feature_dim
         self.hidden_dim = hidden_dim
@@ -154,9 +156,16 @@ class SHEARSelector(EdgeSelector):
         self.model_path = model_path
         
         # Initialize networks
-        self.encoder = GraphEncoder(node_feature_dim, hidden_dim, hidden_dim)
-        self.q_network = QNetwork(hidden_dim, hidden_dim)
-        self.target_q_network = QNetwork(hidden_dim, hidden_dim)
+        self.paper = paper
+        if paper:
+            from .shear_dqn import SumEncoder, CostNetwork
+            self.encoder = SumEncoder(node_feature_dim, hidden_dim)
+            self.q_network = CostNetwork(hidden_dim)
+            self.target_q_network = CostNetwork(hidden_dim)
+        else:
+            self.encoder = GraphEncoder(node_feature_dim, hidden_dim, hidden_dim)
+            self.q_network = QNetwork(hidden_dim, hidden_dim)
+            self.target_q_network = QNetwork(hidden_dim, hidden_dim)
         
         # Copy parameters to target network
         self.target_q_network.load_state_dict(self.q_network.state_dict())
@@ -252,7 +261,7 @@ class SHEARSelector(EdgeSelector):
             q_values = self.q_network(edge_embeddings, graph_embedding)
             if q_values.numel() == 0:
                 return random.choice(edges)
-            best_edge_idx = int(torch.argmax(q_values).item())  # Convert to int
+            best_edge_idx = int(q_values.argmin() if self.paper else q_values.argmax())  # Convert to int
         
         return edges[best_edge_idx]
     
@@ -280,11 +289,15 @@ class SHEARSelector(EdgeSelector):
     
     def remember(self, graph: nx.Graph, action: Tuple[Any, Any], reward: float, next_graph: Optional[nx.Graph]):
         """Store experience in replay buffer."""
+        if self.paper:
+            raise ValueError("Use train_steps for batched cost replay")
         # Store graph objects instead of computed states to avoid gradient issues
         self.memory.append((graph.copy(), action, reward, next_graph.copy() if next_graph else None))
     
     def replay(self):
         """Experience replay for training."""
+        if self.paper:
+            raise ValueError("Use train_steps for batched cost replay")
         if len(self.memory) < self.batch_size:
             return
         
@@ -334,12 +347,21 @@ class SHEARSelector(EdgeSelector):
         """Update target network."""
         self.target_q_network.load_state_dict(self.q_network.state_dict())
     
+    def train_steps(self, steps=250000, *, sync_interval=1000, beta=0.001, callback=None):
+        """Use the published cost-minimizing DQN configuration with paper=True."""
+        from .shear_dqn import train
+        if not self.paper:
+            raise ValueError("train_steps requires paper=True")
+        train(self, steps, sync_interval, beta, callback)
+
     def train(self, num_episodes: int = 1000, update_interval: int = 100, *, anc_reward=False):
         """Train with relative improvements or the negative per-cut ANC contribution.
 
         With anc_reward=True each original edge has equal cost. Undiscounted
         rewards then sum to minus the ANC of the entire deletion sequence.
         """
+        if self.paper:
+            raise ValueError("Use train_steps for the cost-minimizing model")
         for episode in range(num_episodes):
             # Generate random graph (30-50 nodes BA network)
             n_nodes = random.randint(30, 50)
@@ -409,6 +431,45 @@ class SHEARSelector(EdgeSelector):
         """Get complete attack sequence for the graph."""
         return self.select(G, len(G.edges()))
     
+    @staticmethod
+    def group_split_edges(G: nx.Graph, order: List[Tuple[Any, Any]]) -> List[Tuple[Any, Any]]:
+        """Move each edge to the first split separating its endpoints.
+
+        A local postprocessing option for a complete order on a simple graph.
+        Each split needs all edges between its two children removed. Moving
+        internal cuts later cannot delay that split and preserves all earlier
+        ones. Thus every prefix has at most the original connected pair count.
+        """
+        from ..utils.common import require_simple_undirected
+
+        require_simple_undirected(G)
+        edges = list(order)
+        position = {frozenset(e): i for i, e in enumerate(edges)}
+        if len(edges) != G.size() or len(position) != len(edges) or any(
+            frozenset(e) not in position for e in G.edges
+        ):
+            raise ValueError("Expected a permutation of all graph edges")
+
+        # Undo deletions. At each merge, collect all original edges across
+        # the split. Each vertex moves to a larger tree at most log2(n) times.
+        tree = {v: {v} for v in G}
+        groups = []
+        for u, v in reversed(edges):
+            small, large = tree[u], tree[v]
+            if small is large:
+                continue
+            if len(small) > len(large):
+                small, large = large, small
+            cross = sorted(
+                position[frozenset((x, y))]
+                for x in small for y in G[x] if y in large
+            )
+            groups.append(cross)
+            large.update(small)
+            for x in small:
+                tree[x] = large
+        return [edges[i] for group in reversed(groups) for i in group]
+
     def evaluate_attack_sequence(self, G: nx.Graph, sequence: List[Tuple[Any, Any]]) -> float:
         """Evaluate attack sequence using ANC (Average Normalized Connectivity) metric."""
         G_copy = G.copy()
@@ -442,6 +503,7 @@ class SHEARSelector(EdgeSelector):
             'target_q_network_state_dict': self.target_q_network.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict(),
             'config': {
+                'paper': self.paper,
                 'node_feature_dim': self.node_feature_dim,
                 'hidden_dim': self.hidden_dim,
                 'gamma': self.gamma,
@@ -453,6 +515,8 @@ class SHEARSelector(EdgeSelector):
     def load_model(self, path: str):
         """Load trained model."""
         checkpoint = torch.load(path, map_location='cpu')
+        if checkpoint.get('config', {}).get('paper', False) != self.paper:
+            raise ValueError("The SHEAR checkpoint requires a matching paper setting")
         self.encoder.load_state_dict(checkpoint['encoder_state_dict'])
         self.q_network.load_state_dict(checkpoint['q_network_state_dict'])
         self.target_q_network.load_state_dict(checkpoint['target_q_network_state_dict'])

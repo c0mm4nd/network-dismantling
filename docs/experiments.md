@@ -66,6 +66,22 @@ Each local model trains on BA graphs for 50 episodes with the default relative c
 
 The [supplementary runs](../benchmarks/results/shear_anc.csv) use `train(anc_reward=True)` to reward negative normalized residual connectivity per cut. Undiscounted rewards sum to negative ANC. These runs use five ten-episode blocks with checkpoint selection on five other BA graphs. All three median ANCs are worse (0.722, 0.844 and 0.569). This protocol also changes the target-update schedule, so the difference cannot be attributed to reward alone. It stays outside the main scores and the default training behavior is unchanged.
 
+#### Step-based training and split grouping
+
+The [step-based runner](../benchmarks/shear_dqn.py) follows [CN115169555A, paragraphs 91–150 and Table 1](https://patentimages.storage.googleapis.com/45/05/87/e7ae46b9ee755b/CN115169555A.pdf). The encoder aggregates sums over three hops, concatenates self and neighbor projections and normalizes endpoint products. The decoder minimizes expected cost. Per-cut cost is residual pair connectivity divided by initial connectivity and original edge count. Training fills a 20,000-transition buffer, samples 32 transitions per update, and synchronizes both target networks every 1,000 updates. Learning rate is 0.00003 and discount is 0.99.
+
+We use 5,000 of the published 250,000 updates per seed. Local choices include the degree-plus-ones input, width 64, exploration probability 0.1, edge smoothness coefficient 0.001 and BA training graphs with two attachments. Each seed uses its lowest mean ANC checkpoint across five evaluations of the same 15 synthetic graphs. The selected steps are 3,000, 4,000 and 1,000. The [raw traces](../benchmarks/results/shear_dqn.csv) include all validation scores and nine full orders.
+
+The optional `group_split_edges` pass preserves the sequence of component splits and groups the cuts needed for each split. Reverse insertion identifies the two children of every split. All edges crossing between these children were already cut by the original split time. Completing these groups in split order therefore cannot delay any split or raise pair connectivity at any prefix. This requires the complete order in advance.
+
+| Network | Original median | Original grouped | Step-based median | Step-based grouped |
+| --- | ---: | ---: | ---: | ---: |
+| Jazz | .6171 | .3100 | .4658 | .3294 |
+| FWFB | .7836 | .4103 | .6190 | .4327 |
+| C. elegans | .3890 | .2862 | .4826 | .3522 |
+
+The alternate comparison groups the original orders for all three graphs and retains the original validation-selected seed. Step-based results are a separate experiment. The raw C. elegans median increased, and the raw FWFB and C. elegans medians miss the patent targets. Both training configurations pass after grouping.
+
 ### Entanglement
 
 [Ghavasieh et al., Fig. 3](https://doi.org/10.1103/PhysRevResearch.5.013084) plots average received information (ARI) under node removal. We read the entanglement curves at 16, 32 and 64 removals out of 256 for diffusion times 1, 3 and 5. We average ten realizations each of BA with six attachments and ER with edge probability 12/255. We keep detached vertices while evaluating entropy in Appendix B. For ARI, Eq. 2 excludes the removed vertices and divides by the surviving population. The [runner](../benchmarks/flow.py) saves each removal order and independently recomputes ARI from the heat trace. Its optional worker count defaults to four.
