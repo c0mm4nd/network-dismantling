@@ -142,7 +142,7 @@ DCRS and SPR retain the best ranking observed during fitting on the input graph.
 
 ### TAD
 
-The [runner](../benchmarks/tad.py) reads the [authors' graphs and curves](https://github.com/GavinHust/TAD/tree/b1e2ebb49012d2bfed45912801df9914a9b22499/Data) for [Liu et al.](https://doi.org/10.1038/s41467-026-74467-1). It removes self-loops, checks the initial component size, then compares the static ranking with the `_back` column at 5%, 10%, 18% and 25% removal, rounding to a whole vertex. It uses `TAD(reference_solver=True)` to select LSMR and NumPy tie handling. At 18%, the residual sizes on the reef and neural networks are 4/50 and 64/297. On `net_green_eggs`, after five removals, the residual size is **4/50 versus 2/50**. The other 55 sizes match exactly.
+The [runner](../benchmarks/tad.py) reads the [authors' graphs and curves](https://github.com/GavinHust/TAD/tree/b1e2ebb49012d2bfed45912801df9914a9b22499/Data) for [Liu et al.](https://doi.org/10.1038/s41467-026-74467-1). It removes self-loops, checks the initial component size, then compares the static ranking with the `_back` column at 5%, 10%, 18% and 25% removal, rounding to a whole vertex. It uses `TAD(reference_solver=True)` to select LSMR and NumPy tie handling. At 18%, the residual sizes on the reef and neural networks are 4/50 and 64/297. On `net_green_eggs`, after five removals, the residual size is **4/50 versus 2/50**. The other 55 sizes match exactly. A [dense replay](../tests/test_tad_replay.py) of the [authors’ ranking](https://github.com/GavinHust/TAD/blob/b1e2ebb49012d2bfed45912801df9914a9b22499/Code/TAD_analysis.py#L330-L344) on all ten networks up to 1,250 vertices agrees with our sparse evaluation at 40/40 budgets. Both calculations leave four vertices in the disputed case. The published target remains two.
 
 ## Running the checks
 
@@ -153,7 +153,7 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
-# Include all 57 selectors. First use downloads the two verified checkpoints and the Email graph.
+# Include all 57 selectors. First use downloads the verified checkpoints, Email graph and ten smaller TAD networks.
 ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
 python -m benchmarks.check
 ```
