@@ -73,6 +73,10 @@ def test_tad_rejects_altered_reference(recordings):
         "forests",
         "chicago",
         "email_cores",
+        "shield",
+        "flow",
+        "shear",
+        "shear_validation",
     ],
 )
 def test_all_recorded_runs_are_required(recordings, file):
@@ -139,6 +143,9 @@ def test_auc_denominator_and_exact_targets():
     assert not meets("AD/MIND", 95, 100)
     assert not meets("DistanceCriticalNodes(3,5)", 40, 41)
     assert not meets("GirvanNewman-label-errors", 1, 0)
+    assert not meets("StrongPairGreedy-pairs", 44, 45)
+    assert not meets("NetShield-radius", 1.0001, 1)
+    assert meets("NetShield-radius", 1 - 1e-12, 1)
     with pytest.raises(ValueError):
         meets("AD/MIND", float("inf"), 100)
 
@@ -146,6 +153,10 @@ def test_auc_denominator_and_exact_targets():
 def test_no_regression_even_inside_paper_tolerance():
     from benchmarks.regression import regressions, raw_value
 
+    labels = ("Karate", "GirvanNewman-label-errors")
+    assert not list(regressions({labels: (0, 0)}, {labels: (1, 0)}))
+    pairs = ("Karate", "StrongPairGreedy-pairs")
+    assert list(regressions({pairs: (44, 45)}, {pairs: (45, 45)}))
     key = ("FilmTrust", "SPR")
     baseline = {key: (14, 14.3)}
     assert not list(regressions({key: (12, 14.3)}, baseline))
@@ -175,6 +186,11 @@ def test_no_regression_even_inside_paper_tolerance():
         ("duplex", "removed", "11"),
         ("chicago", "removed", "999"),
         ("email_cores", "largest", "99"),
+        ("shield", "cuts", "0 0"),
+        ("flow", "cuts", "1 2 3"),
+        ("shear", "cuts", "0-1"),
+        ("shear", "anc", "nan"),
+        ("shear_validation", "values", "nan"),
     ],
 )
 def test_invalid_trace(recordings, file, field, replacement):
@@ -190,3 +206,13 @@ def test_invalid_trace(recordings, file, field, replacement):
         writer.writerows(rows)
     with pytest.raises(ValueError, match="Invalid"):
         list(check.compare(recordings))
+
+
+def test_evidence_not_confused_with_direct_paper_performance():
+    from benchmarks.report import evidence
+
+    assert evidence("NetShield-radius") == "independent implementation"
+    assert evidence("StrongPairGreedy-pairs") == "certified from published bound"
+    assert evidence("SHEARSelector-ANC") == "inventors' patent"
+    assert evidence("EntanglementCentrality-ARI") == "figure estimate"
+    assert evidence("MultiscaleEntanglementCentrality-ARI") == "other method as proxy"

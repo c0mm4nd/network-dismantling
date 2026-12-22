@@ -184,7 +184,11 @@ def compare(root, read, auc):
         forests,
         chicago,
         email_cores,
+        shield,
+        shear,
+        flow,
         examples,
+        strong_pairs,
     )
 
     for experiment in (
@@ -201,6 +205,10 @@ def compare(root, read, auc):
         forests,
         chicago,
         email_cores,
+        shield,
+        shear,
+        flow,
     ):
         yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()
+    yield from strong_pairs.compare()

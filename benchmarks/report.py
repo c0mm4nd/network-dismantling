@@ -9,6 +9,14 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric == "NetShield-radius":
+        return "spectral radius", "no excess"
+    if metric == "StrongPairGreedy-pairs":
+        return "mutually reachable pairs", "exact"
+    if metric == "SHEARSelector-ANC":
+        return "full pair ANC", "3% relative"
+    if metric.endswith("-ARI"):
+        return "average received information", "0.02"
     if metric.endswith("-edges"):
         return "edge fraction", "0.02"
     if metric == "TileDamage-cost":
@@ -92,7 +100,20 @@ def selector(metric):
 
 def evidence(metric):
     name = selector(metric)
-    if name in {"BruteForce", "BPDH_Accurate", "DNE_MF"}:
+    if name == "NetShield":
+        return "independent implementation"
+    if name == "StrongPairGreedy":
+        return "certified from published bound"
+    if name == "SHEARSelector":
+        return "inventors' patent"
+    if name == "EntanglementCentrality":
+        return "figure estimate"
+    if name in {
+        "BruteForce",
+        "BPDH_Accurate",
+        "DNE_MF",
+        "MultiscaleEntanglementCentrality",
+    }:
         return "other method as proxy"
     if name in {"CoreGDM", "TileDamage"}:
         return "author code (one stage)"

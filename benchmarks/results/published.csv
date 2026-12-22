@@ -126,7 +126,7 @@ Karate,"DistanceCriticalNodes(4,15)",pairs,0,0,0,exact,exact,0,True,publication 
 Karate,"DistanceCriticalNodes(5,5)",pairs,45,45,0,exact,exact,45,True,publication or release
 Karate,"DistanceCriticalNodes(5,10)",pairs,6,6,0,exact,exact,6,True,publication or release
 Karate,"DistanceCriticalNodes(5,15)",pairs,0,0,0,exact,exact,0,True,publication or release
-Karate,GirvanNewman-label-errors,mismatched labels,1,0,1,exact,exact,0,False,published labels
+Karate,GirvanNewman-label-errors,mismatched labels,0,0,0,exact,exact,0,True,published labels
 Path100,FitnessCentrality-label-errors,mismatched labels,0,0,0,exact,exact,0,True,published labels
 opsahl-ucsocial,LGDNA-CND-AUC,normalized AUC,0.1425875411085886,0.1426,-1.24589e-05,3% relative,lower,0.146878,True,publication or release
 opsahl-ucsocial,LGDNA-RA2-AUC,normalized AUC,0.1426631978269283,0.1427,-3.68022e-05,3% relative,lower,0.146981,True,publication or release
@@ -255,8 +255,73 @@ Email-forest,BPDH-edges,edge fraction,0.8312236286919831,0.82,0.0112236287,0.02,
 Email-LCC11,BPDH-edges,edge fraction,0.8312236286919831,0.8,0.0312236287,0.02,lower,0.8200000000000001,False,publication or release
 Email-forest,BPDH_Accurate-edges,edge fraction,0.7923316822601357,0.82,-0.0276683177,0.02,lower,0.84,True,other method as proxy
 Email-LCC11,BPDH_Accurate-edges,edge fraction,0.8528710328380114,0.8,0.0528710328,0.02,lower,0.8200000000000001,False,other method as proxy
+Karate-b1,NetShield-radius,spectral radius,6.088034765,6.088034765,0.0,no excess,lower,6.088034765,True,independent implementation
+Karate-b2,NetShield-radius,spectral radius,4.6220239823,4.6220239823,0.0,no excess,lower,4.6220239823,True,independent implementation
+Karate-b5,NetShield-radius,spectral radius,2.6189466292,2.6189466292,0.0,no excess,lower,2.6189466292,True,independent implementation
+Karate-b10,NetShield-radius,spectral radius,1.6180339887,1.6180339887,0.0,no excess,lower,1.6180339887,True,independent implementation
+Florentine-b1,NetShield-radius,spectral radius,2.9098376772,2.9098376772,0.0,no excess,lower,2.9098376772,True,independent implementation
+Florentine-b2,NetShield-radius,spectral radius,2.2120279165,2.2120279165,0.0,no excess,lower,2.2120279165,True,independent implementation
+Florentine-b5,NetShield-radius,spectral radius,1.0,1.0,0.0,no excess,lower,1.0,True,independent implementation
+Florentine-b10,NetShield-radius,spectral radius,0.0,0.0,0.0,no excess,lower,0.0,True,independent implementation
+LesMiserables-b1,NetShield-radius,spectral radius,10.7451517347,10.7451517347,0.0,no excess,lower,10.7451517347,True,independent implementation
+LesMiserables-b2,NetShield-radius,spectral radius,10.0563960585,10.0563960585,0.0,no excess,lower,10.0563960585,True,independent implementation
+LesMiserables-b5,NetShield-radius,spectral radius,8.0311724871,8.0311724871,0.0,no excess,lower,8.0311724871,True,independent implementation
+LesMiserables-b10,NetShield-radius,spectral radius,7.1446519516,7.1446519516,0.0,no excess,lower,7.1446519516,True,independent implementation
+foodweb-baywet-b1,NetShield-radius,spectral radius,37.2626634412,37.2626634412,0.0,no excess,lower,37.2626634412,True,independent implementation
+foodweb-baywet-b2,NetShield-radius,spectral radius,35.7759342259,35.7759342259,0.0,no excess,lower,35.7759342259,True,independent implementation
+foodweb-baywet-b5,NetShield-radius,spectral radius,32.1628263174,32.1628263174,0.0,no excess,lower,32.1628263174,True,independent implementation
+foodweb-baywet-b10,NetShield-radius,spectral radius,27.641422122,27.641422122,0.0,no excess,lower,27.641422122,True,independent implementation
+dimacs10-celegansneural-b1,NetShield-radius,spectral radius,23.1287752077,23.1287752077,0.0,no excess,lower,23.1287752077,True,independent implementation
+dimacs10-celegansneural-b2,NetShield-radius,spectral radius,21.9968957619,21.9968957619,0.0,no excess,lower,21.9968957619,True,independent implementation
+dimacs10-celegansneural-b5,NetShield-radius,spectral radius,18.8213416407,18.8213416407,0.0,no excess,lower,18.8213416407,True,independent implementation
+dimacs10-celegansneural-b10,NetShield-radius,spectral radius,15.9930146041,15.9930146041,0.0,no excess,lower,15.9930146041,True,independent implementation
+Jazz-median,SHEARSelector-ANC,full pair ANC,0.6170690678682548,0.575,0.0420690679,3% relative,lower,0.5922499999999999,False,inventors' patent
+Jazz-validation,SHEARSelector-ANC,full pair ANC,0.24859554233422654,0.575,-0.3264044577,3% relative,lower,0.5922499999999999,True,inventors' patent
+FWFB-median,SHEARSelector-ANC,full pair ANC,0.7836308817948962,0.551,0.2326308818,3% relative,lower,0.5675300000000001,False,inventors' patent
+FWFB-validation,SHEARSelector-ANC,full pair ANC,0.3325452400151788,0.551,-0.21845476,3% relative,lower,0.5675300000000001,True,inventors' patent
+C.elegans-median,SHEARSelector-ANC,full pair ANC,0.3889604010646841,0.454,-0.0650395989,3% relative,lower,0.46762000000000004,True,inventors' patent
+C.elegans-validation,SHEARSelector-ANC,full pair ANC,0.26386810884017586,0.454,-0.1901318912,3% relative,lower,0.46762000000000004,True,inventors' patent
+BA256-t1-b16,EntanglementCentrality-ARI,average received information,0.9744226393,0.985,-0.0105773607,0.02,lower,1.005,True,figure estimate
+BA256-t1-b32,EntanglementCentrality-ARI,average received information,0.9360103581,0.952,-0.0159896419,0.02,lower,0.972,True,figure estimate
+BA256-t1-b64,EntanglementCentrality-ARI,average received information,0.8063770663,0.831,-0.0246229337,0.02,lower,0.851,True,figure estimate
+BA256-t1-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.9755584233,0.985,-0.0094415767,0.02,lower,1.005,True,other method as proxy
+BA256-t1-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.9387998371,0.952,-0.0132001629,0.02,lower,0.972,True,other method as proxy
+BA256-t1-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.8095412947,0.831,-0.0214587053,0.02,lower,0.851,True,other method as proxy
+BA256-t3-b16,EntanglementCentrality-ARI,average received information,0.9810849928,0.987,-0.0059150072,0.02,lower,1.007,True,figure estimate
+BA256-t3-b32,EntanglementCentrality-ARI,average received information,0.9542745692,0.963,-0.0087254308,0.02,lower,0.983,True,figure estimate
+BA256-t3-b64,EntanglementCentrality-ARI,average received information,0.8712264415,0.889,-0.0177735585,0.02,lower,0.909,True,figure estimate
+BA256-t3-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.9954058688,0.987,0.0084058688,0.02,lower,1.007,True,other method as proxy
+BA256-t3-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.988932842,0.963,0.025932842,0.02,lower,0.983,False,other method as proxy
+BA256-t3-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.9280392675,0.889,0.0390392675,0.02,lower,0.909,False,other method as proxy
+BA256-t5-b16,EntanglementCentrality-ARI,average received information,0.9833224597,0.989,-0.0056775403,0.02,lower,1.009,True,figure estimate
+BA256-t5-b32,EntanglementCentrality-ARI,average received information,0.9597929614,0.967,-0.0072070386,0.02,lower,0.987,True,figure estimate
+BA256-t5-b64,EntanglementCentrality-ARI,average received information,0.8806290286,0.891,-0.0103709714,0.02,lower,0.911,True,figure estimate
+BA256-t5-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.995794835,0.989,0.006794835,0.02,lower,1.009,True,other method as proxy
+BA256-t5-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.9918727975,0.967,0.0248727975,0.02,lower,0.987,False,other method as proxy
+BA256-t5-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.9506567048,0.891,0.0596567048,0.02,lower,0.911,False,other method as proxy
+ER256-t1-b16,EntanglementCentrality-ARI,average received information,0.9835599266,0.989,-0.0054400734,0.02,lower,1.009,True,figure estimate
+ER256-t1-b32,EntanglementCentrality-ARI,average received information,0.9688149011,0.974,-0.0051850989,0.02,lower,0.994,True,figure estimate
+ER256-t1-b64,EntanglementCentrality-ARI,average received information,0.9336516972,0.937,-0.0033483028,0.02,lower,0.9570000000000001,True,figure estimate
+ER256-t1-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.9853266335,0.989,-0.0036733665,0.02,lower,1.009,True,other method as proxy
+ER256-t1-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.9759226446,0.974,0.0019226446,0.02,lower,0.994,True,other method as proxy
+ER256-t1-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.9485777828,0.937,0.0115777828,0.02,lower,0.9570000000000001,True,other method as proxy
+ER256-t3-b16,EntanglementCentrality-ARI,average received information,0.9815939096,0.987,-0.0054060904,0.02,lower,1.007,True,figure estimate
+ER256-t3-b32,EntanglementCentrality-ARI,average received information,0.9655444395,0.967,-0.0014555605,0.02,lower,0.987,True,figure estimate
+ER256-t3-b64,EntanglementCentrality-ARI,average received information,0.923721455,0.926,-0.002278545,0.02,lower,0.9460000000000001,True,figure estimate
+ER256-t3-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.9885774268,0.987,0.0015774268,0.02,lower,1.007,True,other method as proxy
+ER256-t3-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.9829836415,0.967,0.0159836415,0.02,lower,0.987,True,other method as proxy
+ER256-t3-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.9690013305,0.926,0.0430013305,0.02,lower,0.9460000000000001,False,other method as proxy
+ER256-t5-b16,EntanglementCentrality-ARI,average received information,0.9816585736,0.987,-0.0053414264,0.02,lower,1.007,True,figure estimate
+ER256-t5-b32,EntanglementCentrality-ARI,average received information,0.9660427458,0.967,-0.0009572542,0.02,lower,0.987,True,figure estimate
+ER256-t5-b64,EntanglementCentrality-ARI,average received information,0.9239098456,0.93,-0.0060901544,0.02,lower,0.9500000000000001,True,figure estimate
+ER256-t5-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.9887110303,0.987,0.0017110303,0.02,lower,1.007,True,other method as proxy
+ER256-t5-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.9833937525,0.967,0.0163937525,0.02,lower,0.987,True,other method as proxy
+ER256-t5-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.9707614868,0.93,0.0407614868,0.02,lower,0.9500000000000001,False,other method as proxy
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Medya-Fig3-b1,GreedyCoreCut-vertices,residual vertices,4,4,0,no excess,lower,4,True,worked example
 Medya-Fig3-b2,GreedyCoreCut-vertices,residual vertices,0,0,0,no excess,lower,0,True,worked example
+Karate-bidirected-b5,StrongPairGreedy-pairs,mutually reachable pairs,45,45,0,exact,exact,45,True,certified from published bound
+Karate-bidirected-b10,StrongPairGreedy-pairs,mutually reachable pairs,6,6,0,exact,exact,6,True,certified from published bound
+Karate-bidirected-b15,StrongPairGreedy-pairs,mutually reachable pairs,0,0,0,exact,exact,0,True,certified from published bound

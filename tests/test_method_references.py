@@ -464,7 +464,7 @@ def test_every_selector_has_additional_evidence():
     comparisons = set(by_selector(root))
     # Keep the independent test when an external reference becomes available.
     assert set(CHECKS) <= set(selectors())
-    assert comparisons.union(CHECKS) == set(selectors())
+    assert comparisons == set(selectors())
     exported = StringIO()
     write_methods(exported, root)
     assert exported.getvalue() == (root / "methods.csv").read_text()

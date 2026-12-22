@@ -4,14 +4,20 @@ from math import isfinite, isclose
 
 
 def direction(metric):
-    if metric.endswith("-label-errors") or metric.startswith("DistanceCriticalNodes"):
+    if (
+        metric.endswith("-label-errors")
+        or metric.startswith("DistanceCriticalNodes")
+        or metric == "StrongPairGreedy-pairs"
+    ):
         return "exact"
     # MIND is the denominator. Improving it increases AD/MIND.
     return "higher" if metric == "AD/MIND" else "lower"
 
 
 def limit(metric, ref):
-    if direction(metric) == "exact" or metric.endswith(("-cost", "-vertices")):
+    if direction(metric) == "exact" or metric.endswith(
+        ("-cost", "-vertices", "-radius")
+    ):
         return ref
     if metric == "AD/MIND":
         return ref / 1.03

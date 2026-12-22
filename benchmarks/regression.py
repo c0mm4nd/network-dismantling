@@ -5,6 +5,7 @@ from math import isclose, isfinite
 from pathlib import Path
 
 from .check import read, measurements
+from .quality import direction
 
 DEFAULT = Path(__file__).parent / "results"
 
@@ -41,7 +42,9 @@ def regressions(current, previous):
             raise ValueError(f"Invalid result or changed paper target for {key}")
         if isclose(actual, old, rel_tol=1e-10, abs_tol=1e-12):
             continue
-        if actual > old or key[1].startswith("DistanceCriticalNodes"):
+        # Fewer label errors are an improvement. A value below a certified
+        # optimum, on the other hand, cannot be a feasible measurement.
+        if actual > old or (direction(key[1]) == "exact" and actual < ref):
             yield key, actual, old
 
 
