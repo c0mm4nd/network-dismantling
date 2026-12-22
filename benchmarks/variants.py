@@ -9,7 +9,7 @@ import sys
 from network_dismantling.edge_selectors import BPDH
 
 from . import email_cores, finder_nd, schneider, shapley, tas
-from . import acquaintance_full, girvan, tad_refined, shear_splits
+from . import acquaintance_full, girvan, tad_refined, shear_splits, wu_refinement
 from .check import compare, read
 from .extended import expect
 from .quality import meets
@@ -52,6 +52,12 @@ def alternatives(root, cache):
     yield from tad_refined.comparisons(root, read, expect)
     yield from acquaintance_full.comparisons(root, read, expect)
     yield from shear_splits.comparisons(root, cache, read, expect)
+    for method in ("MHRL", "AMH"):
+        for name, _, result, _ in wu_refinement.scores(root, method, expect):
+            if method == "MHRL" and name in schneider.REFERENCES:
+                # The original three points already report the 8,000-step run.
+                continue
+            yield name, method + "-R", "4000 iterations + adjacent exchanges", result
 
 
 def write_report(stream, root, cache):

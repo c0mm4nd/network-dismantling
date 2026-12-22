@@ -5,7 +5,6 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from statistics import median
-import sys
 from zipfile import ZipFile
 
 import networkx as nx
@@ -147,7 +146,15 @@ def results(root, read, expect, filename, label):
 def comparisons(root, read, expect):
     for name, values in results(root, read, expect, "wu_mhrl.csv", "MHRL"):
         yield name, "MHRL-R", median(values), REAL[name][-1]
+    for name, values in results(root, read, expect, "wu_amh.csv", "AMH"):
+        yield name, "AMH-R", median(values), REAL[name][-2]
 
 
 if __name__ == "__main__":
-    generate(Path(sys.argv[1]), schneider.MHRL, 4000)
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cache", type=Path)
+    parser.add_argument("method", choices=("MHRL", "AMH"), default="MHRL", nargs="?")
+    args = parser.parse_args()
+    generate(args.cache, getattr(schneider, args.method), 4000)

@@ -156,10 +156,13 @@ class MHRL(_Search):
 
 
 class AMH(_Search):
-    """Select moves by relative success frequency (Algorithm 1)."""
+    """Select moves by relative success frequency (Algorithm 1).
 
-    def __init__(self, max_iterations=2000, random_state=None):
-        super().__init__(max_iterations, random_state)
+    Set refine=True for optional adjacent exchanges after the search.
+    """
+
+    def __init__(self, max_iterations=2000, random_state=None, *, refine=False):
+        super().__init__(max_iterations, random_state, refine)
         self._reset()
 
     def _reset(self):

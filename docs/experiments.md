@@ -36,16 +36,18 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 We take the median Schneider R over seeds 0–2 after 4,000 proposals. The optional [refinement](../benchmarks/results/wu_mhrl_refined.csv) sweeps backward until no adjacent exchange strictly improves the one affected prefix. Every accepted exchange strictly decreases the integer sum of component sizes. Search and refinement use the whole permutation even when the caller requests a short prefix. Refinement adds work after the 4,000 proposals and is disabled by default.
 
-| Network | MHRL Table 5 | MHRL | With refinement |
-| --- | ---: | ---: | ---: |
-| C. elegans | .224 | .22664 | .22336 |
-| Jazz | .246 | .26783 | .26482 |
-| David Copperfield | .210 | .22082 | .22003 |
-| Airports-Brazil | .170 | .17219 | .17004 |
-| Fat200 | .138 | .14483 | .14397 |
-| Ce-Gt | .074 | .07095 | .06630 |
-| Email-univ | .210 | .20843 | .20351 |
-| USAir97 | .085 | .09228 | .08309 |
+| Network | MHRL Table 5 | MHRL | With refinement | AMH Table 5 | AMH | With refinement |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| C. elegans | .224 | .22664 | .22336 | .243 | .22257 | .21882 |
+| Jazz | .246 | .26783 | .26482 | .340 | .30994 | .30540 |
+| David Copperfield | .210 | .22082 | .22003 | .221 | .22202 | .22058 |
+| Airports-Brazil | .170 | .17219 | .17004 | .179 | .17318 | .17109 |
+| Fat200 | .138 | .14483 | .14397 | .161 | .18613 | .18085 |
+| Ce-Gt | .074 | .07095 | .06630 | .073 | .07133 | .06576 |
+| Email-univ | .210 | .20843 | .20351 | .222 | .20949 | .20252 |
+| USAir97 | .085 | .09228 | .08309 | .094 | .08891 | .07913 |
+
+AMH uses an equal proposal count as a reproducible substitute for the paper’s matched runtime. [Its refinement](../benchmarks/results/wu_amh_refined.csv) brings Fat200 just inside the .181 limit. On Jazz, refined MHRL reaches .26482 against the .266 limit. All 48 searches preserve or improve the largest component size at every budget with refinement. The main report retains the raw results. The alternate report keeps the original three MHRL comparisons at 8,000 proposals and uses the 4,000-proposal refinement for the remaining 13 cases.
 
 [Table 6 ablations](../benchmarks/mhrl_operators.py) restrict both exploration and the Q-learning update to enabled operators. For example, `MHRL(operators=("shift", "reverse"))` applies Rule 6. We use the same seeds for all seven rules and retain the targets as printed even where Tables 5 and 6 differ. [**53 of 56** medians](../benchmarks/results/wu_table6.csv) meet the 0.02 limit. Jazz misses for Rule 6 (.31772 vs .277) and Rule 7 (.26783 vs .246). Fat200 misses for Rule 4 (.20613 vs .166). The full policy reproduces the scores of all 24 Table 5 runs.
 

@@ -460,3 +460,8 @@ Fat200,MHRL-R,robustness,0.144825,0.138,0.006825,0.02,lower,0.158,True,publicati
 Ce-Gt,MHRL-R,robustness,0.0709523092968592,0.074,-0.0030476907,0.02,lower,0.094,True,publication or release
 Email-univ,MHRL-R,robustness,0.20843132565598055,0.21,-0.0015686743,0.02,lower,0.22999999999999998,True,publication or release
 USAir97,MHRL-R,robustness,0.09227572942371898,0.085,0.0072757294,0.02,lower,0.10500000000000001,True,publication or release
+Airports-Brazil,AMH-R,robustness,0.1731833809218577,0.179,-0.0058166191,0.02,lower,0.19899999999999998,True,publication or release
+Fat200,AMH-R,robustness,0.186125,0.161,0.025125,0.02,lower,0.181,False,publication or release
+Ce-Gt,AMH-R,robustness,0.07133109521017429,0.073,-0.0016689048,0.02,lower,0.093,True,publication or release
+Email-univ,AMH-R,robustness,0.2094884352830008,0.222,-0.0125115647,0.02,lower,0.242,True,publication or release
+USAir97,AMH-R,robustness,0.08890985629264044,0.094,-0.0050901437,0.02,lower,0.114,True,publication or release

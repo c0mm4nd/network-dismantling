@@ -37,9 +37,9 @@ def test_action_subset(operators, epsilon):
 
 
 @pytest.mark.parametrize("seed", range(8))
-def test_search_refinement(seed):
+@pytest.mark.parametrize("method", [schneider.MHRL, schneider.AMH])
+def test_search_refinement(seed, method):
     g = nx.relabel_nodes(nx.fast_gnp_random_graph(18, 0.19, seed=seed), {1: "mixed"})
-    method = schneider.MHRL
     options = dict(random_state=seed, max_iterations=50)
     before = method(**options).select(g, len(g))
     model = method(**options, refine=True)
@@ -67,12 +67,13 @@ def test_table_6_and_full_policy():
     assert misses <= {("Jazz", 6), ("Jazz", 7), ("Fat200", 4)}
 
 
-def test_matched_refinement():
-    rows = list(wu_refinement.scores(ROOT, "MHRL", expect))
+@pytest.mark.parametrize("method", ["MHRL", "AMH"])
+def test_matched_refinement(method):
+    rows = list(wu_refinement.scores(ROOT, method, expect))
     assert len(rows) == 8
     for _, old, value, target in rows:
         assert value <= old
-        assert meets("MHRL-R", value, target)
+        assert meets(method + "-R", value, target)
 
 
 def test_invalid_traces():
@@ -124,8 +125,9 @@ def test_replay_ablation_curves(graphs):
             assert model.select(g, len(g)) == order
 
 
-def test_refined_curves(graphs):
-    rows = read(ROOT / "wu_mhrl_refined.csv", ["graph", "seed"])
+@pytest.mark.parametrize("method", ["MHRL", "AMH"])
+def test_refined_curves(graphs, method):
+    rows = read(ROOT / f"wu_{method.lower()}_refined.csv", ["graph", "seed"])
     for (name, seed), row in rows.items():
         g = graphs[name]
         order = list(map(int, row["order"].split()))

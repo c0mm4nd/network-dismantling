@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 29 | 191/195 |
+| Numerical targets from tables or released results | 29 | 195/200 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -35,6 +35,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [CoreHD and CI4](../benchmarks/results/corehd.csv) on Grid | Fraction removed to decycle or reach a 1% largest component | 2 percentage points | 3/3 |
 | [MinSum](../benchmarks/results/minsum.csv) on Grid | Fraction removed for the same 1% target | 2 percentage points | 1/1 |
 | [CEP](../benchmarks/results/cep.csv) on Grid | Edge fraction and robustness | 0.02 absolute | 2/2 |
+| [AMH on five further networks](../benchmarks/results/wu_amh.csv) | Schneider robustness after 4,000 proposals | 0.02 absolute | 4/5 |
 | [MHRL on five further networks](../benchmarks/results/wu_mhrl.csv) | Schneider robustness after 4,000 proposals | 0.02 absolute | 5/5 |
 | [AMH, MHRL, Betweenness and DomiRank](../benchmarks/results/schneider.csv) | Schneider robustness on three networks | 0.02 absolute | 11/12 |
 | [DistanceCriticalNodes](../benchmarks/distance.py) | Reachable pairs within a hop limit on Karate Club | Exact | 9/9 |
@@ -75,15 +76,16 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [MultiscaleEntanglementCentrality](../benchmarks/multiscale.py) | ARI at six prefixes and each scale, static and adaptive | 1e-9 absolute | 36/36 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **450/461** meet the selected targets, including **408/418** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **454/466** meet the selected targets, including **412/423** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **461/461**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**47 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 108 of the same points under additional configurations. The union reaches **466/466**, including all twelve misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |
 | GirvanNewman | [Improve modularity at fixed group count](experiments.md#girvannewman) | 1 |
 | SPR, BPDH, BPDH_Accurate | Reinsert vertices or restore redundant edges | 3 |
 | MHRL | Double the iteration budget | 1 |
+| AMH | [Adjacent exchanges after 4,000 proposals](experiments.md#wu-empirical-networks) | 1 |
 | ShapleyCoreCut | Resample after each cut | 2 |
 | TAD | One adjacent-swap pass over the first 25% | 1 |
 | AcquaintanceImmunization | [One million vertices without the additional degree cutoff](experiments.md#acquaintance-immunization) | 1 |
@@ -221,7 +223,9 @@ python -m benchmarks.tad --cache "$out/cache" > "$out/tad.csv"
 python -m benchmarks.tad_refined "$out/cache" > "$out/tad_refined.csv"
 python -m benchmarks.schneider "$out/cache" > "$out/schneider.csv"
 python -m benchmarks.mhrl "$out/cache" > "$out/mhrl.csv"
-python -m benchmarks.wu "$out/cache" > "$out/wu_mhrl.csv"
+python -m benchmarks.wu "$out/cache" MHRL > "$out/wu_mhrl.csv"
+python -m benchmarks.wu "$out/cache" AMH > "$out/wu_amh.csv"
+python -m benchmarks.wu_refinement "$out/cache" AMH > "$out/wu_amh_refined.csv"
 python -m benchmarks.mhrl_operators "$out/cache" > "$out/mhrl_operators.csv"
 python -m benchmarks.mhrl_operators --summarize "$out" > "$out/wu_table6.csv"
 python -m benchmarks.wu_refinement "$out/cache" MHRL > "$out/wu_mhrl_refined.csv"

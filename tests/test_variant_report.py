@@ -16,7 +16,7 @@ def test_alternates_keep_the_same_targets_and_separate_costs():
     columns = ["graph", "comparison"]
     baseline = read(ROOT / "published.csv", columns)
     alternatives = read(ROOT / "variants.csv", columns)
-    assert len(alternatives) == 13 + 56 + 5 + 6 + 15
+    assert len(alternatives) == 13 + 56 + 5 + 6 + 15 + 5 + 8
     assert alternatives.keys() <= baseline.keys()
     assert all(
         base["meets_target"] == "True" or key in alternatives

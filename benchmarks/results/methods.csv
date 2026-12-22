@@ -1,5 +1,5 @@
 method,graph,objective,measured,minimum,comparison_points,met,missed_points,additional_check
-AMH,Karate,LCC after vertex cuts,26,24,3,3,,publication or release
+AMH,Karate,LCC after vertex cuts,26,24,8,7,Fat200 AMH-R,publication or release
 APTA,Karate,LCC after vertex cuts,24,24,7,7,,figure estimate
 AcquaintanceImmunization,Karate,LCC after vertex cuts,32,24,5,4,scale-free-2.2 AcquaintanceImmunization-fraction,figure estimate
 AdaptiveBetweenness,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
