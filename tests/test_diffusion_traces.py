@@ -68,3 +68,28 @@ def test_flow_replay_uses_surviving_population():
     assert result[3, 64] == pytest.approx(
         EntanglementCentrality(3).compute_ari(g), abs=1e-10
     )
+
+
+def test_multiscale_adaptive_detaches_without_shrinking_state_space():
+    from network_dismantling.node_selectors import (
+        EntanglementCentrality,
+        MultiscaleEntanglementCentrality,
+    )
+
+    g = nx.relabel_nodes(nx.barbell_graph(4, 2), str)
+    g.add_node("isolated")
+    h = g.copy()
+    expected = []
+    times = (0.2, 2.1)
+    while h.size():
+        gains = [EntanglementCentrality(t).gains(h) for t in times]
+        v = max(gains[0], key=lambda u: sum(s[u] for s in gains))
+        h.remove_edges_from(list(h.edges(v)))
+        expected.append(v)
+    model = MultiscaleEntanglementCentrality(times, adaptive=True)
+    assert model.select(g, 100) == expected
+    assert model.select(g, 2) == expected[:2]
+    assert model.select(g, 0) == []
+    assert g.size() == 15
+    one = MultiscaleEntanglementCentrality([2], adaptive=True)
+    assert one.select(g, 100) == EntanglementCentrality(2).select(g, 100)

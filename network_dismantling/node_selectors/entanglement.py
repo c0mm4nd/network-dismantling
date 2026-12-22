@@ -64,11 +64,16 @@ class EntanglementCentrality(NodeSelector):
         Returns:
             List of node indices to remove
         """
+        return self._adaptive_order(G, num_nodes, self.gains)
+
+    @staticmethod
+    def _adaptive_order(G, num_nodes, gains):
         # The paper keeps detached vertices in the state space.
         h=G.copy()
         order=[]
         while len(order)<num_nodes and h.number_of_edges():
-            best=max(self.gains(h).items(),key=lambda pair: pair[1])[0]
+            scores = gains(h)
+            best = max(scores, key=scores.get)
             h.remove_edges_from(list(h.edges(best)))
             order.append(best)
         return order
@@ -213,15 +218,17 @@ class MultiscaleEntanglementCentrality(NodeSelector):
     Physical Review Research, 5(1), 013084.
     """
 
-    def __init__(self, tau_values=[1, 3, 10, 30]):
+    def __init__(self, tau_values=(1, 3, 10, 30), *, adaptive=False):
         """
         Initialize multi-scale entanglement selector.
 
         Args:
+            adaptive: Recompute the combined scores after each detachment.
             tau_values: List of diffusion times to analyze
                         (default: [1, 3, 10, 30] for multi-scale analysis)
         """
         super().__init__()
+        self.adaptive = adaptive
         self.tau_values = tau_values
         self.selectors = [EntanglementCentrality(tau=tau) for tau in tau_values]
 
@@ -239,5 +246,10 @@ class MultiscaleEntanglementCentrality(NodeSelector):
             List of node indices to remove
         """
         # This local extension uses the sum of gains across diffusion times.
-        scores = EntanglementCentrality._sum_gains(G, self.selectors)
+        def gains(graph):
+            return EntanglementCentrality._sum_gains(graph, self.selectors)
+
+        if self.adaptive:
+            return EntanglementCentrality._adaptive_order(G, num_nodes, gains)
+        scores = gains(G)
         return sorted(scores, key=scores.get, reverse=True)[:max(0, num_nodes)]

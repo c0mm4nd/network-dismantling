@@ -28,7 +28,9 @@ def run(params):
     kind, seed, tau = params
     g = graph(kind, seed)
     model = (
-        EntanglementCentrality(tau) if tau else MultiscaleEntanglementCentrality(TIMES)
+        EntanglementCentrality(tau)
+        if tau
+        else MultiscaleEntanglementCentrality(TIMES, adaptive=True)
     )
     order = model.select(g, max(BUDGETS))
     return kind, seed, tau, " ".join(map(str, order))
