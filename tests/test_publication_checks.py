@@ -59,6 +59,7 @@ def test_tad_rejects_altered_reference(recordings):
         "geometry",
         "transport",
         "finder",
+        "finder_nd",
         "blogs",
         "regular",
         "communities",

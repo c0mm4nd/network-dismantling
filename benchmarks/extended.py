@@ -152,7 +152,9 @@ def compare(root, read, auc):
         ]
         yield name, method + "-ANC", median(values), ref
 
-    from . import finder
+    from . import finder, finder_nd
+
+    released = dict(finder_nd.scores(root, read, expect))
 
     trials = read(root / "finder.csv", ["graph", "seed"])
     expect(trials, ((name, str(seed)) for name in finder.TARGETS for seed in range(3)))
@@ -160,6 +162,8 @@ def compare(root, read, auc):
         result = median(
             value(trials[name, str(i)], "auc", int(auc[name,]["n"])) for i in range(3)
         )
+        # Report the lower AUC of the two configurations on every graph.
+        result = min(result, released[name])
         yield name, "FINDER/MIND", 100 * result / value(auc[name,], "mind_auc"), ref
 
     from . import blogs

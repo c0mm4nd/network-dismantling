@@ -261,7 +261,9 @@ class FINDER(NodeSelector):
         target_update_freq: int = 100,
         training_episodes: int = 1000,
         pre_trained: bool = False,
-        model_path: Optional[str] = None
+        model_path: Optional[str] = None,
+        *,
+        checkpoint: Optional[str] = None
     ):
         """
         Initialize FINDER algorithm.
@@ -276,10 +278,21 @@ class FINDER(NodeSelector):
         :param target_update_freq: Frequency to update target network
         :param training_episodes: Number of training episodes
         :param pre_trained: Whether to use a pre-trained model
-        :param model_path: Path to pre-trained model
+        :param model_path: Local feature-based DQN weights
+        :param checkpoint: Original FINDER_ND 78000 data shard for inference
         """
         super().__init__()
         
+        self._released = None
+        if checkpoint is not None:
+            from .finder_nd import ReleasedPolicy
+
+            if pre_trained or model_path is not None:
+                raise ValueError("Choose either a local DQN or a FINDER_ND checkpoint")
+            self._released = ReleasedPolicy(checkpoint)
+            self.is_trained = True
+            return
+
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
         self.learning_rate = learning_rate
@@ -325,6 +338,10 @@ class FINDER(NodeSelector):
         if not G:
             return []
         
+        if self._released is not None:
+            # testReal.py uses a batch size of 1% of the original graph.
+            return self._released.select(G, num_nodes, step=max(1, len(G) // 100))
+
         # Train the model if not already trained
         if not self.is_trained:
             self._train_on_synthetic_graphs()
@@ -537,6 +554,8 @@ class FINDER(NodeSelector):
     
     def save_model(self, path: str):
         """Save trained model."""
+        if self._released is not None:
+            raise ValueError("FINDER_ND is inference-only")
         torch.save({
             'q_network_state_dict': self.q_network.state_dict(),
             'target_network_state_dict': self.target_network.state_dict(),
@@ -551,6 +570,8 @@ class FINDER(NodeSelector):
     
     def load_model(self, path: str):
         """Load pre-trained model."""
+        if self._released is not None:
+            raise ValueError("FINDER_ND is inference-only")
         checkpoint = torch.load(path, map_location='cpu')
         self.q_network.load_state_dict(checkpoint['q_network_state_dict'])
         self.target_network.load_state_dict(checkpoint['target_network_state_dict'])
