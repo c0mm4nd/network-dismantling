@@ -132,3 +132,14 @@ def test_acquaintance_skips_isolates_and_reproduces_nominations():
     # Four of five possible respondents nominate the center with certainty.
     first = [AcquaintanceImmunization(seed=i).select(graph, 1)[0] for i in range(1000)]
     assert first.count(0) / len(first) == pytest.approx(0.8, abs=0.05)
+
+
+def test_girvan_newman_published_factions_and_first_split():
+    from benchmarks.figures import first_split, INSTRUCTOR
+
+    # Compare all Fig. 4(b) leaves below the branch containing member 1.
+    assert first_split() == {4, 14, 2, 1, 8, 22, 20, 18, 13, 12, 7, 17, 6, 5, 11}
+    g = nx.karate_club_graph()
+    networkx_team = {v + 1 for v in g if g.nodes[v]["club"] == "Mr. Hi"}
+    assert INSTRUCTOR ^ networkx_team == {9}
+    assert first_split() ^ networkx_team == {3, 9}
