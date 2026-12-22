@@ -146,6 +146,8 @@ DCRS and SPR retain the best ranking observed during fitting on the input graph.
 
 The [runner](../benchmarks/tad.py) reads the [authors' graphs and curves](https://github.com/GavinHust/TAD/tree/b1e2ebb49012d2bfed45912801df9914a9b22499/Data) for [Liu et al.](https://doi.org/10.1038/s41467-026-74467-1). It removes self-loops, checks the initial component size, then compares the static ranking with the `_back` column at 5%, 10%, 18% and 25% removal, rounding to a whole vertex. It uses `TAD(reference_solver=True)` to select LSMR and NumPy tie handling. At 18%, the residual sizes on the reef and neural networks are 4/50 and 64/297. On `net_green_eggs`, after five removals, the residual size is **4/50 versus 2/50**. The other 55 sizes match exactly. A [dense replay](../tests/test_tad_replay.py) of the [authors’ ranking](https://github.com/GavinHust/TAD/blob/b1e2ebb49012d2bfed45912801df9914a9b22499/Code/TAD_analysis.py#L330-L344) on all ten networks up to 1,250 vertices agrees with our sparse evaluation at 40/40 budgets. Both calculations leave four vertices in the disputed case. The published target remains two.
 
+The [adjacent-swap experiment](../benchmarks/results/tad_refined.csv) uses a single prefix through 25% removal on each graph. All 56 sizes meet the original bounds. The GSCC on `net_green_eggs` has two vertices at 10%. Both static and refined orders are recorded for replay. Only the static ranking contributes to the main table.
+
 ## Running the checks
 
 From the repository root, use Python 3.12 with the locked dependencies. Ordinary tests run offline. They recompute all 14 MIND ratios and check that Degree, Betweenness, DomiRank, DCRS and GND require at most two percentage points more removals than published on both graphs. The strict check reads the recorded CSVs, reruns the exact and label comparisons, rejects missing measurements and exits with status 1 on the discrepancies above.
@@ -168,6 +170,7 @@ curl -fL https://raw.githubusercontent.com/JiazhengZhang/NIRM/d6ce63fe5e1cedf50a
 python -m benchmarks.mind > "$out/mind.csv"
 python -m benchmarks.tas --nirm "$out/NIRM_onepass.pkl" > "$out/tas.csv"
 python -m benchmarks.tad --cache "$out/cache" > "$out/tad.csv"
+python -m benchmarks.tad_refined "$out/cache" > "$out/tad_refined.csv"
 python -m benchmarks.schneider "$out/cache" > "$out/schneider.csv"
 python -m benchmarks.mhrl "$out/cache" > "$out/mhrl.csv"
 python -m benchmarks.corehd > "$out/corehd.csv"

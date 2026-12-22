@@ -45,6 +45,8 @@ np.savez_compressed("mind.npz", **{name: tensor.numpy() for name, tensor in acto
 
 [`TAD`](../network_dismantling/directed/tad.py) solves the sparse trophic-level system in Equation 3, fixing one arbitrary height per weak component. For each edge from a higher level to a lower one, both endpoints receive `(1 + level_drop) ** 2`. The strict inequality follows the Results section and [authors' implementation](https://github.com/GavinHust/TAD/blob/main/Code/TAD_analysis.py). The method ranks nodes once. Equal heights make no contribution, so on balanced graphs all scores can tie. Ties follow the input node order by default. The [published curve comparison](validation.md#tad) uses `reference_solver=True` for LSMR and descending NumPy argsort.
 
+`TAD.refine_order(g, order)` optionally scans the removal prefix backwards, comparing adjacent swaps. A swap can only affect the component size immediately after the earlier cut. We keep it if that size decreases. This local extension requires up to two SCC calculations per pair. Supply the longest desired prefix once and take all shorter budgets from that result.
+
 ## Classical methods and their objectives
 
 The six selectors in this table work on simple undirected graphs without self-loops. They ignore edge weights and leave the input graph unchanged. The citation counts link to Crossref records and reflect `is-referenced-by-count` on 2026-12-20. Counts vary by index and date.

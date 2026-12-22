@@ -37,3 +37,30 @@ def test_tad_reference_ties():
         == np.argsort(np.zeros(len(g)))[::-1][:3].tolist()
     )
     assert TAD().select(g, 3) == [0, 1, 2]
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_adjacent_sweep_protects_every_prefix(seed):
+    g = nx.relabel_nodes(nx.gnp_random_graph(18, 0.2, seed=seed, directed=True), str)
+    order = TAD().select(g, 13)
+    before = order.copy()
+    refined = TAD.refine_order(g, order)
+    assert before == order
+    assert sorted(refined) == sorted(order)
+
+    def largest(nodes):
+        h = g.copy()
+        h.remove_nodes_from(nodes)
+        return max(map(len, nx.strongly_connected_components(h)))
+
+    for i in range(len(order) + 1):
+        assert largest(refined[:i]) <= largest(order[:i])
+
+
+def test_sweep_rejects_invalid_vertices_and_keeps_ties():
+    g = nx.DiGraph([(0, 1), (1, 2)])
+    assert TAD.refine_order(g, [1, 0, 2]) == [1, 0, 2]
+    assert TAD.refine_order(g, []) == []
+    for invalid in [[0, 0], [0, 4]]:
+        with pytest.raises(ValueError):
+            TAD.refine_order(g, invalid)

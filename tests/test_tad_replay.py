@@ -53,3 +53,24 @@ def test_dense_and_sparse_gscc_trajectories(name):
     )
     for budget, size in zip(tad.BUDGETS, scores, strict=True):
         assert size / len(g) == pytest.approx(float(rows[name, str(budget)]["gscc"]))
+
+
+@pytest.mark.parametrize("name", tad.NETWORKS)
+def test_all_refined_prefixes_replay_on_author_graphs(name):
+    cache = os.getenv("ND_BENCHMARK_CACHE")
+    if not cache:
+        pytest.skip("Set ND_BENCHMARK_CACHE for the original TAD networks")
+    root = Path(cache) / tad.REVISION
+    root.mkdir(parents=True, exist_ok=True)
+    tad.fetch(name, root)
+    g = nx.read_graphml(root / (name + ".graphml"))
+    g.remove_edges_from(list(nx.selfloop_edges(g)))
+    row = read(Path(tad.__file__).parent / "results/tad_refined.csv", ["graph"])[name,]
+    before = row["static"].split()
+    after = row["refined"].split()
+    assert set(before) == set(after) <= set(g)
+    sizes = trajectory(g, after)
+    assert sizes == list(map(int, row["sizes"].split()))
+    assert all(a <= b for a, b in zip(sizes, trajectory(g, before), strict=True))
+    if len(g) <= 500:
+        assert tad.TAD.refine_order(g, before) == after
