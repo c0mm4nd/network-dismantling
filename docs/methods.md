@@ -102,7 +102,7 @@ Import these classes from `network_dismantling.node_selectors`.
 
 [Zhang et al. (2017)](https://doi.org/10.1609/aaai.v31i1.10482) · [Implementation](../network_dismantling/node_selectors/collapsed_core.py) · [Tests](../tests/test_collapsed_core.py)
 
-GreedyCKC tries every node in the current k-core, choosing the removal that leaves the smallest core. This exact per-step search is intended for small graphs. Vertices peeled as a consequence stay in the graph returned by the removal operator.
+GreedyCKC maximizes the number of followers per removal. It simulates local degree losses only around neighbors of degree-k vertices and skips followers already covered by another cascade. Use `paper_order=True` to try candidates with more degree-k neighbors first. The default resolves ties in initial core order. Vertices peeled as a consequence stay in the graph returned by the removal operator.
 
 ### CIDR
 
