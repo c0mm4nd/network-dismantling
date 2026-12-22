@@ -180,7 +180,7 @@ Give each node a 2D or 3D `pos` in the unit box. Straight segments intersect a r
 
 [Zhu et al. (2018)](https://doi.org/10.1145/3269206.3269254) · [Implementation](../network_dismantling/edge_selectors/greedy_core_cut.py) · [Tests](../tests/test_greedy_core_cut.py)
 
-The greedy baseline tests every edge of the current k-core, then commits one cut and peels the core again. Each iteration can proceed even if the immediate gain is zero. The framework returns only explicitly chosen edges.
+GreedyCoreCut computes the cascade from each degree-k endpoint. All edges incident to that endpoint produce the same cascade. This avoids rebuilding the entire core for each candidate. Each iteration can proceed even if the immediate gain is zero. The framework returns only explicitly chosen edges.
 
 ### ShapleyCoreCut
 

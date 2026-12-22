@@ -5,6 +5,7 @@ from typing import Any
 import networkx as nx
 
 from ..utils.common import require_simple_undirected
+from ..utils.core import lost_vertices
 from .edge_selector import EdgeSelector
 
 
@@ -23,14 +24,29 @@ class GreedyCoreCut(EdgeSelector):
         for _ in range(num_edges):
             if not core:
                 break
-            best_size = len(core) + 1
-            for edge in core.edges:
-                trial = nx.restricted_view(core, [], [edge])
-                size = len(nx.k_core(trial, k=self.k))
-                if size < best_size:
-                    best_size = size
-                    best = edge
+            # Cutting an edge can only trigger peeling at a degree-k
+            # endpoint. Once that endpoint falls, its whole cascade is
+            # independent of which incident edge was cut.
+            best = next(iter(core.edges))
+            removed = set()
+            seen = set()
+            degree = dict(core.degree)
+            for u, v in core.edges:
+                if degree[u] == self.k:
+                    start = u
+                elif degree[v] == self.k:
+                    start = v
+                else:
+                    continue
+                if start in seen:
+                    continue
+                cascade = lost_vertices(core.adj, start, self.k)
+                seen.update(cascade)
+                if len(cascade) > len(removed):
+                    removed, best = cascade, (u, v)
             selected.append(best)
-            core.remove_edge(*best)
-            core = nx.k_core(core, k=self.k)
+            if removed:
+                core.remove_nodes_from(removed)
+            else:
+                core.remove_edge(*best)
         return selected

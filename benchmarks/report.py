@@ -15,6 +15,8 @@ def units(metric):
         return "mutually reachable pairs", "exact"
     if metric == "SHEARSelector-ANC":
         return "full pair ANC", "3% relative"
+    if metric == "GreedyCoreCut-DN":
+        return "core loss (%)", "no shortfall"
     if metric.endswith("-followers"):
         return "follower fraction", "0.02"
     if metric.endswith("-accuracy"):
@@ -112,6 +114,8 @@ def evidence(metric):
         return "certified from published bound"
     if name == "SHEARSelector":
         return "inventors' patent"
+    if metric == "GreedyCoreCut-DN":
+        return "figure estimate"
     if name == "EntanglementCentrality" or metric.endswith(("-accuracy", "-followers")):
         return "figure estimate"
     if name in {

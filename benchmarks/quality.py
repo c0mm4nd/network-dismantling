@@ -13,7 +13,8 @@ def direction(metric):
     # MIND is the denominator. Improving it increases AD/MIND.
     return (
         "higher"
-        if metric == "AD/MIND" or metric.endswith(("-AOC", "-accuracy", "-followers"))
+        if metric in {"AD/MIND", "GreedyCoreCut-DN"}
+        or metric.endswith(("-AOC", "-accuracy", "-followers"))
         else "lower"
     )
 
@@ -25,6 +26,8 @@ def limit(metric, ref):
         return ref
     if metric.endswith(("-AOC", "-accuracy", "-followers")):
         return max(0, ref - 0.02)
+    if metric == "GreedyCoreCut-DN":
+        return ref
     if metric == "AD/MIND":
         return ref / 1.03
     if metric.endswith(("/MIND", "-AUC", "-ANC")):

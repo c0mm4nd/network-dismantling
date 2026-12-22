@@ -30,6 +30,12 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### GreedyCoreCut
+
+[Medya et al., Algorithm 1 and Fig. 5(c)](https://arxiv.org/pdf/1901.02166#page=7) use greedy cuts as a baseline. The [runner](../benchmarks/enron.py) measures the percentage of the 11,648 initial 5-core vertices lost on [SNAP Enron](https://snap.stanford.edu/data/email-Enron.html). At 100, 200, 300 and 400 cuts, the red diamonds suggest roughly 1.3%, 2.8%, 4.3% and 6.4%. The [saved prefixes](../benchmarks/results/enron.csv) give 4.19%, 6.76%, 8.55% and 10.19% when the entire residual core is recomputed independently.
+
+The gaps are large. The public undirected graph has 36,692 vertices and 183,831 edges, with maximum core number 43 versus 42 in Table 2. We use all current core edges and resolve ties in graph order. The original preprocessing and tie order are uncertain, so these scores cannot establish superiority over the published implementation.
+
 ### CollapsedCore and CollapsedTruss
 
 [Zhang et al., Figs. 6(a) and 8(a)](https://doi.org/10.1109/TKDE.2018.2880976) compare follower counts for 20 explicit removals. The [runner](../benchmarks/facebook.py) uses the [SNAP Facebook graph](https://snap.stanford.edu/data/ego-Facebook.html) with 4,039 vertices and 88,234 edges. With `paper_order=True`, Algorithms 3 and 6 prioritize candidates touching more degree-k vertices or opposite more edges of support k−2. Follower counts exclude all 20 explicit removals. The [replay](../tests/test_facebook.py) recomputes both residuals with NetworkX.
