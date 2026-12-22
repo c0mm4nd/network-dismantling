@@ -35,7 +35,7 @@ def units(metric):
         return "flow robustness", "0.02"
     if metric == "TileDamage-cost":
         return "remaining edges", "no excess"
-    if metric in ("CoreGDM-cost", "BruteForce-cost"):
+    if metric in ("CoreGDM-sequence-cost", "CoreGDM-cost", "BruteForce-cost"):
         return "vertex cuts", "no excess"
     if metric.endswith("-cost"):
         return "cut cost", "no excess"
@@ -132,6 +132,8 @@ def evidence(metric):
         "MultiscaleEntanglementCentrality",
     }:
         return "other method as proxy"
+    if metric == "CoreGDM-sequence-cost":
+        return "author modules with local driver"
     if metric == "TileDamage-curve-cost":
         return "author code"
     if name in {"CoreGDM", "TileDamage"}:

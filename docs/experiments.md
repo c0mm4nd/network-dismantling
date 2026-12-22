@@ -30,6 +30,12 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### CoreGDM on cyclic graphs
+
+The [runner](../benchmarks/core_gdm.py) uses three pinned files from the [authors’ release](https://github.com/NetworkDismantling/review/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/CoreGDM). It runs their GAT, attention layer and tree breaker, adapting imports for dense edge indices and inference only. We use one released checkpoint. A local NetworkX driver replaces graph-tool and the training grid. It computes features, peels the 2-core and restricts static rankings to its largest component. We stop at an LCC of at most ⌈0.1N⌉.
+
+The [orders](../benchmarks/results/core_gdm.csv) match on Karate, Florentine families, Les Misérables, Southern Women and six seeded ER and BA graphs. Eight reach tree splitting. The [checkpoint test](../tests/test_core_gdm_release.py) compares all initial 2-core predictions and every deletion. PyG's reverse message direction puts the right attention vector on the sender. Following that convention saved one cut on seven graphs and preserved the count on three. At a tie between centroids we select the one closer to the pending tree root.
+
 ### CIDR
 
 [Zhu, Tables 5 and 6](https://doi.org/10.1038/s41598-018-32874-5) reports robustness on four Erdős–Rényi networks. The [runner](../benchmarks/cidr.py) uses NetworkX fast G(n, p), seed 0 and p = d/(n−1) for expected degree d. Each ranking updates collective influence locally, checks the LCC every 1% of N cuts and stops building the pool when the LCC is at most 1% of N. Radius zero uses adaptive degree. We restore the candidates that would rejoin the fewest vertices, computing scores before each batch. We use 0.1% of the initial pool per batch, as stated in Methods. The paper’s example of 20 out of 2,000 would imply 1%. We break ties in CI order and append vertices outside the pool in input order.
@@ -180,4 +186,5 @@ PYTHONPATH="$PWD:$out" python -m benchmarks.tile_orders > "$out/tile_orders.csv"
 
 curl -fsSL https://raw.githubusercontent.com/NetworkDismantling/review/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/CoreGDM/treebreaker.py -o "$out/ref.py"
 python -m benchmarks.forests "$out/ref.py" > "$out/forests.csv"
+python -m benchmarks.core_gdm "$out/cache" > "$out/core_gdm.csv"
 ```

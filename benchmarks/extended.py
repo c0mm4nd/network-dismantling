@@ -199,6 +199,7 @@ def compare(root, read, auc):
         sndhc,
         cidr,
         blog_flow,
+        core_gdm,
         examples,
         strong_pairs,
     )
@@ -228,6 +229,7 @@ def compare(root, read, auc):
         sndhc,
         cidr,
         blog_flow,
+        core_gdm,
     ):
         yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()

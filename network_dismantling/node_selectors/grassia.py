@@ -59,6 +59,7 @@ class SourceAttention(GATConv):
 class GrassiaGAT(nn.Module):
     def __init__(self, layers=((10, 5),) * 4, dense=(100, 1)):
         super().__init__()
+        self.release_flow = False
         self.convolutional_layers = nn.ModuleList()
         self.linear_layers = nn.ModuleList()
         self.fullyconnected_layers = nn.ModuleList()
@@ -72,7 +73,7 @@ class GrassiaGAT(nn.Module):
             dim = width
 
     @classmethod
-    def load(cls, checkpoint, *, digest=DIGEST):
+    def load(cls, checkpoint, *, digest=DIGEST, release_flow=False):
         from io import BytesIO
 
         payload = Path(checkpoint).read_bytes()
@@ -80,10 +81,14 @@ class GrassiaGAT(nn.Module):
             raise ValueError("Unexpected GDM checkpoint digest")
         state = torch.load(BytesIO(payload), weights_only=True, map_location="cpu")
         # Older PyG named the shared projection and source/destination parameters differently.
+        # In the authors' target_to_source layer PyG lifts tuple entry 1
+        # to the sender and entry 0 to the receiver. Both projections
+        # share weights, but the two attention vectors are distinct.
+        left, right = ("att_dst", "att_src") if release_flow else ("att_src", "att_dst")
         names = {
             k.replace(".lin_l.", ".lin.")
-            .replace(".att_l", ".att_src")
-            .replace(".att_r", ".att_dst"): v
+            .replace(".att_l", "." + left)
+            .replace(".att_r", "." + right): v
             for k, v in state.items()
         }
         with torch.random.fork_rng(devices=[]):
@@ -101,6 +106,7 @@ class GrassiaGAT(nn.Module):
                 )
             ]
             model = cls(layers, dense)
+        model.release_flow = release_flow
         model.load_state_dict(names, strict=True)
         return model.eval()
 
@@ -113,6 +119,8 @@ class GrassiaGAT(nn.Module):
         arcs = [(index[u], index[v]) for u in g for v in g[u]]
         edges = torch.tensor(arcs, dtype=torch.long).reshape(-1, 2).T.contiguous()
         edges, _ = add_self_loops(edges, num_nodes=len(g))
+        if self.release_flow:
+            edges = edges.flip(0)
         h = features(g)
         for attention, skip in zip(self.convolutional_layers, self.linear_layers):
             h = nn.functional.elu(attention(h, edges) + skip(h))

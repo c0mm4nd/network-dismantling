@@ -375,6 +375,16 @@ ER1000000-d3-r2,CIDR-R,robustness,0.109948429755,0.1251,-0.0151515702,0.02,lower
 BG-t0.1,DNE_MF-FR,flow robustness,0.2476946300442659,0.249,-0.00130537,0.02,lower,0.269,True,publication or release
 BG-t3.0,DNE_MF-FR,flow robustness,0.24283415366678565,0.244,-0.0011658463,0.02,lower,0.264,True,publication or release
 BG-t30.0,DNE_MF-FR,flow robustness,0.24500152592699204,0.246,-0.0009984741,0.02,lower,0.266,True,publication or release
+Karate-10pct,CoreGDM-sequence-cost,vertex cuts,8,8,0,no excess,lower,8,True,author modules with local driver
+Florentine-10pct,CoreGDM-sequence-cost,vertex cuts,4,4,0,no excess,lower,4,True,author modules with local driver
+LesMis-10pct,CoreGDM-sequence-cost,vertex cuts,26,26,0,no excess,lower,26,True,author modules with local driver
+Davis-10pct,CoreGDM-sequence-cost,vertex cuts,13,13,0,no excess,lower,13,True,author modules with local driver
+ER100-0-10pct,CoreGDM-sequence-cost,vertex cuts,18,18,0,no excess,lower,18,True,author modules with local driver
+ER100-1-10pct,CoreGDM-sequence-cost,vertex cuts,25,25,0,no excess,lower,25,True,author modules with local driver
+ER100-2-10pct,CoreGDM-sequence-cost,vertex cuts,17,17,0,no excess,lower,17,True,author modules with local driver
+BA100-0-10pct,CoreGDM-sequence-cost,vertex cuts,18,18,0,no excess,lower,18,True,author modules with local driver
+BA100-1-10pct,CoreGDM-sequence-cost,vertex cuts,15,15,0,no excess,lower,15,True,author modules with local driver
+BA100-2-10pct,CoreGDM-sequence-cost,vertex cuts,16,16,0,no excess,lower,16,True,author modules with local driver
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example

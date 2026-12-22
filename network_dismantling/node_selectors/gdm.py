@@ -13,7 +13,7 @@ from network_dismantling.utils.early_stopper import EarlyStopper
 
 from .node_selector import NodeSelector
 from .grassia import GrassiaGAT
-from ..utils.trees import split_forest
+from ..utils.trees import split_forest, split_rooted_forest
 
 
 class GATLayer(nn.Module):
@@ -282,7 +282,7 @@ class CoreGDM(NodeSelector):
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
         if checkpoint is not None:
-            self.model = GrassiaGAT.load(checkpoint)
+            self.model = GrassiaGAT.load(checkpoint, release_flow=True)
             return
         self.model = GCNScoreModel(
             input_dim=4, hidden_dim=hidden_dim, num_layers=num_layers
@@ -316,7 +316,8 @@ class CoreGDM(NodeSelector):
             graph.remove_node(cut)
             core.remove_node(cut)
             core = nx.k_core(core, k=2)
-        removed.extend(split_forest(graph, num_nodes - len(removed)))
+        split = split_rooted_forest if static else split_forest
+        removed.extend(split(graph, num_nodes - len(removed)))
         return removed
 
     def train_model(self):

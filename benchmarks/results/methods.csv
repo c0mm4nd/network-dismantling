@@ -14,7 +14,7 @@ CollapsedCore,Karate,2-core size,20,20,2,2,,figure estimate + worked example
 CollapsedTruss,Karate,4-truss vertices,5,5,2,2,,figure estimate + worked example
 CollectiveInfluence,Karate,LCC after vertex cuts,27,24,1,1,,publication or release
 CommunityBridge,Karate,LCC after vertex cuts,26,24,5,5,,publication or release
-CoreGDM,Karate,LCC after vertex cuts,26,24,6,6,,author code (one stage)
+CoreGDM,Karate,LCC after vertex cuts,26,24,16,16,,author code (one stage) + author modules with local driver
 CoreHD,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
 DCRSSelector,Karate,LCC after vertex cuts,32,24,2,2,,publication or release
 DNE,Florentine (asymmetric),strong pairs,9,8,1,1,,publication or release
