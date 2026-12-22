@@ -1,0 +1,14 @@
+graph,comparison,configuration,unit,main,alternate,reference,meets_target
+foodweb-baydry,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),107.62528177561991,107.62528177561991,107.7,True
+foodweb-baywet,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),106.36339997688664,106.36339997688664,106.4,True
+dimacs10-celegansneural,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),115.48990550854886,115.48990550854886,115.5,True
+london_transport_multiplex_aggr,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),76.68496227519334,127.86257730817287,129.0,True
+C.elegans,MHRL-R,8000 iterations,robustness,0.2266435397748529,0.2098311963631829,0.224,True
+Jazz,MHRL-R,8000 iterations,robustness,0.26782981328435873,0.2526782981328436,0.246,True
+David-Copperfield,MHRL-R,8000 iterations,robustness,0.22082270408163265,0.2188297193877551,0.21,True
+Karate-b5,ShapleyCoreCut-vertices,resample after every cut,residual vertices,16,12,12,True
+Karate-b10,ShapleyCoreCut-vertices,resample after every cut,residual vertices,15,6,6,True
+librec-filmtrust-trust,SPR,greedy reinsertion,target set (%),18.1922,9.3822,14.3,True
+maayan-figeys,SPR,greedy reinsertion,target set (%),9.1559,6.9674,8.71,True
+Email-LCC11,BPDH-edges,restore redundant edges,edge fraction,0.8312236286919831,0.8158136121812511,0.8,True
+Email-LCC11,BPDH_Accurate-edges,restore redundant edges,edge fraction,0.8528710328380114,0.817831590533847,0.8,True

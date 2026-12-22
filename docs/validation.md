@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest external evidence per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 26 | 150/159 |
+| Numerical targets from tables or released results | 26 | 155/159 |
 | Cost measured by running the authors’ implementation | 4 | 40/40 |
 | Estimates read from figures | 11 | 51/54 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -13,7 +13,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Published vertex labels | 2 | 2/2 |
 | Author code for one stage | 2 | 12/12 |
 | Worked examples | 5 | 6/6 |
-| Target borrowed from another method | 4 | 17/24 |
+| Target borrowed from another method | 4 | 23/24 |
 
 All **57 selectors** have an external reference. **41** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **44**. The remaining 13 have label, stage, example or proxy checks. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
@@ -57,9 +57,11 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [StrongPairGreedy](../benchmarks/strong_pairs.py) | Certified pair minima on bidirected Karate | Exact | 3/3 |
 | [SHEAR](../benchmarks/results/shear.csv) | Full pair ANC, median and validation-selected model | 3% relative | 4/6 |
 | [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
-| [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 12/18 |
+| [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **305/326** meet the selected targets, including **268/282** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **316/326** meet the selected targets, including **273/282** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+
+**49 of 57** selectors meet every main target assigned to them. The [alternate configurations](../benchmarks/results/variants.csv) retain the same references and tolerances. They show the released FINDER checkpoint on its own and five methods with extra computation. The latter cover six more missed targets across SPR, MHRL, ShapleyCoreCut, BPDH and BPDH_Accurate. These results are reported separately because they add reinsertion, a higher iteration budget or repeated sampling. Four misses remain even with those extensions, one each for TAD and AcquaintanceImmunization and two for SHEAR.
 
 ### LGD-NA
 
@@ -202,6 +204,7 @@ do
 done
 python -m benchmarks.report "$out" > "$out/published.csv"
 python -m benchmarks.report --methods "$out" > "$out/methods.csv"
+python -m benchmarks.variants "$out" "$out/cache" > "$out/variants.csv"
 python -m benchmarks.regression "$out"
 python -m benchmarks.check "$out"
 ```

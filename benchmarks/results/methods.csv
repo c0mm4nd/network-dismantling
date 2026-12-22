@@ -13,7 +13,7 @@ CIDR,Karate,LCC after vertex cuts,27,24,1,1,,worked example
 CollapsedCore,Karate,2-core size,20,20,1,1,,worked example
 CollapsedTruss,Karate,4-truss vertices,5,5,1,1,,worked example
 CollectiveInfluence,Karate,LCC after vertex cuts,27,24,1,1,,publication or release
-CommunityBridge,Karate,LCC after vertex cuts,26,24,5,3,BA500-m8 CommunityBridge-fraction | BA500-m10 CommunityBridge-fraction,publication or release
+CommunityBridge,Karate,LCC after vertex cuts,26,24,5,5,,publication or release
 CoreGDM,Karate,LCC after vertex cuts,26,24,6,6,,author code (one stage)
 CoreHD,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
 DCRSSelector,Karate,LCC after vertex cuts,32,24,2,2,,publication or release
@@ -26,7 +26,7 @@ DomiRank,Karate,LCC after vertex cuts,26,24,5,5,,publication or release
 EigenScoreCutSelector,six vertices,cuts for unique path,3,3,10,10,,author code
 EntanglementCentrality,Karate,LCC after vertex cuts,27,24,18,18,,figure estimate
 ExplosiveImmunization,Karate,LCC after vertex cuts,27,24,8,8,,publication or release
-FINDER,Karate,LCC after vertex cuts,26,24,4,1,foodweb-baydry FINDER/MIND | foodweb-baywet FINDER/MIND | dimacs10-celegansneural FINDER/MIND,publication or release
+FINDER,Karate,LCC after vertex cuts,26,24,4,4,,publication or release
 FitnessCentrality,Karate,nonisolated vertices,31,27,1,1,,published labels
 GASC_BA,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
 GASC_CM,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
@@ -41,7 +41,7 @@ MHRL,Karate,LCC after vertex cuts,26,24,3,2,Jazz MHRL-R,publication or release
 MIND,Karate,LCC after vertex cuts,27,24,14,14,,publication or release
 MinSum,Florentine,cuts for LCC<=5,3,3,1,1,,publication or release
 MultiplexHDA,cycle + wheel,largest mutual component,6,4,1,1,,figure estimate
-MultiscaleEntanglementCentrality,Karate,LCC after vertex cuts,26,24,18,12,BA256-t3-b32 MultiscaleEntanglementCentrality-ARI | BA256-t3-b64 MultiscaleEntanglementCentrality-ARI | BA256-t5-b32 MultiscaleEntanglementCentrality-ARI | BA256-t5-b64 MultiscaleEntanglementCentrality-ARI | ER256-t3-b64 MultiscaleEntanglementCentrality-ARI | ER256-t5-b64 MultiscaleEntanglementCentrality-ARI,other method as proxy
+MultiscaleEntanglementCentrality,Karate,LCC after vertex cuts,26,24,18,18,,other method as proxy
 NIRM,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
 NaiveEdgeCutSelector,six vertices,cuts for unique path,3,3,10,10,,author code
 NetShield,Karate,spectral radius,4.6220239822824,4.6220239822824,20,20,,independent implementation
