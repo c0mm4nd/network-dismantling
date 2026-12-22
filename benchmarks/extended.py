@@ -203,6 +203,7 @@ def compare(root, read, auc):
         examples,
         strong_pairs,
         cycle_rank,
+        component_order,
     )
 
     for experiment in (
@@ -236,3 +237,4 @@ def compare(root, read, auc):
     yield from examples.compare()
     yield from strong_pairs.compare()
     yield from cycle_rank.compare()
+    yield from component_order.compare()

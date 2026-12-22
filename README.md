@@ -66,6 +66,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness.
 
 #### Classical & Spectral
+- **BruteForce** finds a [minimum vertex cut](docs/experiments.md#bruteforce-component-size-target) for a component size limit on small graphs. If the search depth or budget is insufficient, it falls back to adaptive degree.
 - **GND / GNDR** (2019): Spectral bisection with cost support
 - **CoreHD** (2016) decycles the 2-core and splits the remaining trees.
 - **MinSum** (2016) combines min-sum messages, tree splitting and optional reinsertion.

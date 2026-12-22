@@ -30,6 +30,10 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### BruteForce component size target
+
+The [integer program](https://drops.dagstuhl.de/storage/00lipics/lipics-vol063-ipec2016/LIPIcs.IPEC.2016.20/LIPIcs.IPEC.2016.20.pdf#page=11) requires every connected set of ℓ + 1 vertices to contain a deletion. The [benchmark](../benchmarks/component_order.py) enumerates all such sets, minimizes the number of cuts with HiGHS, requires zero optimality gap and checks both residual graphs. The selector searches one oversized connected set at a time and preserves input order among minimum solutions. The [tests](../tests/test_brute_force.py) check tie breaking against exhaustive enumeration. All 14 graph and threshold combinations agree, including 11 and 10 cuts on Karate for limits 2 and 3. These are locally solved instances of a published formulation. The certificate assumes enough search depth and budget to avoid the greedy fallback.
+
 ### BPDH_Accurate forest target
 
 For an undirected graph with n vertices, m edges and c components, the [cyclomatic number](https://eprints.whiterose.ac.uk/id/eprint/204184/1/Distance_based_graph_covering_problems_and_cyclomatic_number.pdf#page=4) is m − n + c. Every forest on the surviving vertices has at most n − c edges. Removing non-bridges until no cycle remains attains that lower bound and empties the 2-core. The [live comparison](../benchmarks/cycle_rank.py) checks feasibility and equality on four real graphs, a grid, a disconnected graph with isolates and six seeded synthetic graphs. The [tests](../tests/test_cycle_rank.py) also replay all 4,319 forest cuts on Email in the original order. This certificate covers the local selector’s zero 2-core objective. The separate Email component-size target still uses BPDH as a proxy.

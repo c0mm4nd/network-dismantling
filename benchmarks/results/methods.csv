@@ -7,7 +7,7 @@ AdaptiveDegree,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
 BPDH,Florentine,cuts for forest,6,6,2,1,Email-LCC11 BPDH-edges,publication or release
 BPDH_Accurate,Florentine,cuts for forest,6,6,14,13,Email-LCC11 BPDH_Accurate-edges,certified from published bound + other method as proxy
 Betweenness,Karate,LCC after vertex cuts,26,24,7,7,,figure estimate + publication or release
-BruteForce,Florentine,cuts for LCC<=5,3,3,3,3,,other method as proxy
+BruteForce,Florentine,cuts for LCC<=5,3,3,17,17,,independent optimization + other method as proxy
 CEP,Florentine,LCC after edge cuts,13,12,2,2,,publication or release
 CIDR,Karate,LCC after vertex cuts,27,24,13,13,,publication or release + worked example
 CollapsedCore,Karate,2-core size,20,20,2,2,,figure estimate + worked example

@@ -405,3 +405,17 @@ BA256-1,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,cer
 ER256-1,BPDH_Accurate-forest-cost,forest cuts,512,512,0,exact,exact,512,True,certified from published bound
 BA256-2,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,certified from published bound
 ER256-2,BPDH_Accurate-forest-cost,forest cuts,504,504,0,exact,exact,504,True,certified from published bound
+Florentine-LCC2,BruteForce-optimum-cost,vertex cuts,4,4,0,exact,exact,4,True,independent optimization
+Florentine-LCC3,BruteForce-optimum-cost,vertex cuts,4,4,0,exact,exact,4,True,independent optimization
+Florentine-LCC5,BruteForce-optimum-cost,vertex cuts,3,3,0,exact,exact,3,True,independent optimization
+Karate-LCC2,BruteForce-optimum-cost,vertex cuts,11,11,0,exact,exact,11,True,independent optimization
+Karate-LCC3,BruteForce-optimum-cost,vertex cuts,10,10,0,exact,exact,10,True,independent optimization
+Davis-LCC2,BruteForce-optimum-cost,vertex cuts,14,14,0,exact,exact,14,True,independent optimization
+Grid4-LCC3,BruteForce-optimum-cost,vertex cuts,6,6,0,exact,exact,6,True,independent optimization
+Mixed-LCC3,BruteForce-optimum-cost,vertex cuts,5,5,0,exact,exact,5,True,independent optimization
+BA18-0-LCC3,BruteForce-optimum-cost,vertex cuts,5,5,0,exact,exact,5,True,independent optimization
+ER18-0-LCC3,BruteForce-optimum-cost,vertex cuts,6,6,0,exact,exact,6,True,independent optimization
+BA18-1-LCC3,BruteForce-optimum-cost,vertex cuts,3,3,0,exact,exact,3,True,independent optimization
+ER18-1-LCC3,BruteForce-optimum-cost,vertex cuts,6,6,0,exact,exact,6,True,independent optimization
+BA18-2-LCC3,BruteForce-optimum-cost,vertex cuts,4,4,0,exact,exact,4,True,independent optimization
+ER18-2-LCC3,BruteForce-optimum-cost,vertex cuts,6,6,0,exact,exact,6,True,independent optimization

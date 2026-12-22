@@ -9,6 +9,8 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric == "BruteForce-optimum-cost":
+        return "vertex cuts", "exact"
     if metric == "BPDH_Accurate-forest-cost":
         return "forest cuts", "exact"
     if metric == "NetShield-radius":
@@ -115,6 +117,8 @@ def selector(metric):
 
 
 def evidence(metric):
+    if metric == "BruteForce-optimum-cost":
+        return "independent optimization"
     name = selector(metric)
     if metric == "CIDR-R":
         return "publication or release"

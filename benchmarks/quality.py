@@ -7,7 +7,12 @@ def direction(metric):
     if (
         metric.endswith("-label-errors")
         or metric.startswith("DistanceCriticalNodes")
-        or metric in {"StrongPairGreedy-pairs", "BPDH_Accurate-forest-cost"}
+        or metric
+        in {
+            "StrongPairGreedy-pairs",
+            "BPDH_Accurate-forest-cost",
+            "BruteForce-optimum-cost",
+        }
     ):
         return "exact"
     # MIND is the denominator. Improving it increases AD/MIND.
