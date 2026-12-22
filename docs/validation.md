@@ -61,7 +61,18 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 
 The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **316/326** meet the selected targets, including **273/282** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**49 of 57** selectors meet every main target assigned to them. The [alternate configurations](../benchmarks/results/variants.csv) retain the same references and tolerances. They show the released FINDER checkpoint on its own and five methods with extra computation. The latter cover six more missed targets across SPR, MHRL, ShapleyCoreCut, BPDH and BPDH_Accurate. These results are reported separately because they add reinsertion, a higher iteration budget or repeated sampling. Four misses remain even with those extensions, one each for TAD and AcquaintanceImmunization and two for SHEAR.
+**49 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 80 of the same points under additional configurations. The union reaches **326/326**, including all ten misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+
+| Main misses | Additional configuration | Newly covered |
+| --- | --- | ---: |
+| SPR, BPDH, BPDH_Accurate | Reinsert vertices or restore redundant edges | 3 |
+| MHRL | Double the iteration budget | 1 |
+| ShapleyCoreCut | Resample after each cut | 2 |
+| TAD | One adjacent-swap pass over the first 25% | 1 |
+| AcquaintanceImmunization | [One million vertices without the additional degree cutoff](experiments.md#acquaintance-immunization) | 1 |
+| SHEAR | [Group cuts by component split](experiments.md#step-based-training-and-split-grouping) | 2 |
+
+The alternate table also records the standalone FINDER checkpoint. All same-input refinements preserve or improve the main score. The FINDER checkpoint on London and two acquaintance settings on larger graphs have higher values than the main runs.
 
 ### LGD-NA
 
@@ -157,8 +168,9 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
-# Include all 57 selectors. First use downloads the verified checkpoints, Email graph and ten smaller TAD networks.
+# Include all 57 selectors. First use downloads the verified checkpoints, Email and Jazz graphs and all 14 TAD networks.
 ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
+python -m benchmarks.variants benchmarks/results .cache/nd --check
 python -m benchmarks.check
 ```
 
@@ -210,6 +222,7 @@ python -m benchmarks.report "$out" > "$out/published.csv"
 python -m benchmarks.report --methods "$out" > "$out/methods.csv"
 python -m benchmarks.variants "$out" "$out/cache" > "$out/variants.csv"
 python -m benchmarks.regression "$out"
+python -m benchmarks.variants "$out" "$out/cache" --check
 python -m benchmarks.check "$out"
 ```
 

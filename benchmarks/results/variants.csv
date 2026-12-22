@@ -12,3 +12,70 @@ librec-filmtrust-trust,SPR,greedy reinsertion,target set (%),18.1922,9.3822,14.3
 maayan-figeys,SPR,greedy reinsertion,target set (%),9.1559,6.9674,8.71,True
 Email-LCC11,BPDH-edges,restore redundant edges,edge fraction,0.8312236286919831,0.8158136121812511,0.8,True
 Email-LCC11,BPDH_Accurate-edges,restore redundant edges,edge fraction,0.8528710328380114,0.817831590533847,0.8,True
+FoodWebs_little_rock,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.03260869565217391,0.03260869565217391,0.03260869565217391,True
+FoodWebs_little_rock,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.03260869565217391,0.021739130434782608,0.03260869565217391,True
+FoodWebs_little_rock,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.010869565217391304,0.010869565217391304,0.010869565217391304,True
+FoodWebs_little_rock,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.010869565217391304,0.010869565217391304,0.010869565217391304,True
+FoodWebs_Weddel_sea,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.12215320910973085,0.031055900621118012,0.12215320910973085,True
+FoodWebs_Weddel_sea,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.020703933747412008,0.006211180124223602,0.020703933747412008,True
+FoodWebs_Weddel_sea,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.002070393374741201,0.002070393374741201,0.002070393374741201,True
+FoodWebs_Weddel_sea,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.002070393374741201,0.002070393374741201,0.002070393374741201,True
+subelj_cora.e,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.0002158335491668825,0.0002158335491668825,0.0002158335491668825,True
+subelj_cora.e,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.0001295001295001295,0.0001295001295001295,0.0001295001295001295,True
+subelj_cora.e,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.0001295001295001295,8.6333419666753e-05,0.0001295001295001295,True
+subelj_cora.e,TAD@25%,one adjacent-swap sweep,GSCC fraction,8.6333419666753e-05,8.6333419666753e-05,8.6333419666753e-05,True
+p2p-Gnutella08,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.10982383748611331,0.10680844310426917,0.10982383748611331,True
+p2p-Gnutella08,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.0011109347722583717,0.00015870496746548166,0.0011109347722583717,True
+p2p-Gnutella08,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.00015870496746548166,0.00015870496746548166,0.00015870496746548166,True
+p2p-Gnutella08,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.00015870496746548166,0.00015870496746548166,0.00015870496746548166,True
+Wiki-Vote,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.10892480674631061,0.10794096978215038,0.10892480674631061,True
+Wiki-Vote,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.0033731553056921995,0.0021082220660576245,0.0033731553056921995,True
+Wiki-Vote,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.000140548137737175,0.000140548137737175,0.000140548137737175,True
+Wiki-Vote,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.000140548137737175,0.000140548137737175,0.000140548137737175,True
+p2p-Gnutella06,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.22083285534013997,0.2142939084547436,0.22083285534013997,True
+p2p-Gnutella06,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.0037857060915452564,0.0024090856946197086,0.0037857060915452564,True
+p2p-Gnutella06,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.00011471836641046231,0.00011471836641046231,0.00011471836641046231,True
+p2p-Gnutella06,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.00011471836641046231,0.00011471836641046231,0.00011471836641046231,True
+FoodWebs_reef,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.46,0.46,0.46,True
+FoodWebs_reef,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.14,0.14,0.14,True
+FoodWebs_reef,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.08,0.06,0.08,True
+FoodWebs_reef,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.04,0.04,0.04,True
+out.moreno_blogs_blogs,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.5138888888888888,0.511437908496732,0.5138888888888888,True
+out.moreno_blogs_blogs,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.41911764705882354,0.4125816993464052,0.41911764705882354,True
+out.moreno_blogs_blogs,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.10375816993464053,0.06535947712418301,0.10375816993464053,True
+out.moreno_blogs_blogs,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.004084967320261438,0.004084967320261438,0.004084967320261438,True
+Neural_net_celegans_neural,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.6296296296296297,0.6296296296296297,0.6296296296296297,True
+Neural_net_celegans_neural,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.5353535353535354,0.5252525252525253,0.5353535353535354,True
+Neural_net_celegans_neural,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.21548821548821548,0.08754208754208755,0.21548821548821548,True
+Neural_net_celegans_neural,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.026936026936026935,0.026936026936026935,0.026936026936026935,True
+net_green_eggs,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.14,0.14,0.14,True
+net_green_eggs,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.08,0.04,0.04,True
+net_green_eggs,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.02,0.02,0.02,True
+net_green_eggs,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.02,0.02,0.02,True
+Social-leader2Inter,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.3125,0.3125,0.3125,True
+Social-leader2Inter,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.25,0.1875,0.25,True
+Social-leader2Inter,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.0625,0.0625,0.0625,True
+Social-leader2Inter,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.0625,0.0625,0.0625,True
+Neural_rhesus_brain_1,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.8801652892561983,0.8553719008264463,0.8801652892561983,True
+Neural_rhesus_brain_1,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.8057851239669421,0.78099173553719,0.8057851239669421,True
+Neural_rhesus_brain_1,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.6322314049586777,0.6198347107438017,0.6322314049586777,True
+Neural_rhesus_brain_1,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.5289256198347108,0.5289256198347108,0.5289256198347108,True
+Trade_net_trade_basic,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.8333333333333334,0.8333333333333334,0.8333333333333334,True
+Trade_net_trade_basic,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.75,0.75,0.75,True
+Trade_net_trade_basic,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.625,0.625,0.625,True
+Trade_net_trade_basic,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.5416666666666666,0.5416666666666666,0.5416666666666666,True
+Trade_net_trade_food,TAD@5%,one adjacent-swap sweep,GSCC fraction,0.9583333333333334,0.9166666666666666,0.9583333333333334,True
+Trade_net_trade_food,TAD@10%,one adjacent-swap sweep,GSCC fraction,0.875,0.875,0.875,True
+Trade_net_trade_food,TAD@18%,one adjacent-swap sweep,GSCC fraction,0.75,0.75,0.75,True
+Trade_net_trade_food,TAD@25%,one adjacent-swap sweep,GSCC fraction,0.625,0.625,0.625,True
+scale-free-2.2,AcquaintanceImmunization-fraction,1M vertices without sqrt(N) cutoff,vertex fraction,0.2901066666666667,0.229546,0.25,True
+scale-free-2.5,AcquaintanceImmunization-fraction,1M vertices without sqrt(N) cutoff,vertex fraction,0.26826666666666665,0.25463166666666665,0.265,True
+scale-free-2.8,AcquaintanceImmunization-fraction,1M vertices without sqrt(N) cutoff,vertex fraction,0.2414,0.23580733333333334,0.245,True
+scale-free-3.1,AcquaintanceImmunization-fraction,1M vertices without sqrt(N) cutoff,vertex fraction,0.17692,0.190196,0.2,True
+scale-free-3.4,AcquaintanceImmunization-fraction,1M vertices without sqrt(N) cutoff,vertex fraction,0.12868,0.13009033333333334,0.14,True
+Jazz-median,SHEARSelector-ANC,group edges by split,full pair ANC,0.6170690678682548,0.3099567655210837,0.575,True
+Jazz-validation,SHEARSelector-ANC,group edges by split,full pair ANC,0.24859554233422654,0.24801035865248508,0.575,True
+FWFB-median,SHEARSelector-ANC,group edges by split,full pair ANC,0.7836308817948962,0.41027025424532776,0.551,True
+FWFB-validation,SHEARSelector-ANC,group edges by split,full pair ANC,0.3325452400151788,0.3316534840147994,0.551,True
+C.elegans-median,SHEARSelector-ANC,group edges by split,full pair ANC,0.3889604010646841,0.2862391657782719,0.454,True
+C.elegans-validation,SHEARSelector-ANC,group edges by split,full pair ANC,0.26386810884017586,0.26211683369504596,0.454,True

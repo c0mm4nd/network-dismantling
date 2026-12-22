@@ -16,7 +16,12 @@ def test_alternates_keep_the_same_targets_and_separate_costs():
     columns = ["graph", "comparison"]
     baseline = read(ROOT / "published.csv", columns)
     alternatives = read(ROOT / "variants.csv", columns)
-    assert len(alternatives) == 13
+    assert len(alternatives) == 13 + 56 + 5 + 6
+    assert alternatives.keys() <= baseline.keys()
+    assert all(
+        base["meets_target"] == "True" or key in alternatives
+        for key, base in baseline.items()
+    )
     for key, row in alternatives.items():
         base = baseline[key]
         assert row["unit"] == base["unit"]
@@ -25,7 +30,9 @@ def test_alternates_keep_the_same_targets_and_separate_costs():
         score = float(row["alternate"])
         assert row["meets_target"] == "True"
         assert meets(key[1], score, float(base["published"]))
-        if key[1] != "FINDER/MIND":
+        # A single checkpoint and a different graph population are separate
+        # protocols. Same-input postprocessing must never worsen a result.
+        if key[1] not in {"FINDER/MIND", "AcquaintanceImmunization-fraction"}:
             assert score <= float(row["main"])
 
 
@@ -36,3 +43,26 @@ def test_regenerate_variant_report():
     stream = StringIO()
     write_report(stream, ROOT, Path(cache))
     assert stream.getvalue() == (ROOT / "variants.csv").read_text()
+
+
+def test_combined_check_requires_the_same_operating_point(monkeypatch, capsys):
+    from benchmarks import variants
+
+    monkeypatch.setattr(
+        variants,
+        "compare",
+        lambda root: [
+            ("a", "MHRL-R", 0.4, 0.3, False),
+            ("b", "MHRL-R", 0.3, 0.3, True),
+        ],
+    )
+    monkeypatch.setattr(
+        variants, "alternatives", lambda root, cache: [("b", "MHRL-R", "extra", 0.1)]
+    )
+    assert not variants.check_configurations(None, None)
+    assert "MISS a MHRL-R" in capsys.readouterr().out
+    monkeypatch.setattr(
+        variants, "alternatives", lambda root, cache: [("a", "MHRL-R", "extra", 0.3)]
+    )
+    assert variants.check_configurations(None, None)
+    assert "Main configurations 1/2" in capsys.readouterr().out
