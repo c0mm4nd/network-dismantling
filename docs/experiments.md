@@ -30,6 +30,17 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### CollapsedCore and CollapsedTruss
+
+[Zhang et al., Figs. 6(a) and 8(a)](https://doi.org/10.1109/TKDE.2018.2880976) compare follower counts for 20 explicit removals. The [runner](../benchmarks/facebook.py) uses the [SNAP Facebook graph](https://snap.stanford.edu/data/ego-Facebook.html) with 4,039 vertices and 88,234 edges. With `paper_order=True`, Algorithms 3 and 6 prioritize candidates touching more degree-k vertices or opposite more edges of support k−2. Follower counts exclude all 20 explicit removals. The [replay](../tests/test_facebook.py) recomputes both residuals with NetworkX.
+
+| Structure | Initial | Remaining | Followers | Figure estimate | Difference as fraction of initial size |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 20-core | 1,854 | 1,522 | 312 | ~320 | −0.0043 |
+| 15-truss | 1,707 | 1,410 | 277 | ~295 | −0.0105 |
+
+Both counts fall below the estimated bars. We use the same two percentage point tolerance as for other graph fractions. Ties in initial graph order give 309 and 275 followers respectively.
+
 ### GirvanNewman
 
 [Girvan and Newman, Fig. 3](https://arxiv.org/pdf/cond-mat/0112110#page=4) reports community recovery for four groups of 32 vertices. The [runner](../benchmarks/girvan.py) fixes every degree at 16 and averages over seeds 0–99 per point. For half-integer external degree we give half of each group the next higher degree. We randomize Havel–Hakimi realizations with 12 attempted switches per edge within or across groups. These generation details and the maximum one-to-one matching between the first four components and the planted groups are local choices. We recompute edge betweenness after each cut using igraph 0.11.9. Floating-point ties can differ from NetworkX.

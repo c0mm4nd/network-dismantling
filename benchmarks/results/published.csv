@@ -347,6 +347,8 @@ GN128-z6.5,GirvanNewman-accuracy,correct vertex fraction,0.894609375,0.87,0.0246
 GN128-z7.0,GirvanNewman-accuracy,correct vertex fraction,0.57921875,0.54,0.03921875,0.02,higher,0.52,True,figure estimate
 GN128-z7.5,GirvanNewman-accuracy,correct vertex fraction,0.286171875,0.325,-0.038828125,0.02,higher,0.305,False,figure estimate
 GN128-z8.0,GirvanNewman-accuracy,correct vertex fraction,0.264453125,0.27,-0.005546875,0.02,higher,0.25,True,figure estimate
+Facebook-k20,CollapsedCore-followers,follower fraction,0.16828478964401294,0.1725997842502697,-0.0043149946,0.02,higher,0.1525997842502697,True,figure estimate
+Facebook-k15,CollapsedTruss-followers,follower fraction,0.1622729935559461,0.17281780902167546,-0.0105448155,0.02,higher,0.15281780902167547,True,figure estimate
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example

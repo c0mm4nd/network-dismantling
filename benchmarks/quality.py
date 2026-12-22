@@ -13,7 +13,7 @@ def direction(metric):
     # MIND is the denominator. Improving it increases AD/MIND.
     return (
         "higher"
-        if metric == "AD/MIND" or metric.endswith(("-AOC", "-accuracy"))
+        if metric == "AD/MIND" or metric.endswith(("-AOC", "-accuracy", "-followers"))
         else "lower"
     )
 
@@ -23,7 +23,7 @@ def limit(metric, ref):
         ("-cost", "-vertices", "-radius")
     ):
         return ref
-    if metric.endswith(("-AOC", "-accuracy")):
+    if metric.endswith(("-AOC", "-accuracy", "-followers")):
         return max(0, ref - 0.02)
     if metric == "AD/MIND":
         return ref / 1.03
