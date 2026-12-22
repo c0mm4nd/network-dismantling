@@ -182,7 +182,7 @@ The greedy baseline tests every edge of the current k-core, then commits one cut
 
 [Medya et al. (2020)](https://doi.org/10.65109/cryt3038) · [Implementation](../network_dismantling/edge_selectors/shapley_core_cut.py) · [Tests](../tests/test_shapley_core_cut.py)
 
-The AAMAS extended abstract proposes a game-theoretic ranking. This implementation samples permutations of all edges in the initial k-core. An edge receives the number of vertices peeled when it is removed in each permutation. The ranking uses the mean over samples. It can select redundant edges.
+The AAMAS extended abstract proposes a game-theoretic ranking. This implementation samples permutations of all edges in the initial k-core. An edge receives the number of vertices peeled when it is removed in each permutation. The ranking uses the mean over samples. It can select redundant edges. Set `adaptive=True` to repeat the sampling on the residual core after every cut. This extension stops when the core collapses.
 
 ### DCRSSelector
 
