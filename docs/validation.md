@@ -116,6 +116,8 @@ For [CEP, Tables 2–3](https://doi.org/10.1016/j.ipm.2025.104295), each run end
 
 [Wu et al., Table 5](https://doi.org/10.1088/2632-072X/adfff1) uses the sum of post-removal largest-component sizes divided by N². AMH and MHRL search the full permutation with 4,000 iterations each and seeds 0–2. We use an iteration budget for AMH where the paper matches runtime. AMH gives 0.223 versus 0.243 on C. elegans and 0.310 versus 0.340 on Jazz. MHRL gives 0.268 versus 0.246 on Jazz. All four methods fall within tolerance on David Copperfield.
 
+The [sensitivity run](../benchmarks/results/mhrl.csv) increases MHRL to 30 seeds at 4,000 iterations. Median R is 0.22252 on C. elegans, 0.27838 on Jazz and 0.22122 on David Copperfield. Doubling the search to 8,000 iterations for the original seeds gives 0.20983, 0.25268 and 0.21883. Each of these nine runs improves or preserves its own 4,000-step score. The higher budget meets the Jazz target within tolerance and is excluded from the main comparison.
+
 ### Exact values and labels
 
 [Salemi and Buchanan](https://doi.org/10.1287/ijoc.2021.1136) report optimal pair counts for Karate Club. The live check crosses hop limits 3, 4 and 5 with budgets 5, 10 and 15. It counts surviving unordered pairs by shortest path after deletion. For the 100-node chain in [Servedio et al., Fig. 3](https://doi.org/10.1088/2632-072x/ada845), the maximum fitness labels are exactly 2 and 99. [Girvan and Newman, Fig. 4](https://doi.org/10.1073/pnas.122653799) identify only member 3 as misclassified. The computed first split matches both branches in panel (b). In panel (a), member 9 appears as a circle, whereas NetworkX assigns that member to the instructor. The [test](../tests/test_classical_selectors.py) preserves both checks. Comparing against the NetworkX labels yields disagreements on members 3 and 9. The score compares against panel (a) only. Both comparisons use one-based numbering.
@@ -165,6 +167,7 @@ python -m benchmarks.mind > "$out/mind.csv"
 python -m benchmarks.tas --nirm "$out/NIRM_onepass.pkl" > "$out/tas.csv"
 python -m benchmarks.tad --cache "$out/cache" > "$out/tad.csv"
 python -m benchmarks.schneider "$out/cache" > "$out/schneider.csv"
+python -m benchmarks.mhrl "$out/cache" > "$out/mhrl.csv"
 python -m benchmarks.corehd > "$out/corehd.csv"
 python -m benchmarks.minsum > "$out/minsum.csv"
 python -m benchmarks.cep > "$out/cep.csv"
