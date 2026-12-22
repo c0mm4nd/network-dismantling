@@ -117,7 +117,9 @@ class EntanglementCentrality(NodeSelector):
         # The eigenvalues of exp(-tau L) are exp(-tau lambda_i).
         probabilities=np.exp(-self.tau*values.clip(min=0))
         probabilities=probabilities[probabilities>0]
-        probabilities/=probabilities.sum()
+        probabilities /= probabilities.sum()
+        # Normalization can underflow a positive subnormal to zero.
+        probabilities = probabilities[probabilities > 0]
         return float(-probabilities @ np.log2(probabilities))
 
     def compute_ari(self, G: nx.Graph) -> float:
@@ -229,8 +231,14 @@ class MultiscaleEntanglementCentrality(NodeSelector):
         """
         super().__init__()
         self.adaptive = adaptive
-        self.tau_values = tau_values
-        self.selectors = [EntanglementCentrality(tau=tau) for tau in tau_values]
+        self.tau_values = tuple(tau_values)
+        if not self.tau_values:
+            raise ValueError("At least one diffusion time is required")
+        self.selectors = [EntanglementCentrality(tau=tau) for tau in self.tau_values]
+
+    def gains(self, graph):
+        """Sum signed entropy gains across times for each non-isolated vertex."""
+        return EntanglementCentrality._sum_gains(graph, self.selectors)
 
     def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
         """
@@ -245,11 +253,7 @@ class MultiscaleEntanglementCentrality(NodeSelector):
         Returns:
             List of node indices to remove
         """
-        # This local extension uses the sum of gains across diffusion times.
-        def gains(graph):
-            return EntanglementCentrality._sum_gains(graph, self.selectors)
-
         if self.adaptive:
-            return EntanglementCentrality._adaptive_order(G, num_nodes, gains)
-        scores = gains(G)
+            return EntanglementCentrality._adaptive_order(G, num_nodes, self.gains)
+        scores = self.gains(G)
         return sorted(scores, key=scores.get, reverse=True)[:max(0, num_nodes)]

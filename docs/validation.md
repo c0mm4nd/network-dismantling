@@ -2,7 +2,7 @@
 
 All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. The [paper index](coverage.md) also lists papers without implementations.
 
-| Strongest external evidence per selector | Selectors | Passing points of this type |
+| Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
 | Numerical targets from tables or released results | 29 | 186/190 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
@@ -15,9 +15,10 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Author modules with local driver | 1 | 10/10 |
 | Author code for one stage | 0 | 12/12 |
 | Worked examples | 0 | 6/6 |
-| Target borrowed from another method | 1 | 22/23 |
+| Independent numerical replay of a local extension | 1 | 36/36 |
+| Target borrowed from another method | 0 | 22/23 |
 
-All **57 selectors** have an external reference. **50** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **56** including CoreGDM with the authors’ modules under a local driver, certified forest optima for BPDH_Accurate and an independent integer program for BruteForce. MultiscaleEntanglementCentrality uses targets from another method. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have a performance comparison for their own objective. **50** use a paper table, a released result, author code or a figure estimate. That count includes both DNE variants sharing the [same paper column](#dne). The other seven use different evidence. SHEAR uses a patent, NetShield uses TIGER and CoreGDM runs the authors’ modules under a local driver. StrongPairGreedy and BPDH_Accurate use proven bounds. BruteForce uses an independent integer program. MultiscaleEntanglementCentrality is a local extension checked by a second numerical implementation. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
 Selectors with multiple sources count once under their strongest evidence. For example, GirvanNewman contributes a label check and 15 figure estimates. A method can miss targets even when it has an external reference.
 
@@ -70,11 +71,12 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [StrongPairGreedy](../benchmarks/strong_pairs.py) | Certified pair minima on bidirected Karate | Exact | 3/3 |
 | [SHEAR](../benchmarks/results/shear.csv) | Full pair ANC, median and validation-selected model | 3% relative | 4/6 |
 | [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
+| [MultiscaleEntanglementCentrality](../benchmarks/multiscale.py) | ARI at six prefixes and each scale, static and adaptive | 1e-9 absolute | 36/36 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **409/420** meet the selected targets, including **367/377** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **445/456** meet the selected targets, including **403/413** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **406/406**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **456/456**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |

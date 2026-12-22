@@ -41,7 +41,7 @@ MHRL,Karate,LCC after vertex cuts,26,24,3,2,Jazz MHRL-R,publication or release
 MIND,Karate,LCC after vertex cuts,27,24,14,14,,publication or release
 MinSum,Florentine,cuts for LCC<=5,3,3,1,1,,publication or release
 MultiplexHDA,cycle + wheel,largest mutual component,6,4,1,1,,figure estimate
-MultiscaleEntanglementCentrality,Karate,LCC after vertex cuts,26,24,18,18,,other method as proxy
+MultiscaleEntanglementCentrality,Karate,LCC after vertex cuts,26,24,54,54,,independent numerical replay + other method as proxy
 NIRM,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
 NaiveEdgeCutSelector,six vertices,cuts for unique path,3,3,10,10,,author code
 NetShield,Karate,spectral radius,4.6220239822824,4.6220239822824,20,20,,independent implementation

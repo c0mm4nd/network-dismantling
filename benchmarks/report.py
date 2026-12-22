@@ -9,6 +9,8 @@ from .quality import direction, limit as boundary
 
 
 def units(metric):
+    if metric == "MultiscaleEntanglementCentrality-replay-ARI":
+        return "mean residual ARI", "1e-9 absolute"
     if metric == "BruteForce-optimum-cost":
         return "vertex cuts", "exact"
     if metric == "BPDH_Accurate-forest-cost":
@@ -117,6 +119,8 @@ def selector(metric):
 
 
 def evidence(metric):
+    if metric == "MultiscaleEntanglementCentrality-replay-ARI":
+        return "independent numerical replay"
     if metric == "BruteForce-optimum-cost":
         return "independent optimization"
     name = selector(metric)

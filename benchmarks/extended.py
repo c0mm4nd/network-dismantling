@@ -204,6 +204,7 @@ def compare(root, read, auc):
         strong_pairs,
         cycle_rank,
         component_order,
+        multiscale,
     )
 
     for experiment in (
@@ -238,3 +239,4 @@ def compare(root, read, auc):
     yield from strong_pairs.compare()
     yield from cycle_rank.compare()
     yield from component_order.compare()
+    yield from multiscale.compare()

@@ -62,7 +62,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
 - **CommunityBridge** (2023) recomputes communities and ranks external links globally or within the largest community.
 - **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
-- **EntanglementCentrality** (2023): Physics-based functional dismantling
+- **EntanglementCentrality** (2023) ranks nodes by the change in diffusion entropy. The [multiscale extension](docs/experiments.md#multiscale-entropy-and-information-flow) sums gains across diffusion times.
 - **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness.
 
 #### Classical & Spectral

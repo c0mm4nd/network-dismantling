@@ -30,6 +30,12 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### Multiscale entropy and information flow
+
+[Ghavasieh et al.](https://doi.org/10.1103/PhysRevResearch.5.013084) evaluate individual diffusion times. Our local extension sums the signed entropy gains over several times. The [independent calculation](../benchmarks/multiscale.py) forms the dense heat kernel with a matrix exponential and computes entropy from the singular values of the trace-normalized kernel. The selector uses Laplacian eigenvalues instead. Ranking retains detached vertices. Equation 2 measures off-diagonal flow per surviving vertex after deletion.
+
+We tested static and adaptive selection with times (1, 3, 5) and (1, 3, 10, 30) on Karate, Davis, Florentine and six seeded BA and ER graphs. Each of the 36 runs checks all six removal prefixes at every scale within 1e-9 before reporting the mean. These 756 values check the implementation of the extension. The 18 single-scale figure estimates remain separate proxy targets.
+
 ### BruteForce component size target
 
 The [integer program](https://drops.dagstuhl.de/storage/00lipics/lipics-vol063-ipec2016/LIPIcs.IPEC.2016.20/LIPIcs.IPEC.2016.20.pdf#page=11) requires every connected set of ℓ + 1 vertices to contain a deletion. The [benchmark](../benchmarks/component_order.py) enumerates all such sets, minimizes the number of cuts with HiGHS, requires zero optimality gap and checks both residual graphs. The selector searches one oversized connected set at a time and preserves input order among minimum solutions. The [tests](../tests/test_brute_force.py) check tie breaking against exhaustive enumeration. All 14 graph and threshold combinations agree, including 11 and 10 cuts on Karate for limits 2 and 3. These are locally solved instances of a published formulation. The certificate assumes enough search depth and budget to avoid the greedy fallback.

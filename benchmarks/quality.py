@@ -25,6 +25,8 @@ def direction(metric):
 
 
 def limit(metric, ref):
+    if metric == "MultiscaleEntanglementCentrality-replay-ARI":
+        return ref + 1e-9
     if direction(metric) == "exact" or metric.endswith(
         ("-cost", "-vertices", "-radius")
     ):
