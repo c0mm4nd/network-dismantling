@@ -339,3 +339,29 @@ def test_connectivity_stage_after_cycle_removal():
     assert len(edges)==3
     graph.remove_edges_from(edges)
     assert max(map(len,nx.connected_components(graph)))==4
+
+
+def test_refinement_keeps_only_necessary_cuts():
+    g = nx.barbell_graph(5, 1)
+    order = list(g.edges)
+    cuts = BPDH.refine_forest_cut(g, order, 4)
+    assert 0 < len(cuts) < len(order)
+    assert cuts == [e for e in order if e in cuts]
+    assert cuts == BPDH.refine_forest_cut(g, cuts, 4)
+    h = g.copy()
+    h.remove_edges_from(cuts)
+    assert nx.is_forest(h)
+    assert max(map(len, nx.connected_components(h))) <= 4
+    for edge in cuts:
+        trial = h.copy()
+        trial.add_edge(*edge)
+        assert not nx.is_forest(trial) or max(map(len, nx.connected_components(trial))) > 4
+
+
+def test_refinement_rejects_infeasible_or_repeated_cuts():
+    with pytest.raises(ValueError, match="forest"):
+        BPDH.refine_forest_cut(nx.cycle_graph(4), [], 4)
+    with pytest.raises(ValueError, match="bound"):
+        BPDH.refine_forest_cut(nx.path_graph(4), [], 3)
+    with pytest.raises(ValueError, match="repeated"):
+        BPDH.refine_forest_cut(nx.path_graph(4), [(0, 1), (1, 0)], 4)
