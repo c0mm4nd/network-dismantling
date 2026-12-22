@@ -222,22 +222,17 @@ class SHEARSelector(EdgeSelector):
         
         # Get edge embeddings
         edges = list(G.edges())
-        edge_embeddings = []
-        node_list = list(G.nodes())
-        
-        for u, v in edges:
-            u_idx = node_list.index(u)
-            v_idx = node_list.index(v)
-            # Create fresh tensor each time to avoid inplace issues
-            edge_emb = node_embeddings[u_idx] * node_embeddings[v_idx]
-            edge_emb = F.normalize(edge_emb, p=2, dim=0)
-            edge_embeddings.append(edge_emb)
-        
+        # The first half of edge_index follows G.edges(), before reverse arcs.
+        src, dst = data.edge_index[:, :len(edges)]
+        pairs = node_embeddings[src] * node_embeddings[dst]
+        edge_embeddings = list(F.normalize(pairs, p=2, dim=1).unbind())
+
         # Graph embedding (sum of all node embeddings)
         graph_embedding = torch.sum(node_embeddings, dim=0)
         
         return edge_embeddings, graph_embedding, edges
     
+    @torch.no_grad()
     def select_action(self, G: nx.Graph, training: bool = True) -> Optional[Tuple[Any, Any]]:
         """Select edge to remove using epsilon-greedy policy."""
         if len(G.edges()) == 0:
@@ -339,13 +334,18 @@ class SHEARSelector(EdgeSelector):
         """Update target network."""
         self.target_q_network.load_state_dict(self.q_network.state_dict())
     
-    def train(self, num_episodes: int = 1000, update_interval: int = 100):
-        """Train SHEAR model."""
+    def train(self, num_episodes: int = 1000, update_interval: int = 100, *, anc_reward=False):
+        """Train with relative improvements or the negative per-cut ANC contribution.
+
+        With anc_reward=True each original edge has equal cost. Undiscounted
+        rewards then sum to minus the ANC of the entire deletion sequence.
+        """
         for episode in range(num_episodes):
             # Generate random graph (30-50 nodes BA network)
             n_nodes = random.randint(30, 50)
             G = nx.barabasi_albert_graph(n_nodes, 2)
             
+            normalizer = self._calculate_connectivity(G) * G.size() if anc_reward else None
             episode_reward = 0
             
             while len(G.edges()) > 0:
@@ -360,7 +360,10 @@ class SHEARSelector(EdgeSelector):
                     G_next.remove_edge(*edge)
                 
                 # Calculate reward
-                reward = self.calculate_reward(G, G_next)
+                if anc_reward:
+                    reward = -self._calculate_connectivity(G_next) / normalizer
+                else:
+                    reward = self.calculate_reward(G, G_next)
                 episode_reward += reward
                 
                 # Store experience with graph objects
