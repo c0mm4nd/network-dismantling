@@ -88,7 +88,7 @@ The [comparison table](../benchmarks/results/published.csv) gives the measured v
 | SPR, BPDH, BPDH_Accurate | Reinsert vertices or restore redundant edges | 3 |
 | MHRL | Double the iteration budget | 1 |
 | AMH | [Adjacent exchanges after 4,000 proposals](experiments.md#wu-empirical-networks) | 1 |
-| ShapleyCoreCut | Resample after each cut | 2 |
+| ShapleyCoreCut | Resample after each cut on seeds 0–2. See [30-seed sensitivity and exact optima](experiments.md#shapleycorecut-on-karate-club). | 2 |
 | TAD | One adjacent-swap pass over the first 25% | 1 |
 | AcquaintanceImmunization | [One million vertices without the additional degree cutoff](experiments.md#acquaintance-immunization) | 1 |
 | SHEAR | [Group cuts by component split](experiments.md#step-based-training-and-split-grouping) | 2 |
@@ -259,7 +259,7 @@ python -m benchmarks.blogs "$out/cache" --workers 4 > "$out/blogs.csv"
 python -m benchmarks.blog_flow "$out/cache" "$out" > "$out/blog_flow.csv"
 python -m benchmarks.blog_flow "$out/cache" "$out" --absorbing > "$out/blog_absorbing.csv"
 python -m benchmarks.coverage "$out/cache" --nirm "$out/NIRM_onepass.pkl" --check benchmarks/results/coverage.csv > "$out/coverage.csv"
-for module in regular grid_curves duplex acquaintance shapley diffusion optima flow
+for module in regular grid_curves duplex acquaintance shapley shapley_seeds diffusion optima flow
 do
     python -m "benchmarks.$module" > "$out/$module.csv"
 done

@@ -100,7 +100,7 @@ For networks with geographic coordinates (`pos` attribute):
 - **CEP** (2026) merges communities under a size limit and reorders the edges between them.
 - **TileDamage** (2025) groups spatial edges by the grid cells they cross.
 - **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
-- **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core.
+- **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core. On small graphs, ShapleyCoreCut supports [optional beam search](docs/experiments.md#shapleycorecut-on-karate-club) with `beam_width=16`.
 - **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH** (2024) uses belief propagation to remove edges. The local [BPDH_Accurate](docs/experiments.md#bpdh_accurate-forest-target) variant removes the minimum number of edges needed to leave a forest.
 - **SHEAR** learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.

@@ -12,6 +12,20 @@ The [validation summary](validation.md) distinguishes performance measurements f
 - **AcquaintanceImmunization.** For [Cohen et al., Fig. 1](https://doi.org/10.1103/PhysRevLett.91.247901), the main table keeps the original 50,000-vertex runs. We also ran the one-million-vertex setting in the paper (see below). Degrees follow a rounded continuous power law between one and the square root of graph size. We simplify the configuration graph. We locate the peak of the sum of squared component sizes excluding the largest, divided by the remaining population. Each exponent has three seeds and a random control. At exponent 2.2 the mean threshold is 0.2901 versus approximately 0.25.
 - **ShapleyCoreCut.** [Medya et al., Fig. 7](https://arxiv.org/abs/1901.02166) illustrates roughly 12 and 6 surviving Karate Club 3-core vertices after 5 and 10 edge cuts. We sample 1,603 permutations per seed using the ceiling of ln(number of candidate edges) divided by 0.05². Seeds 0–2 give medians of 16 and 15. Both miss. In the [additional adaptive run](../benchmarks/results/shapley.csv) we resample 1,603 permutations after each cut, giving medians of 12 and 6. Only the original static ranking counts in the main comparison. The reference is a count of blue circles in one illustration, with no published variance.
 
+### ShapleyCoreCut on Karate Club
+
+The [30-seed experiment](../benchmarks/results/shapley_seeds.csv) extends the first three runs without changing their scores. All three modes use 1,603 permutations per score estimate. Only the static mode implements [Medya et al., Algorithm 2](https://arxiv.org/pdf/1901.02166#page=4). We chose beam width 16 after trying widths 1, 4, 16 and 64 on seeds 0–3. The following medians use the fifth and tenth cuts of each ten-edge run. The [tests](../tests/test_shapley_search.py) also check separate five-edge requests for the beam search.
+
+| Method | Median survivors after 5 | After 10 | Both optima in one run |
+| --- | ---: | ---: | ---: |
+| Static Shapley ranking | 16 | 16 | 0/30 |
+| Resampling after each cut | 13 | 6 | 7/30 |
+| Static ranking with beam search | 12 | 6 | 30/30 |
+
+The [independent integer program](../benchmarks/shapley_seeds.py) maximizes the number of vertices peeled from the initial 3-core. Each incident edge can either be cut or transmit a loss from an earlier peeled neighbor. A vertex of degree d may peel after losing at least d − 2 neighbors. Strictly increasing times along dependencies exclude circular justifications. An actual peeling sequence assigns feasible times, and processing a feasible assignment in time order realizes its claimed losses. We require zero optimality gap and check the resulting graph with NetworkX. Both optima agree with the counts read from Figure 7. The tests also compare this formulation with exhaustive enumeration on smaller graphs.
+
+The main comparison retains the original static estimates. The alternate report keeps its three-seed adaptive results, which are more favorable at five cuts than the expanded sample. The widths and seed study are supplementary.
+
 ## Spatial objectives
 
 Coordinates are normalized independently along each axis. Each reported largest connected component (LCC) is the median over seeds 0–2.
