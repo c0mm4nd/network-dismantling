@@ -139,7 +139,7 @@ The selection includes major AI, data mining and web conferences, multidisciplin
 | Nature Communications | [Finding influential nodes for integration in brain networks using optimal percolation theory](https://doi.org/10.1038/s41467-018-04718-3) | Application |
 | Physical Review E | [Dismantling efficiency and network fractality](https://doi.org/10.1103/physreve.98.012316) | Reference |
 | Scientific Reports | [A comparative analysis of approaches to network-dismantling](https://doi.org/10.1038/s41598-018-31902-8) | Comparison |
-| Scientific Reports | [Improved collective influence of finding most influential nodes based on disjoint-set reinsertion](https://doi.org/10.1038/s41598-018-32874-5) | Budget variant · [`CIDR`](methods.md#cidr) |
+| Scientific Reports | [Improved collective influence of finding most influential nodes based on disjoint-set reinsertion](https://doi.org/10.1038/s41598-018-32874-5) | [`CIDR`](methods.md#cidr) |
 
 ## 2017
 

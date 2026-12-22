@@ -360,6 +360,18 @@ Enron-b200,GreedyCoreCut-DN,core loss (%),6.756524725274725,2.8,3.9565247253,no 
 Enron-b300,GreedyCoreCut-DN,core loss (%),8.550824175824175,4.3,4.2508241758,no shortfall,higher,4.3,True,figure estimate
 Enron-b400,GreedyCoreCut-DN,core loss (%),10.190590659340659,6.4,3.7905906593,no shortfall,higher,6.4,True,figure estimate
 Minnesota-R0.005,GA_SNDHC-loss,fractional LCC loss,0.8734848484848485,0.74,0.1334848485,0.02,higher,0.72,True,figure estimate
+ER100000-d2-r0,CIDR-R,robustness,0.0365747646,0.0492,-0.0126252354,0.02,lower,0.0692,True,publication or release
+ER100000-d2-r1,CIDR-R,robustness,0.0352665364,0.0489,-0.0136334636,0.02,lower,0.0689,True,publication or release
+ER100000-d2-r2,CIDR-R,robustness,0.0350770812,0.0484,-0.0133229188,0.02,lower,0.0684,True,publication or release
+ER100000-d3-r0,CIDR-R,robustness,0.1108835716,0.1234,-0.0125164284,0.02,lower,0.1434,True,publication or release
+ER100000-d3-r1,CIDR-R,robustness,0.1098449981,0.1218,-0.0119550019,0.02,lower,0.1418,True,publication or release
+ER100000-d3-r2,CIDR-R,robustness,0.1099280007,0.1214,-0.0114719993,0.02,lower,0.1414,True,publication or release
+ER1000000-d2-r0,CIDR-R,robustness,0.03610243051,0.048,-0.0118975695,0.02,lower,0.068,True,publication or release
+ER1000000-d2-r1,CIDR-R,robustness,0.034877123605,0.049,-0.0141228764,0.02,lower,0.069,True,publication or release
+ER1000000-d2-r2,CIDR-R,robustness,0.035104851735,0.048,-0.0128951483,0.02,lower,0.068,True,publication or release
+ER1000000-d3-r0,CIDR-R,robustness,0.110231661799,0.1237,-0.0134683382,0.02,lower,0.1437,True,publication or release
+ER1000000-d3-r1,CIDR-R,robustness,0.109909129348,0.1224,-0.0124908707,0.02,lower,0.1424,True,publication or release
+ER1000000-d3-r2,CIDR-R,robustness,0.109948429755,0.1251,-0.0151515702,0.02,lower,0.14509999999999998,True,publication or release
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example

@@ -108,7 +108,7 @@ GreedyCKC maximizes the number of followers per removal. It simulates local degr
 
 [Zhu (2018)](https://doi.org/10.1038/s41598-018-32874-5) · [Implementation](../network_dismantling/node_selectors/cidr.py) · [Tests](../tests/test_cidr.py)
 
-CIDR reorders a collective influence candidate set by the number of nodes reconnected at each insertion. Increasing pool_size above the removal budget also changes membership. The candidate pool replaces the paper’s graph collapse threshold.
+CIDR reorders a collective influence candidate set by the number of nodes reconnected at each insertion. Increasing pool_size above the removal budget also changes membership. Use `CIDR(radius=2, paper=True)` for the [paper’s collapse threshold and batched reinsertion](experiments.md#cidr).
 
 ### WeakNeighbor
 

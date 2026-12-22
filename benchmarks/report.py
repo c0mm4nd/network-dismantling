@@ -112,6 +112,8 @@ def selector(metric):
 
 def evidence(metric):
     name = selector(metric)
+    if metric == "CIDR-R":
+        return "publication or release"
     if name == "NetShield":
         return "independent implementation"
     if name == "StrongPairGreedy":

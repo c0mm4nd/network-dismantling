@@ -30,6 +30,19 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### CIDR
+
+[Zhu, Tables 5 and 6](https://doi.org/10.1038/s41598-018-32874-5) reports robustness on four Erdős–Rényi networks. The [runner](../benchmarks/cidr.py) uses NetworkX fast G(n, p), seed 0 and p = d/(n−1) for expected degree d. Each ranking updates collective influence locally, checks the LCC every 1% of N cuts and stops building the pool when the LCC is at most 1% of N. Radius zero uses adaptive degree. We restore the candidates that would rejoin the fewest vertices, computing scores before each batch. We use 0.1% of the initial pool per batch, as stated in Methods. The paper’s example of 20 out of 2,000 would imply 1%. We break ties in CI order and append vertices outside the pool in input order.
+
+| Vertices | Expected degree | Measured R at radii 0 / 1 / 2 | Table 6 |
+| ---: | ---: | --- | --- |
+| 100,000 | 2 | .0366 / .0353 / .0351 | .0492 / .0489 / .0484 |
+| 100,000 | 3 | .1109 / .1098 / .1099 | .1234 / .1218 / .1214 |
+| 1,000,000 | 2 | .0361 / .0349 / .0351 | .0480 / .0490 / .0480 |
+| 1,000,000 | 3 | .1102 / .1099 / .1099 | .1237 / .1224 / .1251 |
+
+The [recordings](../benchmarks/results/cidr.csv) store 100 consecutive sums of post-removal LCC sizes per graph and radius, the CI pool size and a SHA-256 digest of the full order encoded as little-endian 32-bit integers. Summing the blocks and dividing by N² gives Eq. 2. All 12 values are lower than Table 6. The original random draws and ranking tail are unknown, and one graph per setting cannot establish a systematic improvement.
+
 ### GA_SNDHC on Minnesota
 
 [Shen et al., Fig. 12(c)](https://doi.org/10.1016/j.ress.2025.111612) gives a reduction of 0.74 at radius 0.005, α = 0.2 and p = 2. The [runner](../benchmarks/sndhc.py) uses the 2,642-node Minnesota network, a 100 × 100 grid, ten individuals, 20 roulette draws, crossover probability 0.4, mutation probability 0.1 and 1,000 generations. The cost limit is 3,599.6 out of 17,998. The [three solutions](../benchmarks/results/sndhc.csv) cost 3,517, 3,594 and 3,599 and reduce the LCC from 2,640 to 302, 407 and 334 respectively. The median reduction is 0.8735.

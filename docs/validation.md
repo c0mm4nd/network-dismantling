@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest external evidence per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 27 | 170/174 |
+| Numerical targets from tables or released results | 28 | 182/186 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -12,10 +12,10 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Optima certified using a published lower bound | 1 | 3/3 |
 | Published vertex labels | 0 | 2/2 |
 | Author code for one stage | 1 | 12/12 |
-| Worked examples | 1 | 6/6 |
+| Worked examples | 0 | 6/6 |
 | Target borrowed from another method | 4 | 23/24 |
 
-All **57 selectors** have an external reference. **48** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **51**. The remaining 6 have stage, example or proxy checks. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have an external reference. **49** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **52**. CoreGDM still has a stage check. BruteForce, BPDH_Accurate, DNE_MF and MultiscaleEntanglementCentrality use targets from other methods. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
 Selectors with multiple sources count once under their strongest evidence. For example, GirvanNewman contributes a label check and 15 figure estimates. A method can miss targets even when it has an external reference.
 
@@ -58,6 +58,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [BPDH and its local variant](../benchmarks/results/email_cores.csv) | Fractions to reach a forest and the final size bound | 0.02 absolute | 2/4 |
 | [GreedyCoreCut](../benchmarks/results/enron.csv) | Percentage of Enron 5-core vertices lost at four budgets | No shortfall | 4/4 |
 | [CollapsedCore and CollapsedTruss](../benchmarks/results/facebook.csv) | Fraction of the initial core or truss lost as followers on Facebook | 2 percentage points | 2/2 |
+| [CIDR on four ER graphs](../benchmarks/results/cidr.csv) | Robustness after each vertex removal for radii 0–2 | 0.02 absolute | 12/12 |
 | [CollapsedCore, CollapsedTruss, CIDR and GreedyCoreCut](../benchmarks/examples.py) | Decisions and survivors in worked examples | Exact labels or no excess | 5/5 |
 | [NetShield](../benchmarks/results/shield.csv) | Spectral radius after 1, 2, 5 and 10 cuts against TIGER | No excess | 20/20 |
 | [StrongPairGreedy](../benchmarks/strong_pairs.py) | Certified pair minima on bidirected Karate | Exact | 3/3 |
@@ -65,9 +66,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **358/369** meet the selected targets, including **315/325** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **370/381** meet the selected targets, including **327/337** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **369/369**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **381/381**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |
@@ -210,6 +211,7 @@ for module in regular grid_curves duplex acquaintance shapley diffusion optima f
 do
     python -m "benchmarks.$module" > "$out/$module.csv"
 done
+python -m benchmarks.cidr 0 > "$out/cidr.csv"
 python -m benchmarks.acquaintance_full 2 > "$out/acquaintance_full.csv"
 python -m benchmarks.shear --validate > "$out/shear_validation.csv"
 for module in sndhc enron facebook fitness roads sioux chicago shear shear_anc shear_dqn

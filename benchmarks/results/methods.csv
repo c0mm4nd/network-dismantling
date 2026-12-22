@@ -9,7 +9,7 @@ BPDH_Accurate,Florentine,cuts for forest,6,6,2,1,Email-LCC11 BPDH_Accurate-edges
 Betweenness,Karate,LCC after vertex cuts,26,24,7,7,,figure estimate + publication or release
 BruteForce,Florentine,cuts for LCC<=5,3,3,3,3,,other method as proxy
 CEP,Florentine,LCC after edge cuts,13,12,2,2,,publication or release
-CIDR,Karate,LCC after vertex cuts,27,24,1,1,,worked example
+CIDR,Karate,LCC after vertex cuts,27,24,13,13,,publication or release + worked example
 CollapsedCore,Karate,2-core size,20,20,2,2,,figure estimate + worked example
 CollapsedTruss,Karate,4-truss vertices,5,5,2,2,,figure estimate + worked example
 CollectiveInfluence,Karate,LCC after vertex cuts,27,24,1,1,,publication or release

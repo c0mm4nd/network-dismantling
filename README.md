@@ -72,7 +72,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **ExplosiveImmunization** (2016) uses inverse cluster growth with `strategy="reverse"`.
 - **CollectiveInfluence**: Non-local influence measure
 - **Degree / Betweenness** rank nodes once. **AdaptiveDegree / AdaptiveBetweenness** recompute after each removal.
-- **CIDR** refines collective influence by reinsertion. **MultiplexHDA** uses degree products across two layers.
+- **CIDR** refines collective influence by reinsertion. Use [`paper=True`](docs/experiments.md#cidr) for the 1% stopping rule and batched reinsertion. **MultiplexHDA** uses degree products across two layers.
 - **CollapsedCore** and **WeakNeighbor** target the k-core. **CollapsedTruss** targets the k-truss.
 - **DistanceCriticalNodes** minimizes surviving pairs within a hop limit on small graphs.
 - **APTA** splits a largest component at its most disruptive articulation point.
