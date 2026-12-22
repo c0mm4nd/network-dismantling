@@ -129,7 +129,11 @@ The [optional refinement](../benchmarks/mind_refined.py) divides the actor's cho
 
 [Tian et al., Table 5](https://arxiv.org/abs/2508.00706) also provides EI and GDM baselines. On the eight loop-free graphs, the public `AdaptiveDegree` selector agrees with the independent implementation used above. We count those ratios only once. `ExplosiveImmunization(strategy="reverse")` uses up to 1,000 candidates, seed 0 and a switch at √N. Its AUC ratio is within tolerance on London and lower on the other seven graphs. For example, Figeys gives 97.41 versus 160.5. This unresolved difference could reflect the ordering protocol or implementation.
 
-The [GDM grid](../benchmarks/grid.py) evaluates all 70 [pinned checkpoints](../benchmarks/weights.sha256) in the [published model directory](https://github.com/hallofstairs/network-dismantling/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/GDM/out/models_newpg/synth_train_NEW/t_0.18/GAT_Model). Attention normalizes over outgoing arcs. Static scores are restricted to the current largest component. The check takes the lowest AUC for each graph from [560 measurements](../benchmarks/results/grid.csv), with 8/8 meeting the one-sided limit. London gives 95.26 versus 105.4. **This uses the evaluation graphs for model selection.** The same fixed four-layer checkpoint on every graph gives 3/8. The comparison concerns inference and excludes retraining. Download the fixed weights once from the repository root with the following code.
+The [GDM grid](../benchmarks/grid.py) evaluates all 70 [pinned checkpoints](../benchmarks/weights.sha256) in the [published model directory](https://github.com/hallofstairs/network-dismantling/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/GDM/out/models_newpg/synth_train_NEW/t_0.18/GAT_Model). Attention normalizes over outgoing arcs. Static scores are restricted to the current largest component. The check takes the lowest AUC for each graph from [560 measurements](../benchmarks/results/grid.csv), with 8/8 meeting the one-sided limit. London gives 95.26 versus 105.4. **This uses the evaluation graphs for model selection.** The same fixed four-layer checkpoint on every graph gives 3/8. The comparison concerns inference and excludes retraining.
+
+The [second grid](../benchmarks/results/grid_release.csv) uses the authors’ attention direction via `GDM(checkpoint=path, release_flow=True)`. With the same per-graph model selection, all eight stay within tolerance. The [fixed-checkpoint test](../tests/test_grassia.py) compares node scores and complete orders to the released GAT under the same largest-component rule on all eight networks. Seven best AUCs improve, including FilmTrust from 24.079 to 22.079. London increases from 13.601 to 14.853. We retain the existing default and exclude this supplementary run from the main counts.
+
+Download the fixed weights once from the repository root with the following code.
 
 ```python
 from pathlib import Path
@@ -215,6 +219,7 @@ python -m benchmarks.minsum > "$out/minsum.csv"
 python -m benchmarks.cep > "$out/cep.csv"
 python -m benchmarks.baselines "$out/cache" > "$out/baselines.csv"
 python -m benchmarks.grid "$out/cache" > "$out/grid.csv"
+python -m benchmarks.grid "$out/cache" --release-flow > "$out/grid_release.csv"
 python -m benchmarks.geometry > "$out/geometry.csv"
 python -m benchmarks.transport "$out/cache" > "$out/transport.csv"
 python -m benchmarks.finder > "$out/finder.csv"

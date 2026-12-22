@@ -58,6 +58,7 @@ class GDM(NodeSelector):
         num_training_networks: int = 1000,
         training_epochs: int = 100,
         checkpoint=None,
+        release_flow=False,
     ):
         """
         Initialize the dismantling strategy.
@@ -65,6 +66,8 @@ class GDM(NodeSelector):
         :param hidden_dim: The dimension of the hidden layers.
         :param num_layers: The number of hidden layers.
         :param heads: The number of attention heads in the GAT layers.
+        :param checkpoint: Published weights for static inference.
+        :param release_flow: Use the released layer's attention direction with a checkpoint.
         """
         super().__init__()
         self.hidden_dim = hidden_dim
@@ -76,9 +79,11 @@ class GDM(NodeSelector):
         self.early_stopper = early_stopper
 
         if checkpoint is None:
+            if release_flow:
+                raise ValueError("release_flow requires a GDM checkpoint")
             self.train_model()
         else:
-            self.model=GrassiaGAT.load(checkpoint)
+            self.model = GrassiaGAT.load(checkpoint, release_flow=release_flow)
 
     def train_model(self):
         """

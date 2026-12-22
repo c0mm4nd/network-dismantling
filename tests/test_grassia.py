@@ -52,3 +52,68 @@ def test_static_lcc_protocol_reconsiders_skipped_nodes():
     scores = {v: 0 for v in g}
     scores.update({2: 4, 0: 3, 5: 2, 6: 1})
     assert GDM._lcc_order(g, scores, 3) == [2, 5, 0]
+
+
+def test_release_flow_needs_checkpoint():
+    from network_dismantling.node_selectors import GDM
+
+    with pytest.raises(ValueError, match="checkpoint"):
+        GDM(release_flow=True)
+
+
+def test_release_flow_grid():
+    from math import isfinite
+    from pathlib import Path
+    from benchmarks import grid
+    from benchmarks.check import read
+
+    root = Path(__file__).parents[1] / "benchmarks/results"
+    baselines = read(root / "baselines.csv", ["graph", "method"])
+    models = grid.manifest()
+    expected = {(name, digest) for name in grid.TARGETS for digest in models}
+    best = {}
+    for filename in ("grid.csv", "grid_release.csv"):
+        rows = read(root / filename, ["graph", "sha256"])
+        assert rows.keys() == expected
+        auc = {key: float(row["auc"]) for key, row in rows.items()}
+        assert all(isfinite(x) and x > 0 for x in auc.values())
+        for name, (_, target) in grid.TARGETS.items():
+            value = min(auc[name, digest] for digest in models)
+            assert (
+                100 * value / float(baselines[name, "GDM"]["mind_auc"]) <= 1.03 * target
+            )
+            best[filename, name] = value
+    assert (
+        sum(
+            best["grid_release.csv", name] < best["grid.csv", name]
+            for name in grid.TARGETS
+        )
+        >= 7
+    )
+
+
+def test_release_flow_fixed_checkpoint():
+    import os
+    from pathlib import Path
+    from benchmarks import baselines, core_gdm
+    from benchmarks.check import read
+    from network_dismantling.node_selectors import GDM
+
+    cache = os.getenv("ND_BENCHMARK_CACHE")
+    if not cache:
+        pytest.skip("Set ND_BENCHMARK_CACHE to replay the fixed GDM checkpoint")
+    root = Path(__file__).parents[1] / "benchmarks/results"
+    rows = read(root / "grid_release.csv", ["graph", "sha256"])
+    weights = baselines.checkpoint(Path(cache))
+    model = GDM(checkpoint=weights, release_flow=True)
+    reference, _ = core_gdm.release(Path(cache) / "coregdm", weights)
+    for name in baselines.TARGETS:
+        g = baselines.graph(name)
+        scores = model.model.scores(g)
+        expected = core_gdm.predictions(g, reference)
+        assert scores == pytest.approx(expected, abs=2e-6)
+        order = GDM._lcc_order(g, scores, len(g), stop_below=len(g) * 0.1)
+        assert order == GDM._lcc_order(g, expected, len(g), stop_below=len(g) * 0.1)
+        assert baselines.order_auc(g, order) == pytest.approx(
+            float(rows[name, baselines.DIGEST]["auc"])
+        )

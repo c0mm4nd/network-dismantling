@@ -19,7 +19,7 @@ def manifest():
     return keys
 
 
-def load_models(cache):
+def load_models(cache, *, release_flow=False):
     cache.mkdir(exist_ok=True, parents=True)
     for digest, name in manifest().items():
         path = cache / name
@@ -31,12 +31,16 @@ def load_models(cache):
             if hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError("GDM checkpoint checksum mismatch")
             path.write_bytes(data)
-        yield digest, GrassiaGAT.load(path, digest=digest)
+        yield digest, GrassiaGAT.load(path, digest=digest, release_flow=release_flow)
 
 
 if __name__ == "__main__":
     torch.set_num_threads(1)
-    models = list(load_models(Path(sys.argv[1]) / "grid"))
+    models = list(
+        load_models(
+            Path(sys.argv[1]) / "grid", release_flow="--release-flow" in sys.argv
+        )
+    )
     print("graph,sha256,auc")
     for name in TARGETS:
         g = graph(name)
