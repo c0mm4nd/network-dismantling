@@ -188,6 +188,7 @@ for module in regular grid_curves duplex acquaintance shapley diffusion optima f
 do
     python -m "benchmarks.$module" > "$out/$module.csv"
 done
+python -m benchmarks.acquaintance_full 2 > "$out/acquaintance_full.csv"
 python -m benchmarks.shear --validate > "$out/shear_validation.csv"
 for module in roads sioux chicago shear shear_anc
 do

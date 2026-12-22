@@ -9,7 +9,7 @@ The [validation summary](validation.md) distinguishes performance measurements f
 - **BPDH.** The [Email data](https://deim.urv.cat/~alexandre.arenas/data/xarxes/email.zip) give 1,133 vertices and 5,451 edges after loop removal. [Peng et al.](https://doi.org/10.3390/e26030248) list 1,134 vertices. Table 2 gives 0.82 for eliminating the 2-core and Table 1 gives 0.80 for the combined objective. That ordering is inconsistent for a single deletion sequence. We keep both targets. With ten BP iterations per edge, BPDH reaches both conditions at 4,531 cuts. The local BPDH_Accurate variant uses the same targets as proxies and takes 4,319 then 4,649 cuts. Both use the same forest splitter with maximum size 11. The [replay test](../tests/test_email_replay.py) checks the graph immediately before and after the last cycle disappears. Optional `BPDH.refine_forest_cut(g, cuts, max_component=11)` restores edges in reverse order if they join separate trees without exceeding the size bound. This local refinement reduces the counts to 4,447 (81.58%) and 4,458 (81.78%). The table keeps the unrefined results.
 - **APTA and LaplacianEdgeDismantling.** We read [Tian et al., Fig. 6 B-3](https://doi.org/10.1038/ncomms14223) and [Osat et al., Fig. 2c](https://doi.org/10.1103/PhysRevResearch.5.013076) on the US power grid. We round each percentage to the nearest removal count. The budgets span 1–7% of 4,941 nodes and 1–5% of 6,594 edges respectively.
 - **MultiplexHDA.** [Osat et al., Fig. 1](https://doi.org/10.1038/s41467-017-01442-2) gives approximately 0.244 before reinsertion. Three independent pairs of 10,000-node layers with 25,000 links each give a mean of 0.24533. We rank by degree product and remove ten shared nodes per round until the largest mutually connected component has at most 100 nodes.
-- **AcquaintanceImmunization.** For [Cohen et al., Fig. 1](https://doi.org/10.1103/PhysRevLett.91.247901), we use 50,000 vertices versus one million in the paper. Degrees follow a rounded continuous power law between one and the square root of graph size. We simplify the configuration graph. We locate the peak of the sum of squared component sizes excluding the largest, divided by the remaining population. Each exponent has three seeds and a random control. At exponent 2.2 the mean threshold is 0.2901 versus approximately 0.25.
+- **AcquaintanceImmunization.** For [Cohen et al., Fig. 1](https://doi.org/10.1103/PhysRevLett.91.247901), the main table keeps the original 50,000-vertex runs. We also ran the one-million-vertex setting in the paper (see below). Degrees follow a rounded continuous power law between one and the square root of graph size. We simplify the configuration graph. We locate the peak of the sum of squared component sizes excluding the largest, divided by the remaining population. Each exponent has three seeds and a random control. At exponent 2.2 the mean threshold is 0.2901 versus approximately 0.25.
 - **ShapleyCoreCut.** [Medya et al., Fig. 7](https://arxiv.org/abs/1901.02166) illustrates roughly 12 and 6 surviving Karate Club 3-core vertices after 5 and 10 edge cuts. We sample 1,603 permutations per seed using the ceiling of ln(number of candidate edges) divided by 0.05². Seeds 0–2 give medians of 16 and 15. Both miss. In the [additional adaptive run](../benchmarks/results/shapley.csv) we resample 1,603 permutations after each cut, giving medians of 12 and 6. Only the original static ranking counts in the main comparison. The reference is a count of blue circles in one illustration, with no published variance.
 
 ## Spatial objectives
@@ -37,6 +37,20 @@ The [TIGER implementation](https://github.com/safreita1/TIGER/blob/60ebc3f77904d
 ### StrongPairGreedy
 
 Replace each edge of Karate Club with two opposite arcs. Every pair within five hops after a given deletion is then mutually reachable. The [Salemi and Buchanan](https://doi.org/10.1287/ijoc.2021.1136) five-hop optimum lower-bounds the *minimum* total number of mutually reachable pairs. For budgets 5, 10 and 15, the [independent witnesses](../benchmarks/strong_pairs.py) attain the lower bounds 45, 6 and 0 even without a hop limit. That proves optimality on these instances. We count unordered pairs by transitive closure, allowing the selector to stop early at zero. This special case cannot establish general performance on asymmetric directed networks. The [asymmetric budget curves](../benchmarks/results/optima.csv) remain separate.
+
+### Acquaintance immunization
+
+The [sparse simulation](../benchmarks/acquaintance_full.py) crosses sample size with an optional degree cutoff. Each cell averages three seeds over independent configuration graphs. Within a seed, both cutoffs transform the same Pareto variates. We round to the nearest integer, cap at N−1, adjust parity, pair shuffled stubs, then remove loops and merge parallel edges. This generator uses NumPy, so the 50,000-vertex controls differ from the earlier NetworkX realizations. The [60 runs](../benchmarks/results/acquaintance_full.csv) include edge counts, maximum degree and random controls.
+
+| Vertices | Additional cutoff | λ=2.2 | 2.5 | 2.8 | 3.1 | 3.4 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 50,000 | √N | .27675 | .27016 | .22663 | .18375 | .12219 |
+| 50,000 | None | .22733 | .24335 | .22525 | .18216 | .11147 |
+| 1,000,000 | √N | .27409 | .26112 | .23413 | .19277 | .13503 |
+| 1,000,000 | None | .22955 | .25463 | .23581 | .19020 | .13009 |
+| [Fig. 1](https://arxiv.org/abs/cond-mat/0207387) | Approximate targets | .25 | .265 | .245 | .20 | .14 |
+
+At λ=2.2, increasing N alone leaves the mean above the .27 limit. Removing the extra cutoff has the larger effect. The alternate table uses all five million-vertex settings without that cutoff. Two means (λ=3.1 and 3.4) are higher than on the original smaller graphs. All five meet their bounds. The paper does not specify the exact graph generator or random seeds.
 
 ### SHEAR
 

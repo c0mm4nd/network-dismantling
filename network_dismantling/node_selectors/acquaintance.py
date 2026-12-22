@@ -33,3 +33,30 @@ class AcquaintanceImmunization(NodeSelector):
             return rng.expovariate(rate)
 
         return heapq.nsmallest(num_nodes, (v for v in G if G[v]), key=arrival)
+
+    def select_sparse(self, adjacency, num_nodes: int):
+        """Return nominated row indices for an unweighted, simple CSR graph.
+
+        The random stream and tie order match select() on vertices ordered
+        from zero through n-1. CSR avoids a Python object for each edge.
+        """
+        import numpy as np
+        from scipy.sparse import csr_array
+
+        a = csr_array(adjacency, dtype=float, copy=True)
+        a.sum_duplicates()
+        a.eliminate_zeros()
+        a.sort_indices()
+        if a.shape[0] != a.shape[1] or a.diagonal().any() or (a != a.T).nnz:
+            raise ValueError("Expected a symmetric matrix with zero diagonal")
+        a.data.fill(1)
+        degree = np.diff(a.indptr)
+        rates = a @ (1.0 / np.maximum(1, degree))
+        active = np.flatnonzero(degree)
+        rng = random.Random(self.seed)
+        times = np.fromiter(
+            (rng.expovariate(float(r)) for r in rates[active]),
+            dtype=float,
+            count=len(active),
+        )
+        return active[np.argsort(times, kind="stable")[: max(0, num_nodes)]]
