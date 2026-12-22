@@ -14,7 +14,7 @@ def direction(metric):
     return (
         "higher"
         if metric in {"AD/MIND", "GreedyCoreCut-DN"}
-        or metric.endswith(("-AOC", "-accuracy", "-followers"))
+        or metric.endswith(("-AOC", "-accuracy", "-followers", "-loss"))
         else "lower"
     )
 
@@ -24,7 +24,7 @@ def limit(metric, ref):
         ("-cost", "-vertices", "-radius")
     ):
         return ref
-    if metric.endswith(("-AOC", "-accuracy", "-followers")):
+    if metric.endswith(("-AOC", "-accuracy", "-followers", "-loss")):
         return max(0, ref - 0.02)
     if metric == "GreedyCoreCut-DN":
         return ref

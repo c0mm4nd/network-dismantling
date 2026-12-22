@@ -30,6 +30,12 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### GA_SNDHC on Minnesota
+
+[Shen et al., Fig. 12(c)](https://doi.org/10.1016/j.ress.2025.111612) gives a reduction of 0.74 at radius 0.005, α = 0.2 and p = 2. The [runner](../benchmarks/sndhc.py) uses the 2,642-node Minnesota network, a 100 × 100 grid, ten individuals, 20 roulette draws, crossover probability 0.4, mutation probability 0.1 and 1,000 generations. The cost limit is 3,599.6 out of 17,998. The [three solutions](../benchmarks/results/sndhc.csv) cost 3,517, 3,594 and 3,599 and reduce the LCC from 2,640 to 302, 407 and 334 respectively. The median reduction is 0.8735.
+
+The separate `optimize_regions` interface follows Algorithms 1–5 with variable circle counts. We normalize each coordinate independently, center circles on cells, filter empty circles, charge each circle separately and stop before exceeding budget in grid order. We retain distinct elites. Mutation swaps an active and an inactive circle as in Algorithm 5. Section 3.1 also describes an add-only mutation. These choices can affect the gap to the published bar. The [independent replay](../tests/test_sndhc_paper.py) checks every center, radius, vertex, cost and component size. The fixed-count Sioux Falls example still uses `select`.
+
 ### GreedyCoreCut
 
 [Medya et al., Algorithm 1 and Fig. 5(c)](https://arxiv.org/pdf/1901.02166#page=7) use greedy cuts as a baseline. The [runner](../benchmarks/enron.py) measures the percentage of the 11,648 initial 5-core vertices lost on [SNAP Enron](https://snap.stanford.edu/data/email-Enron.html). At 100, 200, 300 and 400 cuts, the red diamonds suggest roughly 1.3%, 2.8%, 4.3% and 6.4%. The [saved prefixes](../benchmarks/results/enron.csv) give 4.19%, 6.76%, 8.55% and 10.19% when the entire residual core is recomputed independently.

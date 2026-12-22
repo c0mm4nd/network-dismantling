@@ -353,6 +353,7 @@ Enron-b100,GreedyCoreCut-DN,core loss (%),4.18956043956044,1.3,2.8895604396,no s
 Enron-b200,GreedyCoreCut-DN,core loss (%),6.756524725274725,2.8,3.9565247253,no shortfall,higher,2.8,True,figure estimate
 Enron-b300,GreedyCoreCut-DN,core loss (%),8.550824175824175,4.3,4.2508241758,no shortfall,higher,4.3,True,figure estimate
 Enron-b400,GreedyCoreCut-DN,core loss (%),10.190590659340659,6.4,3.7905906593,no shortfall,higher,6.4,True,figure estimate
+Minnesota-R0.005,GA_SNDHC-loss,fractional LCC loss,0.8734848484848485,0.74,0.1334848485,0.02,higher,0.72,True,figure estimate
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example

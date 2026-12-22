@@ -30,7 +30,7 @@ FINDER,Karate,LCC after vertex cuts,26,24,4,4,,publication or release
 FitnessCentrality,Karate,nonisolated vertices,31,27,16,16,,publication or release + published labels
 GASC_BA,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
 GASC_CM,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
-GA_SNDHC,Karate (9 cells),LCC after circle,24,24,1,1,,worked example
+GA_SNDHC,Karate (9 cells),LCC after circle,24,24,2,2,,figure estimate + worked example
 GDM,Karate,LCC after vertex cuts,26,24,8,8,,publication or release
 GND,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
 GirvanNewman,Florentine,LCC after edge cuts,13,12,16,15,GN128-z7.5 GirvanNewman-accuracy,figure estimate + published labels

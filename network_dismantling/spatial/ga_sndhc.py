@@ -88,6 +88,16 @@ class GA_SNDHC(NodeSelector):
         self.pos_attr = pos_attr
         self.node_cost_function = node_cost_function
 
+    def optimize_regions(self, G, *, seed=None, draws=20):
+        """Return grid indices and covered vertices under the cost budget.
+
+        Algorithms 1–5 use a variable number of circles. This explicit mode
+        therefore ignores num_circles and charges each circle separately.
+        """
+        from ._sndhc import optimize
+
+        return optimize(self, G, seed, draws)
+
     def select(self, G: nx.Graph, num_nodes: int) -> List:
         """
         Select nodes using genetic algorithm.

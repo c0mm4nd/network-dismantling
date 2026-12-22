@@ -90,7 +90,7 @@ Import these classes from `network_dismantling.node_selectors`.
 | `nx.DiGraph` · `directed` | `DNE`, `DNE_MF` | [Wu et al. (2025)](https://doi.org/10.1016/j.chaos.2025.116404) model directed information flow across time scales. The [BG experiment](validation.md#dne) uses a static ranking. Set `DNE(use_mean_field=False)` for the full entropy calculation. |
 | Node coordinates · `spatial` | `DisintegrationCircleModel` | [Deng et al. (2019)](https://doi.org/10.1063/1.5093201) place removal circles using tabu search. |
 | Node coordinates · `spatial` | `RegionCentralityRSD`, `RegionCentralityRSE` | [Wang et al. (2021)](https://doi.org/10.1063/5.0046731) recalculate degree or edge sums in candidate regions. |
-| Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. |
+| Node coordinates · `spatial` | `GA_SNDHC` | [Shen et al. (2026)](https://doi.org/10.1016/j.ress.2025.111612) optimize removal regions under heterogeneous costs. Use `optimize_regions(G, seed=0)` for the variable number of circles in the [Minnesota experiment](experiments.md#ga_sndhc-on-minnesota). |
 
 [PATHATTACK](../network_dismantling/edge_selectors/pathattack.py) provides `PathAttackLPSelector` and `PathAttackGreedySelector`. The LP variant uses SciPy HiGHS. [Miller et al. (2021)](https://doi.org/10.1007/978-3-030-86520-7_33) target a specified shortest path by cutting alternative routes. The [2023 extension](https://doi.org/10.1145/3622941) also studies other objectives.
 
