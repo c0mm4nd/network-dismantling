@@ -75,20 +75,41 @@ class EntanglementCentrality(NodeSelector):
 
     def gains(self, graph):
         """Signed entropy increase after detaching a non-isolated vertex."""
-        before=self._compute_von_neumann_entropy(graph)
-        scores={}
-        for v in graph:
-            if graph.degree[v]:
-                trial=graph.copy()
-                trial.remove_edges_from(list(trial.edges(v)))
-                scores[v]=self._compute_von_neumann_entropy(trial)-before
+        return self._sum_gains(graph, [self])
+
+    @staticmethod
+    def _sum_gains(graph, scales):
+        """Diagonalize each detached graph once across all diffusion times."""
+        if not graph:
+            return {}
+        nodes = list(graph)
+        lap = nx.laplacian_matrix(graph, nodelist=nodes).toarray()
+        initial = np.linalg.eigvalsh(lap)
+        before = [model._entropy(initial) for model in scales]
+        diagonal = np.diag_indices(len(nodes))
+        scores = {}
+        for i, v in enumerate(nodes):
+            if not graph.degree[v]:
+                continue
+            # Remove the star's Laplacian. Its off-diagonal entries are
+            # negative edge weights, even for graphs with parallel edges.
+            trial = lap.copy()
+            trial[diagonal] += lap[i]
+            trial[i, :] = trial[:, i] = 0
+            spectrum = np.linalg.eigvalsh(trial)
+            scores[v] = sum(
+                model._entropy(spectrum) - base
+                for model, base in zip(scales, before)
+            )
         return scores
 
     def _compute_von_neumann_entropy(self, G: nx.Graph) -> float:
         if not G:
             return 0.0
+        return self._entropy(np.linalg.eigvalsh(nx.laplacian_matrix(G).toarray()))
+
+    def _entropy(self, values):
         # The eigenvalues of exp(-tau L) are exp(-tau lambda_i).
-        values=np.linalg.eigvalsh(nx.laplacian_matrix(G).toarray())
         probabilities=np.exp(-self.tau*values.clip(min=0))
         probabilities=probabilities[probabilities>0]
         probabilities/=probabilities.sum()
@@ -218,8 +239,5 @@ class MultiscaleEntanglementCentrality(NodeSelector):
             List of node indices to remove
         """
         # This local extension uses the sum of gains across diffusion times.
-        scores={v:0.0 for v in G if G.degree[v]}
-        for method in self.selectors:
-            for v,gain in method.gains(G).items():
-                scores[v]+=gain
-        return sorted(scores,key=scores.get,reverse=True)[:max(0,num_nodes)]
+        scores = EntanglementCentrality._sum_gains(G, self.selectors)
+        return sorted(scores, key=scores.get, reverse=True)[:max(0, num_nodes)]
