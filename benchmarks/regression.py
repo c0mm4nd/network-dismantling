@@ -44,7 +44,11 @@ def regressions(current, previous):
             continue
         # Fewer label errors are an improvement. A value below a certified
         # optimum, on the other hand, cannot be a feasible measurement.
-        if actual > old or (direction(key[1]) == "exact" and actual < ref):
+        # AD/MIND has already been converted to the raw MIND area above.
+        if key[1].endswith("-AOC"):
+            if actual < old:
+                yield key, actual, old
+        elif actual > old or (direction(key[1]) == "exact" and actual < ref):
             yield key, actual, old
 
 

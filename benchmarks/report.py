@@ -15,6 +15,8 @@ def units(metric):
         return "mutually reachable pairs", "exact"
     if metric == "SHEARSelector-ANC":
         return "full pair ANC", "3% relative"
+    if metric.endswith("-AOC"):
+        return "area over curve", "0.02"
     if metric.endswith("-ARI"):
         return "average received information", "0.02"
     if metric.endswith("-edges"):
@@ -119,7 +121,7 @@ def evidence(metric):
         return "author code (one stage)"
     if name in {"CollapsedCore", "CollapsedTruss", "CIDR", "GreedyCoreCut", "GA_SNDHC"}:
         return "worked example"
-    if name in {"GirvanNewman", "FitnessCentrality"}:
+    if metric.endswith("-label-errors"):
         return "published labels"
     if name in {
         "EigenScoreCutSelector",

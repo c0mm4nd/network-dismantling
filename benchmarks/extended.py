@@ -191,6 +191,7 @@ def compare(root, read, auc):
         shield,
         shear,
         flow,
+        fitness,
         examples,
         strong_pairs,
     )
@@ -212,6 +213,7 @@ def compare(root, read, auc):
         shield,
         shear,
         flow,
+        fitness,
     ):
         yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()

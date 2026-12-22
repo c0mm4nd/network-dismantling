@@ -30,6 +30,12 @@ The [worked examples](../benchmarks/examples.py) check seven surviving 3-core ve
 
 ## Additional performance comparisons
 
+### Fitness centrality
+
+[Servedio et al., Fig. 5](https://doi.org/10.1088/2632-072X/ada845) prints areas over three curves for a fixed ranking. The [runner](../benchmarks/fitness.py) uses unweighted Karate, [Train](https://networks.skewed.de/net/train_terrorists), Jazz, [Dolphins](https://networks.skewed.de/net/dolphins) and C. elegans. We store every deletion, active vertex count, largest component size and global efficiency. For each surviving graph the active fraction excludes isolates from the numerator. The LCC denominator is the original vertex count. Efficiency is the mean reciprocal distance over ordered pairs of distinct survivors, with disconnected pairs contributing zero.
+
+The following integration convention is inferred from the figure and the degree and betweenness controls. We scale efficiency by its first post-removal value, record zero on the empty graph and subtract the trapezoidal area across the N post-removal samples from one, with spacing 1/N. The [15 measured AOCs](../benchmarks/results/published.csv) differ from the printed fitness values by at most 0.0023. We retain the chain label check independently.
+
 ### NetShield
 
 The [TIGER implementation](https://github.com/safreita1/TIGER/blob/60ebc3f77904d46691b5adf8b89b669203e8b74e/graph_tiger/attacks.py) is an independent implementation of Tong et al.’s algorithm. Both selectors compute a ten-vertex order on five unweighted graphs. The [runner](../benchmarks/shield.py) computes the largest adjacency eigenvalue of each induced residual graph with a dense symmetric eigensolver. All 20 values agree within floating-point roundoff. The graphs are Karate Club, Florentine families, Les Misérables, Florida Bay and C. elegans. This test does not compare the epidemic curves in the original paper.

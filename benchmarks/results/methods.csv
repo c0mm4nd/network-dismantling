@@ -27,7 +27,7 @@ EigenScoreCutSelector,six vertices,cuts for unique path,3,3,10,10,,author code
 EntanglementCentrality,Karate,LCC after vertex cuts,27,24,18,18,,figure estimate
 ExplosiveImmunization,Karate,LCC after vertex cuts,27,24,8,8,,publication or release
 FINDER,Karate,LCC after vertex cuts,26,24,4,4,,publication or release
-FitnessCentrality,Karate,nonisolated vertices,31,27,1,1,,published labels
+FitnessCentrality,Karate,nonisolated vertices,31,27,16,16,,publication or release + published labels
 GASC_BA,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
 GASC_CM,Karate,LCC after vertex cuts,26,24,2,2,,figure estimate
 GA_SNDHC,Karate (9 cells),LCC after circle,24,24,1,1,,worked example

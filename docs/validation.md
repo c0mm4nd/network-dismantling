@@ -4,24 +4,24 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest external evidence per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 26 | 155/159 |
+| Numerical targets from tables or released results | 27 | 170/174 |
 | Cost measured by running the authors’ implementation | 4 | 40/40 |
 | Estimates read from figures | 11 | 51/54 |
 | Inventors’ published patent results | 1 | 4/6 |
 | Independent implementation of the same method | 1 | 20/20 |
 | Optima certified using a published lower bound | 1 | 3/3 |
-| Published vertex labels | 2 | 2/2 |
+| Published vertex labels | 1 | 2/2 |
 | Author code for one stage | 2 | 12/12 |
 | Worked examples | 5 | 6/6 |
 | Target borrowed from another method | 4 | 23/24 |
 
-All **57 selectors** have an external reference. **41** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **44**. The remaining 13 have label, stage, example or proxy checks. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have an external reference. **42** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **45**. The remaining 12 have label, stage, example or proxy checks. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
-Degree and Betweenness have both numerical and figure targets. Each counts once under numerical targets, while each point appears under its own evidence type. A method can miss targets even when it has an external reference.
+FitnessCentrality has both numerical and label targets. Degree and Betweenness have both numerical and figure targets. Each counts once under numerical targets, while each point appears under its own evidence type. A method can miss targets even when it has an external reference.
 
 ## Published results
 
-The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. A total of 56 points come from one method, TAD.
+The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For area over the curve (AOC), larger values pass. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. A total of 56 points come from one method, TAD.
 
 | Experiment | Measure | Tolerance | Met target |
 | --- | --- | --- | ---: |
@@ -34,6 +34,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [CEP](../benchmarks/results/cep.csv) on Grid | Edge fraction and robustness | 0.02 absolute | 2/2 |
 | [AMH, MHRL, Betweenness and DomiRank](../benchmarks/results/schneider.csv) | Schneider robustness on three networks | 0.02 absolute | 11/12 |
 | [DistanceCriticalNodes](../benchmarks/distance.py) | Reachable pairs within a hop limit on Karate Club | Exact | 9/9 |
+| [FitnessCentrality](../benchmarks/results/fitness.csv) | AOC for non-isolated fraction, LCC and efficiency on five graphs | 0.02 absolute | 15/15 |
 | [FitnessCentrality and GirvanNewman](../benchmarks/figures.py) | Vertex labels on a chain and Karate Club | Exact | 2/2 |
 | [LGD-NA](../benchmarks/results/geometry.csv) on College Messages | Normalized area for CND, RA2 and RA2num | 3% relative | 3/3 |
 | [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
@@ -59,9 +60,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **316/326** meet the selected targets, including **273/282** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **331/341** meet the selected targets, including **288/297** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**49 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 80 of the same points under additional configurations. The union reaches **326/326**, including all ten misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**49 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 80 of the same points under additional configurations. The union reaches **341/341**, including all ten misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |
@@ -170,7 +171,7 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
-# Include all 57 selectors. First use downloads the verified checkpoints, Email and Jazz graphs and all 14 TAD networks.
+# Include all 57 selectors. First use downloads the verified checkpoints, Email, Jazz, Dolphins and Train graphs and all 14 TAD networks.
 ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
 python -m benchmarks.variants benchmarks/results .cache/nd --check
 python -m benchmarks.check
@@ -205,7 +206,7 @@ do
 done
 python -m benchmarks.acquaintance_full 2 > "$out/acquaintance_full.csv"
 python -m benchmarks.shear --validate > "$out/shear_validation.csv"
-for module in roads sioux chicago shear shear_anc shear_dqn
+for module in fitness roads sioux chicago shear shear_anc shear_dqn
 do
     python -m "benchmarks.$module" "$out/cache" > "$out/$module.csv"
 done

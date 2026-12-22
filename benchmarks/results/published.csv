@@ -317,6 +317,21 @@ ER256-t5-b64,EntanglementCentrality-ARI,average received information,0.923909845
 ER256-t5-b16,MultiscaleEntanglementCentrality-ARI,average received information,0.9816664406,0.987,-0.0053335594,0.02,lower,1.007,True,other method as proxy
 ER256-t5-b32,MultiscaleEntanglementCentrality-ARI,average received information,0.9664912984,0.967,-0.0005087016,0.02,lower,0.987,True,other method as proxy
 ER256-t5-b64,MultiscaleEntanglementCentrality-ARI,average received information,0.924478407,0.93,-0.005521593,0.02,lower,0.9500000000000001,True,other method as proxy
+Karate,FitnessCentrality-nonisolated-AOC,area over curve,0.8092534072516004,0.809,0.0002534073,0.02,higher,0.789,True,publication or release
+Karate,FitnessCentrality-lcc-AOC,area over curve,0.8775951557093425,0.877,0.0005951557,0.02,higher,0.857,True,publication or release
+Karate,FitnessCentrality-efficiency-AOC,area over curve,0.9210876413526069,0.922,-0.0009123586,0.02,higher,0.902,True,publication or release
+Train,FitnessCentrality-nonisolated-AOC,area over curve,0.633375453211528,0.633,0.0003754532,0.02,higher,0.613,True,publication or release
+Train,FitnessCentrality-lcc-AOC,area over curve,0.8216552734375,0.822,-0.0003447266,0.02,higher,0.8019999999999999,True,publication or release
+Train,FitnessCentrality-efficiency-AOC,area over curve,0.8420610446345695,0.843,-0.0009389554,0.02,higher,0.823,True,publication or release
+Jazz,FitnessCentrality-nonisolated-AOC,area over curve,0.26081333251073635,0.261,-0.0001866675,0.02,higher,0.24100000000000002,True,publication or release
+Jazz,FitnessCentrality-lcc-AOC,area over curve,0.5920059177634935,0.592,5.9178e-06,0.02,higher,0.572,True,publication or release
+Jazz,FitnessCentrality-efficiency-AOC,area over curve,0.5977119818181127,0.6,-0.0022880182,0.02,higher,0.58,True,publication or release
+Dolphins,FitnessCentrality-nonisolated-AOC,area over curve,0.6341649370347923,0.634,0.000164937,0.02,higher,0.614,True,publication or release
+Dolphins,FitnessCentrality-lcc-AOC,area over curve,0.7821279916753381,0.782,0.0001279917,0.02,higher,0.762,True,publication or release
+Dolphins,FitnessCentrality-efficiency-AOC,area over curve,0.796354661646871,0.798,-0.0016453384,0.02,higher,0.778,True,publication or release
+C.elegans,FitnessCentrality-nonisolated-AOC,area over curve,0.5088277000861887,0.509,-0.0001722999,0.02,higher,0.489,True,publication or release
+C.elegans,FitnessCentrality-lcc-AOC,area over curve,0.7239964175991112,0.724,-3.5824e-06,0.02,higher,0.704,True,publication or release
+C.elegans,FitnessCentrality-efficiency-AOC,area over curve,0.7755326110894285,0.776,-0.0004673889,0.02,higher,0.756,True,publication or release
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
