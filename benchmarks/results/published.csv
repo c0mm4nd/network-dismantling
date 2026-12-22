@@ -465,3 +465,18 @@ Fat200,AMH-R,robustness,0.186125,0.161,0.025125,0.02,lower,0.181,False,publicati
 Ce-Gt,AMH-R,robustness,0.07133109521017429,0.073,-0.0016689048,0.02,lower,0.093,True,publication or release
 Email-univ,AMH-R,robustness,0.2094884352830008,0.222,-0.0125115647,0.02,lower,0.242,True,publication or release
 USAir97,AMH-R,robustness,0.08890985629264044,0.094,-0.0050901437,0.02,lower,0.114,True,publication or release
+FoodWebs_little_rock,TAD-AUC,normalized AUC,0.018785444234404536,0.018785444234404536,0.0,3% relative,lower,0.019349007561436673,True,publication or release
+FoodWebs_Weddel_sea,TAD-AUC,normalized AUC,0.01225947215685266,0.01225947215685266,0.0,3% relative,lower,0.01262725632155824,True,publication or release
+subelj_cora.e,TAD-AUC,normalized AUC,0.0008597528094492036,0.0008603192723599067,-5.665e-07,3% relative,lower,0.0008861288505307039,True,publication or release
+p2p-Gnutella08,TAD-AUC,normalized AUC,0.012696422584505231,0.012696422584505231,0.0,3% relative,lower,0.013077315262040388,True,publication or release
+Wiki-Vote,TAD-AUC,normalized AUC,0.010214975438645009,0.01021499519242403,-1.98e-08,3% relative,lower,0.010521445048196751,True,publication or release
+p2p-Gnutella06,TAD-AUC,normalized AUC,0.021082082537502357,0.021082082537502357,0.0,3% relative,lower,0.021714545013627427,True,publication or release
+FoodWebs_reef,TAD-AUC,normalized AUC,0.0736,0.0736,0.0,3% relative,lower,0.075808,True,publication or release
+out.moreno_blogs_blogs,TAD-AUC,normalized AUC,0.07690685206544491,0.07690685206544491,0.0,3% relative,lower,0.07921405762740825,True,publication or release
+Neural_net_celegans_neural,TAD-AUC,normalized AUC,0.10878708521806164,0.10878708521806164,0.0,3% relative,lower,0.1120506977746035,True,publication or release
+net_green_eggs,TAD-AUC,normalized AUC,0.0464,0.046,0.0004,3% relative,lower,0.04738,True,publication or release
+Social-leader2Inter,TAD-AUC,normalized AUC,0.115234375,0.115234375,0.0,3% relative,lower,0.11869140625,True,publication or release
+Neural_rhesus_brain_1,TAD-AUC,normalized AUC,0.251485554265419,0.251485554265419,0.0,3% relative,lower,0.2590301208933816,True,publication or release
+Trade_net_trade_basic,TAD-AUC,normalized AUC,0.2951388888888889,0.2951388888888889,0.0,3% relative,lower,0.30399305555555556,True,publication or release
+Trade_net_trade_food,TAD-AUC,normalized AUC,0.3680555555555556,0.3680555555555556,0.0,3% relative,lower,0.37909722222222225,True,publication or release
+ia-crime-moreno,TAD-AUC,normalized AUC,0.01043156621912837,0.01043156621912837,0.0,3% relative,lower,0.010744513205702222,True,publication or release

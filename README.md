@@ -110,7 +110,7 @@ For networks with geographic coordinates (`pos` attribute):
 
 For directed networks (use `nx.DiGraph`):
 
-- **TAD** (Nature Communications 2026) ranks nodes by backward links across trophic levels to fragment the largest strongly connected component.
+- **TAD** (Nature Communications 2026) ranks nodes by backward links across trophic levels to fragment the largest strongly connected component. See the [full removal curves](docs/validation.md#tad).
 - **StrongPairGreedy** minimizes mutually reachable pairs across all strongly connected components.
 - **DNE / DNE_MF** (2025) rank nodes by their effect on directed information flow. Use [`DNE_MF(adaptive=False)`](docs/validation.md#dne) for the paper’s static mean-field ranking.
 

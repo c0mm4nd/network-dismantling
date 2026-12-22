@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 29 | 195/200 |
+| Numerical targets from tables or released results | 29 | 210/215 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -24,12 +24,13 @@ Selectors with multiple sources count once under their strongest evidence. For e
 
 ## Published results
 
-The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For LCC loss, core loss, follower fraction, accuracy and area over the curve (AOC), larger values pass. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. A total of 56 points come from one method, TAD.
+The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For LCC loss, core loss, follower fraction, accuracy and area over the curve (AOC), larger values pass. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. TAD contributes 71 comparisons across 56 fixed budgets and 15 full curves.
 
 | Experiment | Measure | Tolerance | Met target |
 | --- | --- | --- | ---: |
 | [MIND](../benchmarks/results/mind.csv) on 14 undirected graphs | Adaptive degree AUC divided by MIND AUC | 3% relative | 14/14 |
 | [Seven rankings](../benchmarks/results/tas.csv) on FilmTrust and Figeys | Fraction of vertices removed to reach a 1% largest component | 2 percentage points | 13/14 |
+| [TAD full curves](../benchmarks/results/tad_curves.csv) | Normalized GSCC area across every removal budget | 3% relative | 15/15 |
 | [TAD](../benchmarks/results/tad.csv) on 14 directed graphs | Largest strongly connected component divided by original size | 2 percentage points | 55/56 |
 | [EI and GDM](../benchmarks/results/baselines.csv) on the eight loop-free graphs | AUC divided by MIND AUC, using the best GDM model per graph | 3% relative | 16/16 |
 | [CoreHD and CI4](../benchmarks/results/corehd.csv) on Grid | Fraction removed to decycle or reach a 1% largest component | 2 percentage points | 3/3 |
@@ -76,9 +77,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [MultiscaleEntanglementCentrality](../benchmarks/multiscale.py) | ARI at six prefixes and each scale, static and adaptive | 1e-9 absolute | 36/36 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **454/466** meet the selected targets, including **412/423** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **469/481** meet the selected targets, including **427/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**47 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 108 of the same points under additional configurations. The union reaches **466/466**, including all twelve misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**47 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 108 of the same points under additional configurations. The union reaches **481/481**, including all twelve misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |
@@ -194,6 +195,10 @@ DCRS and SPR retain the best ranking observed during fitting on the input graph.
 
 The [runner](../benchmarks/tad.py) reads the [authors' graphs and curves](https://github.com/GavinHust/TAD/tree/b1e2ebb49012d2bfed45912801df9914a9b22499/Data) for [Liu et al.](https://doi.org/10.1038/s41467-026-74467-1). It removes self-loops, checks the initial component size, then compares the static ranking with the `_back` column at 5%, 10%, 18% and 25% removal, rounding to a whole vertex. It uses `TAD(reference_solver=True)` to select LSMR and NumPy tie handling. At 18%, the residual sizes on the reef and neural networks are 4/50 and 64/297. On `net_green_eggs`, after five removals, the residual size is **4/50 versus 2/50**. The other 55 sizes match exactly. A [dense replay](../tests/test_tad_replay.py) of the [authors’ ranking](https://github.com/GavinHust/TAD/blob/b1e2ebb49012d2bfed45912801df9914a9b22499/Code/TAD_analysis.py#L330-L344) on all ten networks up to 1,250 vertices agrees with our sparse evaluation at 40/40 budgets. Both calculations leave four vertices in the disputed case. The published target remains two.
 
+The [full-curve runner](../benchmarks/tad_curves.py) includes all 14 graphs in Table 1 and the additional `ia-crime-moreno` graph in the release. It verifies the CSV against the authors’ NumPy arrays. Following [the authors’ AUC calculation](https://github.com/GavinHust/TAD/blob/b1e2ebb49012d2bfed45912801df9914a9b22499/Code/draw_real.py#L446), we sum GSCC sizes before cuts 1 through N and divide by N². Vertex deletion cannot increase GSCC size, so equal endpoints determine every intervening value. The [traces](../benchmarks/results/tad_curves.csv) record changes as `number_removed:size` and rank vertices by zero-based GraphML position.
+
+All 15 areas meet the 3% relative limit. **48,334 of 48,646** sizes agree exactly. Of the 312 differences, 308 are smaller and four are larger. Cora accounts for 306 differences, Wiki-Vote for one and Language for five. On Language the AUC is 0.0464 versus 0.0460. The full curve retains the discrepancy at five removals. The [tests](../tests/test_tad_curves.py) check every trace against the graph with the recorded order and cross-check the original 56 budgets.
+
 The [adjacent-swap experiment](../benchmarks/results/tad_refined.csv) uses a single prefix through 25% removal on each graph. All 56 sizes meet the original bounds. The GSCC on `net_green_eggs` has two vertices at 10%. Both static and refined orders are recorded for replay. Only the static ranking contributes to the main table.
 
 ## Running the checks
@@ -205,7 +210,7 @@ uv sync --frozen
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
-# Include all 57 selectors. First use downloads the verified checkpoints, Email, Jazz, Dolphins, Train, Minnesota, Facebook and Enron graphs and all 14 TAD networks.
+# Include all 57 selectors. First use downloads the verified checkpoints, Email, Jazz, Dolphins, Train, Minnesota, Facebook and Enron graphs and all 15 TAD release networks.
 ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
 # Recompute all 18 full-budget SHEAR orders from the bundled weights.
 ND_BENCHMARK_CACHE=.cache/nd ND_REPLAY_SHEAR=1 python -m pytest -q tests/test_shear_full.py
@@ -222,6 +227,7 @@ python -m benchmarks.mind > "$out/mind.csv"
 python -m benchmarks.mind_refined > "$out/mind_refined.csv"
 python -m benchmarks.tas --nirm "$out/NIRM_onepass.pkl" > "$out/tas.csv"
 python -m benchmarks.tad --cache "$out/cache" > "$out/tad.csv"
+python -m benchmarks.tad_curves "$out/cache" > "$out/tad_curves.csv"
 python -m benchmarks.tad_refined "$out/cache" > "$out/tad_refined.csv"
 python -m benchmarks.schneider "$out/cache" > "$out/schneider.csv"
 python -m benchmarks.mhrl "$out/cache" > "$out/mhrl.csv"
