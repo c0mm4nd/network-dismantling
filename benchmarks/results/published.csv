@@ -480,3 +480,11 @@ Neural_rhesus_brain_1,TAD-AUC,normalized AUC,0.251485554265419,0.251485554265419
 Trade_net_trade_basic,TAD-AUC,normalized AUC,0.2951388888888889,0.2951388888888889,0.0,3% relative,lower,0.30399305555555556,True,publication or release
 Trade_net_trade_food,TAD-AUC,normalized AUC,0.3680555555555556,0.3680555555555556,0.0,3% relative,lower,0.37909722222222225,True,publication or release
 ia-crime-moreno,TAD-AUC,normalized AUC,0.01043156621912837,0.01043156621912837,0.0,3% relative,lower,0.010744513205702222,True,publication or release
+librec-filmtrust-trust-seed0,SPR-reinsertion-cost,vertex cuts,82,82,0,no excess,lower,82,True,author code (one stage)
+librec-filmtrust-trust-seed1,SPR-reinsertion-cost,vertex cuts,82,82,0,no excess,lower,82,True,author code (one stage)
+librec-filmtrust-trust-seed2,SPR-reinsertion-cost,vertex cuts,81,81,0,no excess,lower,81,True,author code (one stage)
+librec-filmtrust-trust-seed40233139,SPR-reinsertion-cost,vertex cuts,81,83,-2,no excess,lower,83,True,author code (one stage)
+maayan-figeys-seed0,SPR-reinsertion-cost,vertex cuts,156,157,-1,no excess,lower,157,True,author code (one stage)
+maayan-figeys-seed1,SPR-reinsertion-cost,vertex cuts,156,157,-1,no excess,lower,157,True,author code (one stage)
+maayan-figeys-seed2,SPR-reinsertion-cost,vertex cuts,160,160,0,no excess,lower,160,True,author code (one stage)
+maayan-figeys-seed40233139,SPR-reinsertion-cost,vertex cuts,156,157,-1,no excess,lower,157,True,author code (one stage)

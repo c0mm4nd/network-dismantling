@@ -58,7 +58,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 #### State-of-the-Art (2023-2026)
 - **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGDNA` supports RA2, CND and RA2num.
 - **MIND** (AAAI 2026) learns node removal sequences from graph structure without handcrafted features.
-- **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This CPU adaptation trains on the input graph.
+- **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This CPU adaptation trains on the input graph. Use [`SPR(refine=True)`](docs/validation.md#target-set-size) for optional reinsertion at the 1% threshold.
 - **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
 - **CommunityBridge** (2023) recomputes communities and ranks external links globally or within the largest community.
 - **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections

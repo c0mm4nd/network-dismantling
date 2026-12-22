@@ -41,7 +41,12 @@ def units(metric):
         return "flow robustness", "0.02"
     if metric == "TileDamage-cost":
         return "remaining edges", "no excess"
-    if metric in ("CoreGDM-sequence-cost", "CoreGDM-cost", "BruteForce-cost"):
+    if metric in (
+        "CoreGDM-sequence-cost",
+        "CoreGDM-cost",
+        "BruteForce-cost",
+        "SPR-reinsertion-cost",
+    ):
         return "vertex cuts", "no excess"
     if metric.endswith("-cost"):
         return "cut cost", "no excess"
@@ -146,7 +151,7 @@ def evidence(metric):
         return "author modules with local driver"
     if metric == "TileDamage-curve-cost":
         return "author code"
-    if name in {"CoreGDM", "TileDamage"}:
+    if name in {"CoreGDM", "TileDamage"} or metric == "SPR-reinsertion-cost":
         return "author code (one stage)"
     if name in {"CollapsedCore", "CollapsedTruss", "CIDR", "GreedyCoreCut", "GA_SNDHC"}:
         return "worked example"

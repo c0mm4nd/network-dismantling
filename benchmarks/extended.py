@@ -207,6 +207,7 @@ def compare(root, read, auc):
         multiscale,
         wu,
         tad_curves,
+        spr_replay,
     )
 
     for experiment in (
@@ -244,3 +245,4 @@ def compare(root, read, auc):
     yield from multiscale.compare()
     yield from wu.comparisons(root, read, expect)
     yield from tad_curves.compare(root, read, expect)
+    yield from spr_replay.comparisons(root, read, expect)

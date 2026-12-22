@@ -50,7 +50,7 @@ PathAttackLPSelector,six vertices,cuts for unique path,3,3,10,10,,author code
 RegionCentralityRSD,Karate (9 cells),LCC after circle,30,24,1,1,,publication or release
 RegionCentralityRSE,Karate (9 cells),LCC after circle,30,24,1,1,,publication or release
 SHEARSelector,Florentine,LCC after edge cuts,13,12,6,4,Jazz-median SHEARSelector-ANC | FWFB-median SHEARSelector-ANC,inventors' patent
-SPR,Karate,LCC after vertex cuts,26,24,2,1,librec-filmtrust-trust SPR,publication or release
+SPR,Karate,LCC after vertex cuts,26,24,10,9,librec-filmtrust-trust SPR,author code (one stage) + publication or release
 ShapleyCoreCut,Karate,2-core size,32,31,2,0,Karate-b5 ShapleyCoreCut-vertices | Karate-b10 ShapleyCoreCut-vertices,figure estimate
 StrongPairGreedy,Florentine (asymmetric),strong pairs,9,8,3,3,,certified from published bound
 TAD,Florentine (asymmetric),GSCC,4,3,71,70,net_green_eggs TAD@10%,publication or release

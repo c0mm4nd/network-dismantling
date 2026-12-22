@@ -22,16 +22,21 @@ def target_count(graph: nx.Graph, order: list, fraction: float = 0.01) -> int:
     return 0
 
 
-def reinsert(graph: nx.Graph, order: list, fraction: float = 0.01) -> list:
+def reinsert(
+    graph: nx.Graph, order: list, fraction: float = 0.01, *, graph_order: bool = False
+) -> list:
     """Return an inclusion-minimal target set by greedy reverse reinsertion.
 
-    Restore the cheapest merges first, using the input ranking to break ties.
+    Restore the cheapest merges first. Ties use reverse ranking order by
+    default or the graph's node order when graph_order is enabled.
     This is optional postprocessing and is evaluated separately from raw scores.
     """
     k = target_count(graph, order, fraction)
     selected = order[:k]
-    remaining = dict.fromkeys(reversed(selected))
     present = set(order[k:])
+    remaining = dict.fromkeys(
+        (v for v in graph if v not in present) if graph_order else reversed(selected)
+    )
     parts = nx.utils.UnionFind(present)
     for u, v in graph.edges:
         if u in present and v in present:

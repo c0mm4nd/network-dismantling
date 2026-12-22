@@ -10,7 +10,7 @@ from torch import Tensor, nn
 
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
-from ..utils.removal_curve import target_count
+from ..utils.removal_curve import reinsert, target_count
 
 
 def _inputs(g: nx.Graph, roles: int, seed: int):
@@ -216,7 +216,8 @@ class SPR(NodeSelector):
 
     Filters default to a degree-two polynomial. To supply the authors'
     settings, use (degree, alpha, initialization) for each filter family.
-    See benchmarks/tas.py for example configurations.
+    See benchmarks/tas.py for example configurations. Set refine=True
+    for greedy reinsertion at the 1% component threshold after training.
     """
 
     def __init__(
@@ -233,7 +234,10 @@ class SPR(NodeSelector):
         simplex_filter: tuple[int, float, str] | None = None,
         role_hidden: int = 16,
         simplex_hidden: int = 12,
+        *,
+        refine: bool = False,
     ):
+        self.refine = refine
         self.role_hidden = role_hidden
         self.simplex_hidden = simplex_hidden
         if epochs < 1 or roles < 1:
@@ -298,4 +302,21 @@ class SPR(NodeSelector):
                     break
                 loss.backward()
                 optimizer.step()
+        if self.refine:
+            best_order = self.refine_order(graph, best_order)
         return [nodes[i] for i in best_order[:num_nodes]]
+
+    @staticmethod
+    def refine_order(graph: nx.Graph, order: list[Any]) -> list[Any]:
+        """Reduce the 1% target set while retaining a complete permutation.
+
+        Compare graph-order and reverse-ranking ties on the same prefix.
+        Keep the shorter feasible set first, preserving both relative orders.
+        Intermediate budgets can differ from the unrefined ranking.
+        """
+        require_simple_undirected(graph)
+        original = reinsert(graph, order)
+        alternate = reinsert(graph, order, graph_order=True)
+        selected = min((original, alternate), key=len)
+        front = set(selected)
+        return selected + [v for v in order if v not in front]
