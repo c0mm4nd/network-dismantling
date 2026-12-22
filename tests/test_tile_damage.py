@@ -21,3 +21,23 @@ def test_diagonal_and_invalid_coordinates():
     with pytest.raises(ValueError, match="pos"):
         method.select(nx.path_graph(2), 1)
     assert method.select(nx.Graph(), 2) == []
+
+
+def test_author_order_all_public_tile_budgets():
+    from pathlib import Path
+    from benchmarks.check import read
+    from benchmarks.tiles import cases
+
+    results = Path(__file__).parents[1] / "benchmarks/results"
+    orders = read(results / "tile_orders.csv", ["graph", "step"])
+    for name, g, _ in cases():
+        edges = list(g.edges)
+        expected = []
+        step = 0
+        while len(expected) < g.size():
+            step += 1
+            row = orders[name, str(step)]
+            expected.extend(edges[int(i)] for i in row["edges"].split())
+            assert TileDamage(5).select_tiles(g, step) == expected
+        assert len(set(expected)) == g.size()
+        assert TileDamage(5).select(g, g.size()) == expected

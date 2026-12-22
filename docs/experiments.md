@@ -24,7 +24,7 @@ Coordinates are normalized independently along each axis. Each reported largest 
 
 [Miller et al.](https://arxiv.org/abs/2211.11141) supply four route-cut algorithms. We use Fig. 2 and three Karate Club endpoint pairs with paths ranked fifth, tenth and twentieth by length. Each cut costs one. The [runner](../benchmarks/routes.py) verifies that the prescribed path is uniquely shortest after both the reference and local cuts. Equal costs can correspond to different edge sets.
 
-[PhysNetRobustness](https://github.com/posfaim/PhysNetRobustness) supplies the intersected cells for 1,500 segments in six seeded 2D and 3D layouts. We check each traversal and the optimum first tile. The [CoreGDM release](https://github.com/NetworkScienceLab/CoreGDM) tree stage is exercised on three trees of size 18 with threshold 6 and three of size 127 with threshold 15. All have empty 2-cores. These runs omit learned rankings. BruteForce shares the three smaller targets as a proxy.
+[PhysNetRobustness](https://github.com/posfaim/PhysNetRobustness) supplies the intersected cells for 1,500 segments in six seeded 2D and 3D layouts. We check each traversal and the optimum first tile. A [second runner](../benchmarks/tile_orders.py) calls the authors’ [C++ greedy implementation](https://github.com/posfaim/PhysNetRobustness/blob/d2581843194260f720d46bc9a0f48b9b338ef274/pnr/PhysNetRobCPP.cpp#L175) through the final edge. Tile indices follow lexicographic coordinate order for both implementations to resolve ties consistently. The [131 batches](../benchmarks/results/tile_orders.csv) agree edge for edge. We also compare the sums of post-removal LCC sizes over the six complete sequences. These are local layouts using the authors’ code. The [CoreGDM release](https://github.com/NetworkScienceLab/CoreGDM) tree stage is exercised on three trees of size 18 with threshold 6 and three of size 127 with threshold 15. All have empty 2-cores. These runs omit learned rankings. BruteForce shares the three smaller targets as a proxy.
 
 The [worked examples](../benchmarks/examples.py) check seven surviving 3-core vertices in Zhang (2017) Example 2, the exact collapser and surviving 4-truss in Zhang (2020) Fig. 5, the two reinsertion choices in Zhu Fig. 1 with the candidate pool fixed, and both deletion budgets on Medya Fig. 3. These examples cover specific decisions.
 
@@ -149,6 +149,7 @@ clang++ -std=c++17 -O2 -shared -undefined dynamic_lookup \
     -I"$(python -c 'import sysconfig; print(sysconfig.get_path("include"))')" \
     "$out/tile/pnr/PhysNetRobCPP.cpp" -o "$out/PhysNetRobCPP.so"
 PYTHONPATH="$PWD:$out" python -m benchmarks.tiles > "$out/tiles.csv"
+PYTHONPATH="$PWD:$out" python -m benchmarks.tile_orders > "$out/tile_orders.csv"
 
 curl -fsSL https://raw.githubusercontent.com/NetworkDismantling/review/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/CoreGDM/treebreaker.py -o "$out/ref.py"
 python -m benchmarks.forests "$out/ref.py" > "$out/forests.csv"

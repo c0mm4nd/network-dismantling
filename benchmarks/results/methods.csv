@@ -54,5 +54,5 @@ SPR,Karate,LCC after vertex cuts,26,24,2,1,librec-filmtrust-trust SPR,publicatio
 ShapleyCoreCut,Karate,2-core size,32,31,2,0,Karate-b5 ShapleyCoreCut-vertices | Karate-b10 ShapleyCoreCut-vertices,figure estimate
 StrongPairGreedy,Florentine (asymmetric),strong pairs,9,8,3,3,,certified from published bound
 TAD,Florentine (asymmetric),GSCC,4,3,56,55,net_green_eggs TAD@10%,publication or release
-TileDamage,4x4 grid,remaining edges,20,20,6,6,,author code (one stage)
+TileDamage,4x4 grid,remaining edges,20,20,12,12,,author code + author code (one stage)
 WeakNeighbor,Karate,2-core size,20,20,15,15,,publication or release

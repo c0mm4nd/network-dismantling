@@ -29,6 +29,8 @@ def units(metric):
         return "average received information", "0.02"
     if metric.endswith("-edges"):
         return "edge fraction", "0.02"
+    if metric == "TileDamage-curve-cost":
+        return "sum of LCC sizes", "no excess"
     if metric == "TileDamage-cost":
         return "remaining edges", "no excess"
     if metric in ("CoreGDM-cost", "BruteForce-cost"):
@@ -127,6 +129,8 @@ def evidence(metric):
         "MultiscaleEntanglementCentrality",
     }:
         return "other method as proxy"
+    if metric == "TileDamage-curve-cost":
+        return "author code"
     if name in {"CoreGDM", "TileDamage"}:
         return "author code (one stage)"
     if name in {"CollapsedCore", "CollapsedTruss", "CIDR", "GreedyCoreCut", "GA_SNDHC"}:

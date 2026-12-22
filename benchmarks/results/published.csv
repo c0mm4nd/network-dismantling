@@ -230,6 +230,12 @@ ER-2D-2,TileDamage-cost,remaining edges,160,160,0,no excess,lower,160,True,autho
 ER-3D-0,TileDamage-cost,remaining edges,216,216,0,no excess,lower,216,True,author code (one stage)
 ER-3D-1,TileDamage-cost,remaining edges,212,212,0,no excess,lower,212,True,author code (one stage)
 ER-3D-2,TileDamage-cost,remaining edges,209,209,0,no excess,lower,209,True,author code (one stage)
+ER-2D-0,TileDamage-curve-cost,sum of LCC sizes,311,311,0,no excess,lower,311,True,author code
+ER-2D-1,TileDamage-curve-cost,sum of LCC sizes,304,304,0,no excess,lower,304,True,author code
+ER-2D-2,TileDamage-curve-cost,sum of LCC sizes,301,301,0,no excess,lower,301,True,author code
+ER-3D-0,TileDamage-curve-cost,sum of LCC sizes,966,966,0,no excess,lower,966,True,author code
+ER-3D-1,TileDamage-curve-cost,sum of LCC sizes,884,884,0,no excess,lower,884,True,author code
+ER-3D-2,TileDamage-curve-cost,sum of LCC sizes,909,909,0,no excess,lower,909,True,author code
 scale-free-2.2,AcquaintanceImmunization-fraction,vertex fraction,0.2901066666666667,0.25,0.0401066667,0.02,lower,0.27,False,figure estimate
 scale-free-2.5,AcquaintanceImmunization-fraction,vertex fraction,0.26826666666666665,0.265,0.0032666667,0.02,lower,0.28500000000000003,True,figure estimate
 scale-free-2.8,AcquaintanceImmunization-fraction,vertex fraction,0.2414,0.245,-0.0036,0.02,lower,0.265,True,figure estimate
