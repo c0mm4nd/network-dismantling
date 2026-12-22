@@ -164,6 +164,8 @@ For [CEP, Tables 2–3](https://doi.org/10.1016/j.ipm.2025.104295), each run end
 
 The [sensitivity run](../benchmarks/results/mhrl.csv) increases MHRL to 30 seeds at 4,000 iterations. Median R is 0.22252 on C. elegans, 0.27838 on Jazz and 0.22122 on David Copperfield. Doubling the search to 8,000 iterations for the original seeds gives 0.20983, 0.25268 and 0.21883. Each of these nine runs improves or preserves its own 4,000-step score. The higher budget meets the Jazz target within tolerance and is excluded from the main comparison.
 
+The [Table 3 synthetic check](experiments.md#wu-synthetic-networks) on newly generated graphs meets 30 of 45 targets. All 15 ER cases miss. This diagnostic and the operator ablations below are outside the main and alternate totals.
+
 The [expanded Table 5 experiment](experiments.md#wu-empirical-networks) covers eight of nine empirical graphs. We also replay all seven Table 6 operator combinations. The [ablation traces](../benchmarks/results/mhrl_operators.csv) cover 168 complete orders. Their 56 medians are reported separately because the full operator set overlaps Table 5.
 
 ### Exact values and labels
@@ -228,6 +230,8 @@ python -m benchmarks.wu "$out/cache" AMH > "$out/wu_amh.csv"
 python -m benchmarks.wu_refinement "$out/cache" AMH > "$out/wu_amh_refined.csv"
 python -m benchmarks.mhrl_operators "$out/cache" > "$out/mhrl_operators.csv"
 python -m benchmarks.mhrl_operators --summarize "$out" > "$out/wu_table6.csv"
+python -m benchmarks.wu_synthetic > "$out/wu_synthetic.csv"
+python -m benchmarks.wu_synthetic --summarize "$out/wu_synthetic.csv" > "$out/wu_table3.csv"
 python -m benchmarks.wu_refinement "$out/cache" MHRL > "$out/wu_mhrl_refined.csv"
 python -m benchmarks.corehd > "$out/corehd.csv"
 python -m benchmarks.minsum > "$out/minsum.csv"

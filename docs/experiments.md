@@ -51,6 +51,20 @@ AMH uses an equal proposal count as a reproducible substitute for the paper’s 
 
 [Table 6 ablations](../benchmarks/mhrl_operators.py) restrict both exploration and the Q-learning update to enabled operators. For example, `MHRL(operators=("shift", "reverse"))` applies Rule 6. We use the same seeds for all seven rules and retain the targets as printed even where Tables 5 and 6 differ. [**53 of 56** medians](../benchmarks/results/wu_table6.csv) meet the 0.02 limit. Jazz misses for Rule 6 (.31772 vs .277) and Rule 7 (.26783 vs .246). Fat200 misses for Rule 4 (.20613 vs .166). The full policy reproduces the scores of all 24 Table 5 runs.
 
+### Wu synthetic networks
+
+[Wu et al., Tables 1 and 3](https://doi.org/10.1088/2632-072X/adfff1) report 15 synthetic settings with 300 vertices. The paper says the data are available on request. We generated new graphs with NetworkX 3.3 and seeds 0–2, using the same seed for the search. BA attaches 4 through 8 edges per new vertex. ER uses uniform simple graphs conditioned on the five reported edge counts. WS uses degrees 8 through 16 in steps of two and assumes rewiring probability 0.5. The [runner](../benchmarks/wu_synthetic.py) uses 4,000 proposals for both searches without refinement. Static betweenness serves as a control that does not depend on either search policy.
+
+The [135 orders and curves](../benchmarks/results/wu_synthetic.csv) yield [45 medians](../benchmarks/results/wu_table3.csv). Under the printed labels, **30/45** satisfy the one-sided limit. All 15 ER comparisons miss. BA results are substantially lower than printed. As a diagnostic after inspecting the curves, we also compared BA to ER references and vice versa at matching degrees. The table below gives mean absolute differences over ten settings per method, excluding WS.
+
+| Method | Printed labels | Exchanged BA and ER references |
+| --- | ---: | ---: |
+| Betweenness | .10567 | .00532 |
+| AMH | .09102 | .00936 |
+| MHRL | .09156 | .00432 |
+
+The control shows the same reversal as the two searches. Without the original graphs and seeds, this pattern cannot establish a labeling error. Only printed labels determine the pass flags. We report these independently generated networks separately from the empirical benchmarks.
+
 ### Multiscale entropy and information flow
 
 [Ghavasieh et al.](https://doi.org/10.1103/PhysRevResearch.5.013084) evaluate individual diffusion times. Our local extension sums the signed entropy gains over several times. The [independent calculation](../benchmarks/multiscale.py) forms the dense heat kernel with a matrix exponential and computes entropy from the singular values of the trace-normalized kernel. The selector uses Laplacian eigenvalues instead. Ranking retains detached vertices. Equation 2 measures off-diagonal flow per surviving vertex after deletion.
