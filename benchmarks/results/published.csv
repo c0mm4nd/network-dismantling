@@ -147,7 +147,7 @@ foodweb-baydry,FINDER/MIND,relative AUC (MIND=100),107.62528177561991,107.7,-0.0
 foodweb-baywet,FINDER/MIND,relative AUC (MIND=100),106.36339997688664,106.4,-0.0366000231,3% relative,lower,109.59200000000001,True,publication or release
 dimacs10-celegansneural,FINDER/MIND,relative AUC (MIND=100),115.48990550854886,115.5,-0.0100944915,3% relative,lower,118.965,True,publication or release
 london_transport_multiplex_aggr,FINDER/MIND,relative AUC (MIND=100),76.68496227519334,129.0,-52.3150377248,3% relative,lower,132.87,True,publication or release
-BG,DNE_MF-R,robustness,0.228381712161989,0.228,0.0003817122,0.02,lower,0.248,True,other method as proxy
+BG,DNE_MF-R,robustness,0.228381712161989,0.228,0.0003817122,0.02,lower,0.248,True,publication or release
 BG,DNE-R,robustness,0.228175461361015,0.228,0.0001754614,0.02,lower,0.248,True,publication or release
 regular-d3-k2,WeakNeighbor-fraction,vertex fraction,0.2501017252604167,0.25,0.0001017253,0.02,lower,0.27,True,publication or release
 regular-d4-k2,WeakNeighbor-fraction,vertex fraction,0.3376668294270833,0.3376,6.68294e-05,0.02,lower,0.35760000000000003,True,publication or release
@@ -372,6 +372,9 @@ ER1000000-d2-r2,CIDR-R,robustness,0.035104851735,0.048,-0.0128951483,0.02,lower,
 ER1000000-d3-r0,CIDR-R,robustness,0.110231661799,0.1237,-0.0134683382,0.02,lower,0.1437,True,publication or release
 ER1000000-d3-r1,CIDR-R,robustness,0.109909129348,0.1224,-0.0124908707,0.02,lower,0.1424,True,publication or release
 ER1000000-d3-r2,CIDR-R,robustness,0.109948429755,0.1251,-0.0151515702,0.02,lower,0.14509999999999998,True,publication or release
+BG-t0.1,DNE_MF-FR,flow robustness,0.2476946300442659,0.249,-0.00130537,0.02,lower,0.269,True,publication or release
+BG-t3.0,DNE_MF-FR,flow robustness,0.24283415366678565,0.244,-0.0011658463,0.02,lower,0.264,True,publication or release
+BG-t30.0,DNE_MF-FR,flow robustness,0.24500152592699204,0.246,-0.0009984741,0.02,lower,0.266,True,publication or release
 Zhang2017-Ex2,CollapsedCore-vertices,residual vertices,7,7,0,no excess,lower,7,True,worked example
 Zhang2020-Ex5,CollapsedTruss-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example
 Zhu2018-Fig1,CIDR-label-errors,mismatched labels,0,0,0,exact,exact,0,True,worked example

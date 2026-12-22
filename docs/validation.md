@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest external evidence per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 28 | 182/186 |
+| Numerical targets from tables or released results | 29 | 186/190 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -13,9 +13,9 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Published vertex labels | 0 | 2/2 |
 | Author code for one stage | 1 | 12/12 |
 | Worked examples | 0 | 6/6 |
-| Target borrowed from another method | 4 | 23/24 |
+| Target borrowed from another method | 3 | 22/23 |
 
-All **57 selectors** have an external reference. **49** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **52**. CoreGDM still has a stage check. BruteForce, BPDH_Accurate, DNE_MF and MultiscaleEntanglementCentrality use targets from other methods. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have an external reference. **50** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **53**. CoreGDM still has a stage check. BruteForce, BPDH_Accurate and MultiscaleEntanglementCentrality use targets from other methods. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
 Selectors with multiple sources count once under their strongest evidence. For example, GirvanNewman contributes a label check and 15 figure estimates. A method can miss targets even when it has an external reference.
 
@@ -40,6 +40,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [LGD-NA](../benchmarks/results/geometry.csv) on College Messages | Normalized area for CND, RA2 and RA2num | 3% relative | 3/3 |
 | [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
 | [FINDER](../benchmarks/results/finder.csv) | Lower of two AUCs divided by MIND AUC on four graphs | 3% relative | 4/4 |
+| [DNE_MF information flow](../benchmarks/results/blog_absorbing.csv) | Mean normalized received information at three diffusion times | 0.02 absolute | 3/3 |
 | [DNE and DNE_MF](../benchmarks/results/blogs.csv) | Weak-component robustness on BG against the DNE reference | 0.02 absolute | 2/2 |
 | [WeakNeighbor](../benchmarks/results/regular.csv) | Mean fraction to empty each regular graph’s k-core | 0.02 absolute | 15/15 |
 | [CommunityBridge](../benchmarks/results/communities.csv) | Peak of the second component across 100 Leiden trials per graph | 0.02 absolute | 5/5 |
@@ -66,9 +67,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **370/381** meet the selected targets, including **327/337** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **373/384** meet the selected targets, including **331/341** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **381/381**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**48 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 95 of the same points under additional configurations. The union reaches **384/384**, including all eleven misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
 
 | Main misses | Additional configuration | Newly covered |
 | --- | --- | ---: |
@@ -105,7 +106,15 @@ All four checkpoint results independently meet the references (MIND = 100). For 
 
 ### DNE
 
-The [BG runner](../benchmarks/blogs.py) evaluates every vertex once at τ = 0.001, then sorts by score. Public `select` recomputes after each removal. BG has 1,224 vertices and 19,022 arcs after removing three self-loops. We sum the largest weak component after each removal and divide by N². Full entropy yields 0.22818 and mean field yields 0.22838. [Wu et al., Table 3](https://doi.org/10.1016/j.chaos.2025.116404) gives 0.228 for DNE. We use this as a proxy for DNE_MF, which has no separate target here.
+[Wu et al., §3.2, Fig. 3 and Tables 2–3](https://doi.org/10.1016/j.chaos.2025.116404) specify that the dismantling experiments use the mean-field approximation. The [BG runner](../benchmarks/blogs.py) ranks all 1,224 vertices once at τ = 0.001 on 19,022 arcs after removing three self-loops. Use `DNE_MF(adaptive=False)` for this static order. The default still recomputes scores. Matching the two score vectors by vertex gives Pearson r = 0.999999985, consistent with Fig. 3. Mean-field weak-component robustness is 0.22838 against 0.228. The existing exact-entropy comparison (0.22818) uses the same method-family target. The paper reports a single DNE column and does not publish a separate exact-entropy run.
+
+For Table 2 we recalculate the propagation operator after **every** removal and normalize by the intact graph (Eqs. 3, 4 and 9). For zero out-degree the transition rule is unspecified. We chose absorbing sinks to conserve probability after observing that zero rows give much lower values at longer times. This choice is informed by the benchmark. The [runner](../benchmarks/blog_flow.py) saves all 1,225 samples per curve, including the baseline. The [tests](../tests/test_blog_flow.py) verify the sink convention analytically and replay selected ranks on the unpruned graphs.
+
+| Time | Table 2 | [Absorbing sinks](../benchmarks/results/blog_absorbing.csv) | [Default zero rows](../benchmarks/results/blog_flow.csv) |
+| ---: | ---: | ---: | ---: |
+| 0.1 | .249 | .24769 | .24473 |
+| 3 | .244 | .24283 | .16774 |
+| 30 | .246 | .24500 | .17378 |
 
 ### MIND
 
@@ -208,6 +217,8 @@ python -m benchmarks.transport "$out/cache" > "$out/transport.csv"
 python -m benchmarks.finder > "$out/finder.csv"
 python -m benchmarks.finder_nd "$out/cache" > "$out/finder_nd.csv"
 python -m benchmarks.blogs "$out/cache" --workers 4 > "$out/blogs.csv"
+python -m benchmarks.blog_flow "$out/cache" "$out" > "$out/blog_flow.csv"
+python -m benchmarks.blog_flow "$out/cache" "$out" --absorbing > "$out/blog_absorbing.csv"
 python -m benchmarks.coverage "$out/cache" --nirm "$out/NIRM_onepass.pkl" --check benchmarks/results/coverage.csv > "$out/coverage.csv"
 for module in regular grid_curves duplex acquaintance shapley diffusion optima flow
 do

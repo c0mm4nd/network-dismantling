@@ -31,6 +31,8 @@ def units(metric):
         return "edge fraction", "0.02"
     if metric == "TileDamage-curve-cost":
         return "sum of LCC sizes", "no excess"
+    if metric == "DNE_MF-FR":
+        return "flow robustness", "0.02"
     if metric == "TileDamage-cost":
         return "remaining edges", "no excess"
     if metric in ("CoreGDM-cost", "BruteForce-cost"):
@@ -127,7 +129,6 @@ def evidence(metric):
     if name in {
         "BruteForce",
         "BPDH_Accurate",
-        "DNE_MF",
         "MultiscaleEntanglementCentrality",
     }:
         return "other method as proxy"

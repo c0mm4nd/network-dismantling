@@ -18,7 +18,7 @@ CoreGDM,Karate,LCC after vertex cuts,26,24,6,6,,author code (one stage)
 CoreHD,Karate,LCC after vertex cuts,26,24,2,2,,publication or release
 DCRSSelector,Karate,LCC after vertex cuts,32,24,2,2,,publication or release
 DNE,Florentine (asymmetric),strong pairs,9,8,1,1,,publication or release
-DNE_MF,Florentine (asymmetric),strong pairs,9,8,1,1,,other method as proxy
+DNE_MF,Florentine (asymmetric),strong pairs,9,8,4,4,,publication or release
 Degree,Karate,LCC after vertex cuts,26,24,4,4,,figure estimate + publication or release
 DisintegrationCircleModel,Karate (9 cells),LCC after circle,24,24,4,4,,figure estimate
 DistanceCriticalNodes,Karate,pairs within 2 hops,168,168,9,9,,publication or release

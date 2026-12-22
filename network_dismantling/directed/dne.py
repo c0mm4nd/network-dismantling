@@ -82,12 +82,15 @@ class DNE(NodeSelector):
         self,
         tau: float = 0.001,
         use_mean_field: bool = True,
-        normalize_entropy: bool = True
+        normalize_entropy: bool = True,
+        *,
+        adaptive: bool = True,
     ):
         super().__init__()
         self.tau = tau
         self.use_mean_field = use_mean_field
         self.normalize_entropy = normalize_entropy
+        self.adaptive = adaptive
 
     def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
         """
@@ -112,6 +115,13 @@ class DNE(NodeSelector):
         """
         if not G.is_directed():
             raise ValueError("DNE algorithm only supports directed graphs. Use nx.DiGraph.")
+
+        if num_nodes <= 0 or not G:
+            return []
+        if not self.adaptive:
+            initial = self._compute_directed_entropy(G)
+            scores = {v: self._compute_dne_score(G, v, initial) for v in G}
+            return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
 
         G_work = G.copy()
         nodes_to_remove = []
@@ -367,18 +377,27 @@ class DNE(NodeSelector):
 
         return P
 
-    def received_information(self,G: nx.DiGraph) -> float:
-        """Eq. 3. Exclude the diagonal of the propagation matrix."""
+    def received_information(self, G: nx.DiGraph, *, absorbing_sinks=False) -> float:
+        """Eq. 3. Exclude the diagonal of the propagation matrix.
+
+        By default a sink has a zero transition row. With absorbing_sinks
+        a walker at a sink stays there, preserving total probability.
+        """
         if not G:
             return 0.0
-        P=self._get_transition_matrix(G)
-        propagation=linalg.expm(self.tau*(P-np.eye(len(G))))
+        P = self._get_transition_matrix(G)
+        if absorbing_sinks:
+            sinks = np.flatnonzero(~P.any(axis=1))
+            P[sinks, sinks] = 1
+        propagation = linalg.expm(self.tau * (P - np.eye(len(G))))
         return float(propagation.sum()-np.trace(propagation))
 
-    def compute_nri(self, G: nx.DiGraph, reference=None) -> float:
+    def compute_nri(self, G: nx.DiGraph, reference=None, *, absorbing_sinks=False) -> float:
         """Eq. 4. Pass the intact graph when evaluating a residual graph."""
-        value=self.received_information(G)
-        baseline=value if reference is None else self.received_information(reference)
+        value = self.received_information(G, absorbing_sinks=absorbing_sinks)
+        baseline = value if reference is None else self.received_information(
+            reference, absorbing_sinks=absorbing_sinks
+        )
         return value / baseline if baseline else 0.0
 
 
@@ -386,15 +405,11 @@ class DNE_MF(DNE):
     """
     DNE with Mean-Field approximation (always enabled).
 
-    This variant always uses the mean-field approximation for faster computation
-    with minimal accuracy loss (correlation ≈ 0.99999 with exact method).
-
-    Recommended for most use cases, especially larger networks.
-
-    Time Complexity: O(m × N²) instead of O(m × N³)
+    Wu et al. use this approximation for the static ranking at tau=0.001.
+    The symmetric eigensolver still has cubic cost per entropy evaluation.
     """
 
-    def __init__(self, tau: float = 0.001, normalize_entropy: bool = True):
+    def __init__(self, tau: float = 0.001, normalize_entropy: bool = True, *, adaptive=True):
         """
         Initialize DNE with mean-field approximation.
 
@@ -404,9 +419,12 @@ class DNE_MF(DNE):
             Random walk time parameter
         normalize_entropy : bool, optional (default=True)
             Whether to normalize entropy values
+        adaptive : bool
+            Set False for a single static ranking as in the BG experiment.
         """
         super().__init__(
             tau=tau,
             use_mean_field=True,  # Always use mean-field
-            normalize_entropy=normalize_entropy
+            normalize_entropy=normalize_entropy,
+            adaptive=adaptive,
         )

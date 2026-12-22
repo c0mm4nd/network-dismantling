@@ -198,6 +198,7 @@ def compare(root, read, auc):
         enron,
         sndhc,
         cidr,
+        blog_flow,
         examples,
         strong_pairs,
     )
@@ -226,6 +227,7 @@ def compare(root, read, auc):
         enron,
         sndhc,
         cidr,
+        blog_flow,
     ):
         yield from experiment.comparisons(root, read, expect)
     yield from examples.compare()
