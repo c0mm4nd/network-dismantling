@@ -103,6 +103,8 @@ The [BG runner](../benchmarks/blogs.py) evaluates every vertex once at τ = 0.00
 
 [Tian et al., Table 5](https://arxiv.org/abs/2508.00706) reports relative AUC with MIND set to 100. The [runner](../benchmarks/mind.py) independently recomputes adaptive degree after each deletion. It uses the original graph size as denominator, integrates the post-removal largest-component curve with Simpson's rule and stops below 10%. The policy retains input self-loops for this experiment. Ten of the 14 ratios agree to the displayed decimal place. The CSV includes both absolute AUCs, node and edge counts and loop counts. Only the ratios have a published target here.
 
+The [optional refinement](../benchmarks/mind_refined.py) divides the actor's choices into blocks of eight and scans each block backwards. Swapping adjacent choices changes only the intermediate cut. We accept a swap if the largest component there becomes smaller. Reverse insertion evaluates both choices from the same remaining graph. This can require up to seven additional actor decisions for a partial block. All 14 [replayed orders](../benchmarks/results/mind_refined.csv) reduce the post-removal area and preserve or improve every prefix. The original areas remain the denominators for all published comparisons.
+
 ### GDM and explosive immunization
 
 [Tian et al., Table 5](https://arxiv.org/abs/2508.00706) also provides EI and GDM baselines. On the eight loop-free graphs, the public `AdaptiveDegree` selector agrees with the independent implementation used above. We count those ratios only once. `ExplosiveImmunization(strategy="reverse")` uses up to 1,000 candidates, seed 0 and a switch at √N. Its AUC ratio is within tolerance on London and lower on the other seven graphs. For example, Figeys gives 97.41 versus 160.5. This unresolved difference could reflect the ordering protocol or implementation.
@@ -180,6 +182,7 @@ To regenerate all measurements in a separate directory, use the [authors' NIRM c
 out=$(mktemp -d)
 curl -fL https://raw.githubusercontent.com/JiazhengZhang/NIRM/d6ce63fe5e1cedf50a0baebecc6b2ac3647a70cb/checkpoints/NIRM_onepass.pkl -o "$out/NIRM_onepass.pkl"
 python -m benchmarks.mind > "$out/mind.csv"
+python -m benchmarks.mind_refined > "$out/mind_refined.csv"
 python -m benchmarks.tas --nirm "$out/NIRM_onepass.pkl" > "$out/tas.csv"
 python -m benchmarks.tad --cache "$out/cache" > "$out/tad.csv"
 python -m benchmarks.tad_refined "$out/cache" > "$out/tad_refined.csv"
@@ -237,7 +240,7 @@ The [runner](../benchmarks/coverage.py) measures one objective for every public 
 ## Other evidence and limits
 
 - Eighteen selectors must beat the mean of 100 random deletion sequences on each of Karate Club, Les Misérables and Florentine families. The test sums the largest component after each removal through a quarter of the graph, matching the actual number of deletions if APTA stops early.
-- Small graphs exercise bridge optima, cycle and core collapse, directed reachability, budgeted path cuts and spatial coverage. The MIND checkpoint misses the single-deletion optimum on two joined eight-node cliques. The test records this expected failure explicitly. Its residual size is 15 versus the optimum of 8.
+- Small graphs exercise bridge optima, cycle and core collapse, directed reachability, budgeted path cuts and spatial coverage. The MIND checkpoint misses the single-deletion optimum on two joined eight-node cliques. The test records this expected failure explicitly. Its residual size is 15 versus the optimum of 8. With `refine_window=8` the residual is 8. The [refinement tests](../tests/test_mind_refined.py) check all clique sizes from 3 to 16.
 - Formula tests cover examples such as [LGD-NA](../tests/test_recent_selectors.py), [BPDH](../tests/test_bpdh.py), [GND](../tests/test_gnd.py) and [SPR](../tests/test_spr.py). These comparisons do not establish published performance on larger graphs.
 - The default [GASC fixtures](../tests/conftest.py) use 16 training graphs and 40 epochs per variant. Set `ND_FULL_GASC=1` to request the model defaults. The full training budget has not been validated here. The audit uses ten training episodes each for FINDER and SHEAR. CoreGDM uses the same fixed attention checkpoint as GDM. Only the CoreGDM tree stage has a separate author comparison.
 

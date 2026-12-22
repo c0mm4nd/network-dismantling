@@ -58,3 +58,49 @@ def reinsert(graph: nx.Graph, order: list, fraction: float = 0.01) -> list:
         parts.union(best, *(u for u in graph[best] if u in present))
         present.add(best)
     return [v for v in selected if v not in present]
+
+
+def refine_prefixes(graph, order, window, threshold=0.0):
+    """One backward sweep of adjacent swaps within fixed policy windows.
+
+    Only the prefix ending between the exchanged vertices can change.
+    Reverse insertion scores both possibilities before committing one.
+    Return the order through the first LCC strictly below the absolute
+    threshold. An incomplete order leaves all unranked vertices in place.
+    """
+    if window < 1 or not isinstance(window, int):
+        raise ValueError("Expected a positive integer window")
+    if graph.is_directed():
+        raise nx.NetworkXNotImplemented("Expected an undirected graph")
+    ranked = list(order)
+    cuts = set(ranked)
+    if len(cuts) != len(ranked) or not cuts.issubset(graph):
+        raise ValueError("Expected distinct graph vertices")
+
+    active = set(graph) - cuts
+    parts = nx.utils.UnionFind(active)
+    for u in active:
+        for v in graph[u]:
+            if v in active:
+                parts.union(u, v)
+    largest = max((parts.weights[parts[u]] for u in active), default=0)
+
+    def fragments(v):
+        roots = {parts[u] for u in graph[v] if u in active}
+        size = max(largest, 1 + sum(parts.weights[r] for r in roots))
+        return size, roots
+
+    stop = len(ranked)
+    for i in reversed(range(len(ranked))):
+        size, roots = fragments(ranked[i])
+        if i % window and size > largest:
+            other, neighbors = fragments(ranked[i - 1])
+            if other < size:
+                ranked[i - 1], ranked[i] = ranked[i], ranked[i - 1]
+                size, roots = other, neighbors
+        parts.union(ranked[i], *roots)
+        active.add(ranked[i])
+        largest = size
+        if largest < threshold:
+            stop = i
+    return ranked[:stop]
