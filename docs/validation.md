@@ -6,14 +6,18 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | --- | ---: | ---: |
 | Numerical targets from tables or released results | 26 | 150/159 |
 | Cost measured by running the authors’ implementation | 4 | 40/40 |
-| Estimates read from figures | 10 | 33/36 |
-| Published vertex labels | 2 | 1/2 |
+| Estimates read from figures | 11 | 51/54 |
+| Inventors’ published patent results | 1 | 4/6 |
+| Independent implementation of the same method | 1 | 20/20 |
+| Optima certified using a published lower bound | 1 | 3/3 |
+| Published vertex labels | 2 | 2/2 |
 | Author code for one stage | 2 | 12/12 |
 | Worked examples | 5 | 6/6 |
-| Target borrowed from another method | 3 | 5/6 |
-| Independent checks only | 5 | — |
+| Target borrowed from another method | 4 | 17/24 |
 
-**40 selectors** have performance comparisons, including ten that rely on figure estimates. Of the other 17, nine have label, stage or example checks and three have only a cross-method comparison. This gives **52 selectors** with some external reference. Degree and Betweenness each have both numerical and figure targets. Each counts once under numerical targets, while each point appears under its own evidence type. The five remaining methods have [independent measurements](experiments.md#independent-measurements). No method earns a paper comparison by passing a local quality check.
+All **57 selectors** have an external reference. **41** have numerical results, author code or performance estimates from paper figures. Three more have a different performance reference each. SHEAR uses an inventors’ patent, NetShield uses TIGER and StrongPairGreedy uses certified optima on a bidirected graph. This brings the total with performance comparisons to **44**. The remaining 13 have label, stage, example or proxy checks. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+
+Degree and Betweenness have both numerical and figure targets. Each counts once under numerical targets, while each point appears under its own evidence type. A method can miss targets even when it has an external reference.
 
 ## Published results
 
@@ -30,7 +34,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [CEP](../benchmarks/results/cep.csv) on Grid | Edge fraction and robustness | 0.02 absolute | 2/2 |
 | [AMH, MHRL, Betweenness and DomiRank](../benchmarks/results/schneider.csv) | Schneider robustness on three networks | 0.02 absolute | 11/12 |
 | [DistanceCriticalNodes](../benchmarks/distance.py) | Reachable pairs within a hop limit on Karate Club | Exact | 9/9 |
-| [FitnessCentrality and GirvanNewman](../benchmarks/figures.py) | Vertex labels on a chain and Karate Club | Exact | 1/2 |
+| [FitnessCentrality and GirvanNewman](../benchmarks/figures.py) | Vertex labels on a chain and Karate Club | Exact | 2/2 |
 | [LGD-NA](../benchmarks/results/geometry.csv) on College Messages | Normalized area for CND, RA2 and RA2num | 3% relative | 3/3 |
 | [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
 | [FINDER](../benchmarks/results/finder.csv) | AUC divided by MIND AUC on four graphs | 3% relative | 1/4 |
@@ -49,8 +53,13 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [DisintegrationCircleModel](../benchmarks/results/chicago.csv) | LCC fractions on Chicago Sketch | 0.02 absolute | 4/4 |
 | [BPDH and its local variant](../benchmarks/results/email_cores.csv) | Fractions to reach a forest and the final size bound | 0.02 absolute | 2/4 |
 | [CollapsedCore, CollapsedTruss, CIDR and GreedyCoreCut](../benchmarks/examples.py) | Decisions and survivors in worked examples | Exact labels or no excess | 5/5 |
+| [NetShield](../benchmarks/results/shield.csv) | Spectral radius after 1, 2, 5 and 10 cuts against TIGER | No excess | 20/20 |
+| [StrongPairGreedy](../benchmarks/strong_pairs.py) | Certified pair minima on bidirected Karate | Exact | 3/3 |
+| [SHEAR](../benchmarks/results/shear.csv) | Full pair ANC, median and validation-selected model | 3% relative | 4/6 |
+| [EntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI on BA and ER graphs | 0.02 absolute | 18/18 |
+| [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 12/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **247/261** meet the selected targets, including **223/235** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **305/326** meet the selected targets, including **268/282** performance points. Each row includes an `evidence` field. The `published` column is the comparison value, which can come from code, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
 ### LGD-NA
 
@@ -100,7 +109,7 @@ For [CEP, Tables 2–3](https://doi.org/10.1016/j.ipm.2025.104295), each run end
 
 ### Exact values and labels
 
-[Salemi and Buchanan](https://doi.org/10.1287/ijoc.2021.1136) report optimal pair counts for Karate Club. The live check crosses hop limits 3, 4 and 5 with budgets 5, 10 and 15. It counts surviving unordered pairs by shortest path after deletion. For the 100-node chain in [Servedio et al., Fig. 3](https://doi.org/10.1088/2632-072x/ada845), the maximum fitness labels are exactly 2 and 99. [Girvan and Newman, Fig. 4](https://doi.org/10.1073/pnas.122653799) identify only member 3 as misclassified. With NetworkX club labels and edge-order tie breaking the first split disagrees on members 3 and 9. Both comparisons use one-based numbering.
+[Salemi and Buchanan](https://doi.org/10.1287/ijoc.2021.1136) report optimal pair counts for Karate Club. The live check crosses hop limits 3, 4 and 5 with budgets 5, 10 and 15. It counts surviving unordered pairs by shortest path after deletion. For the 100-node chain in [Servedio et al., Fig. 3](https://doi.org/10.1088/2632-072x/ada845), the maximum fitness labels are exactly 2 and 99. [Girvan and Newman, Fig. 4](https://doi.org/10.1073/pnas.122653799) identify only member 3 as misclassified. The computed first split matches both branches in panel (b). In panel (a), member 9 appears as a circle, whereas NetworkX assigns that member to the instructor. The [test](../tests/test_classical_selectors.py) preserves both checks. Comparing against the NetworkX labels yields disagreements on members 3 and 9. The score compares against panel (a) only. Both comparisons use one-based numbering.
 
 ### Target set size
 
@@ -157,11 +166,12 @@ python -m benchmarks.transport "$out/cache" > "$out/transport.csv"
 python -m benchmarks.finder > "$out/finder.csv"
 python -m benchmarks.blogs "$out/cache" --workers 4 > "$out/blogs.csv"
 python -m benchmarks.coverage "$out/cache" --nirm "$out/NIRM_onepass.pkl" --check benchmarks/results/coverage.csv > "$out/coverage.csv"
-for module in regular grid_curves duplex acquaintance shapley diffusion optima
+for module in regular grid_curves duplex acquaintance shapley diffusion optima flow
 do
     python -m "benchmarks.$module" > "$out/$module.csv"
 done
-for module in roads sioux chicago
+python -m benchmarks.shear --validate > "$out/shear_validation.csv"
+for module in roads sioux chicago shear shear_anc
 do
     python -m "benchmarks.$module" "$out/cache" > "$out/$module.csv"
 done
@@ -172,8 +182,8 @@ do
 done
 uv pip install --target "$out/extra" igraph==0.11.9 texttable==1.7.6
 PYTHONPATH="$PWD:$out/extra" python -m benchmarks.communities > "$out/communities.csv"
-# Frozen author outputs. The report reruns local implementations against these.
-for module in routes tiles forests
+# Frozen implementation outputs. The report reruns local implementations against these.
+for module in routes tiles forests shield
 do
     cp "benchmarks/results/$module.csv" "$out/"
 done
@@ -200,7 +210,7 @@ The [runner](../benchmarks/coverage.py) measures one objective for every public 
 
 ## Evidence by selector
 
-The additional [reference tests](../tests/test_method_references.py) cover 29 selectors, including 24 with external comparisons. Their registry and the publication results must account for every exported selector.
+The [reference tests](../tests/test_method_references.py) preserve independent checks for 29 selectors. The suite also requires a named comparison for every exported selector.
 
 | Selectors | Additional evidence |
 | --- | --- |

@@ -6,7 +6,7 @@ The [validation summary](validation.md) distinguishes performance measurements f
 
 - **WeakNeighbor.** [Schmidt et al., Table III](https://doi.org/10.1103/PhysRevE.99.022310) gives critical fractions for regular graphs. For each degree 3 through 7 and each core order from 2 through degree minus one, we average three 16,384-node graphs. The runner verifies that the residual core is empty.
 - **CommunityBridge.** For [Musciotto and Miccichè, Table II](https://doi.org/10.1038/s41598-023-40867-2) we use one 500-node Barabási–Albert graph with seed 0 per attachment parameter. Each of 100 detector seeds runs modularity Leiden for two iterations after each removal. We average the first removal fraction maximizing the second component. At 8 and 10 links the means are 0.494 and 0.5545 versus 0.472 and 0.527. This measures detector variability on fixed graphs.
-- **BPDH.** The [Email data](https://deim.urv.cat/~alexandre.arenas/data/xarxes/email.zip) give 1,133 vertices and 5,451 edges after loop removal. [Peng et al.](https://doi.org/10.3390/e26030248) list 1,134 vertices. Table 2 gives 0.82 for eliminating the 2-core and Table 1 gives 0.80 for the combined objective. That ordering is inconsistent for a single deletion sequence. We keep both targets. With ten BP iterations per edge, BPDH reaches both conditions at 4,531 cuts. The local BPDH_Accurate variant uses the same targets as proxies and takes 4,319 then 4,649 cuts. Both use the same forest splitter with maximum size 11. The [replay test](../tests/test_email_replay.py) checks the graph immediately before and after the last cycle disappears.
+- **BPDH.** The [Email data](https://deim.urv.cat/~alexandre.arenas/data/xarxes/email.zip) give 1,133 vertices and 5,451 edges after loop removal. [Peng et al.](https://doi.org/10.3390/e26030248) list 1,134 vertices. Table 2 gives 0.82 for eliminating the 2-core and Table 1 gives 0.80 for the combined objective. That ordering is inconsistent for a single deletion sequence. We keep both targets. With ten BP iterations per edge, BPDH reaches both conditions at 4,531 cuts. The local BPDH_Accurate variant uses the same targets as proxies and takes 4,319 then 4,649 cuts. Both use the same forest splitter with maximum size 11. The [replay test](../tests/test_email_replay.py) checks the graph immediately before and after the last cycle disappears. Optional `BPDH.refine_forest_cut(g, cuts, max_component=11)` restores edges in reverse order if they join separate trees without exceeding the size bound. This local refinement reduces the counts to 4,447 (81.58%) and 4,458 (81.78%). The table keeps the unrefined results.
 - **APTA and LaplacianEdgeDismantling.** We read [Tian et al., Fig. 6 B-3](https://doi.org/10.1038/ncomms14223) and [Osat et al., Fig. 2c](https://doi.org/10.1103/PhysRevResearch.5.013076) on the US power grid. We round each percentage to the nearest removal count. The budgets span 1–7% of 4,941 nodes and 1–5% of 6,594 edges respectively.
 - **MultiplexHDA.** [Osat et al., Fig. 1](https://doi.org/10.1038/s41467-017-01442-2) gives approximately 0.244 before reinsertion. Three independent pairs of 10,000-node layers with 25,000 links each give a mean of 0.24533. We rank by degree product and remove ten shared nodes per round until the largest mutually connected component has at most 100 nodes.
 - **AcquaintanceImmunization.** For [Cohen et al., Fig. 1](https://doi.org/10.1103/PhysRevLett.91.247901), we use 50,000 vertices versus one million in the paper. Degrees follow a rounded continuous power law between one and the square root of graph size. We simplify the configuration graph. We locate the peak of the sum of squared component sizes excluding the largest, divided by the remaining population. Each exponent has three seeds and a random control. At exponent 2.2 the mean threshold is 0.2901 versus approximately 0.25.
@@ -28,21 +28,55 @@ Coordinates are normalized independently along each axis. Each reported largest 
 
 The [worked examples](../benchmarks/examples.py) check seven surviving 3-core vertices in Zhang (2017) Example 2, the exact collapser and surviving 4-truss in Zhang (2020) Fig. 5, the two reinsertion choices in Zhu Fig. 1 with the candidate pool fixed, and both deletion budgets on Medya Fig. 3. These examples cover specific decisions.
 
+## Additional performance comparisons
+
+### NetShield
+
+The [TIGER implementation](https://github.com/safreita1/TIGER/blob/60ebc3f77904d46691b5adf8b89b669203e8b74e/graph_tiger/attacks.py) is an independent implementation of Tong et al.’s algorithm. Both selectors compute a ten-vertex order on five unweighted graphs. The [runner](../benchmarks/shield.py) computes the largest adjacency eigenvalue of each induced residual graph with a dense symmetric eigensolver. All 20 values agree within floating-point roundoff. The graphs are Karate Club, Florentine families, Les Misérables, Florida Bay and C. elegans. This test does not compare the epidemic curves in the original paper.
+
+### StrongPairGreedy
+
+Replace each edge of Karate Club with two opposite arcs. Every pair within five hops after a given deletion is then mutually reachable. The [Salemi and Buchanan](https://doi.org/10.1287/ijoc.2021.1136) five-hop optimum lower-bounds the *minimum* total number of mutually reachable pairs. For budgets 5, 10 and 15, the [independent witnesses](../benchmarks/strong_pairs.py) attain the lower bounds 45, 6 and 0 even without a hop limit. That proves optimality on these instances. We count unordered pairs by transitive closure, allowing the selector to stop early at zero. This special case cannot establish general performance on asymmetric directed networks. The [asymmetric budget curves](../benchmarks/results/optima.csv) remain separate.
+
+### SHEAR
+
+[CN115169555A, Table 4](https://patents.google.com/patent/CN115169555A/zh) gives full edge-removal curves summarized as normalized pair connectivity. Jazz, Florida Bay (FWFB) and C. elegans have 2,742, 2,075 and 2,148 edges respectively. A static edge-betweenness control yields 0.541, 0.755 and 0.664 versus the reported 0.541, 0.755 and 0.655. A small difference remains on C. elegans. The [runner](../benchmarks/shear.py) verifies the complete edge set by digest and independently reconstructs the summed pair counts by reverse union-find.
+
+Each local model trains on BA graphs for 50 episodes with the default relative connectivity reward. We report two summaries of the same three seeds. The [validation experiment](../benchmarks/results/shear_validation.csv) was added after seeing variability across seeds. It ranks the models by mean ANC on 15 separate BA graphs at sizes 30, 40, 50, 80 and 120. Seed 0 wins with 0.340 against 0.390 and 0.451. The same model is used on all three test graphs. This is a retrospective comparison and uses a reduced training schedule. No original checkpoint was available.
+
+| Graph | Table 4 | Median of seeds 0–2 | Validation-selected |
+| --- | ---: | ---: | ---: |
+| Jazz | 0.575 | 0.617 | 0.249 |
+| FWFB | 0.551 | 0.784 | 0.333 |
+| C. elegans | 0.454 | 0.389 | 0.264 |
+
+The [supplementary runs](../benchmarks/results/shear_anc.csv) use `train(anc_reward=True)` to reward negative normalized residual connectivity per cut. Undiscounted rewards sum to negative ANC. These runs use five ten-episode blocks with checkpoint selection on five other BA graphs. All three median ANCs are worse (0.722, 0.844 and 0.569). This protocol also changes the target-update schedule, so the difference cannot be attributed to reward alone. It stays outside the main scores and the default training behavior is unchanged.
+
+### Entanglement
+
+[Ghavasieh et al., Fig. 3](https://doi.org/10.1103/PhysRevResearch.5.013084) plots average received information (ARI) under node removal. We read the entanglement curves at 16, 32 and 64 removals out of 256 for diffusion times 1, 3 and 5. We average ten realizations each of BA with six attachments and ER with edge probability 12/255. We keep detached vertices while evaluating entropy in Appendix B. For ARI, Eq. 2 excludes the removed vertices and divides by the surviving population. The [runner](../benchmarks/flow.py) saves each removal order and independently recomputes ARI from the heat trace. Its optional worker count defaults to four.
+
+The single-scale method recomputes all gains after each detachment. The local multiscale extension sums the initial gains over all three times and uses one fixed order. The published curves are single-scale, so only the single-scale comparisons count as performance results. The multiscale comparisons use them as proxies. Neither the real network in Fig. 5 nor the other two synthetic ensembles are part of this score.
+
 ## Independent measurements
 
-The [budget curves](../benchmarks/results/optima.csv) compare budgets 1–3 on Florentine families and two seeded 12-vertex graphs. NetShield reaches the minimum residual spectral radius in 7/9 cases. StrongPairGreedy reaches the minimum count of mutually reachable pairs in 8/9 after dropping every fourth arc from bidirected inputs. SHEAR trains for ten episodes and attains the minimum prefix ANC in 4/9. Dynamic programming tries every possible final cut for each edge subset. These are local optima checks with no matching published budget series. NetShield’s Karate input also has a different adjacency count from the paper. StrongPairGreedy is a local greedy baseline. SHEAR lacks a matched author checkpoint here.
+The [budget curves](../benchmarks/results/optima.csv) compare budgets 1–3 on Florentine families and two seeded 12-vertex graphs. NetShield reaches the minimum residual spectral radius in 7/9 cases. StrongPairGreedy reaches the minimum count of mutually reachable pairs in 8/9 after dropping every fourth arc from bidirected inputs. SHEAR trains for ten episodes and attains the minimum prefix ANC in 4/9. Dynamic programming tries every possible final cut for each edge subset. These small-instance checks remain independent of the external comparisons.
 
 The [diffusion traces](../benchmarks/results/diffusion.csv) use the bundled unweighted C. elegans graph with 297 vertices and 2,148 edges. We record ARI at times 1, 3, 10 and 30 after 0, 15 and 30 removals. Single-scale rankings recompute at each step. The multiscale order combines all four times. An [independent test](../tests/test_diffusion_traces.py) replays each prefix and computes one minus the normalized heat trace. Before any removal, ARI ranges from 0.9723 to 0.9966, above the roughly 0.87–0.90 in [Ghavasieh et al., Fig. 5](https://doi.org/10.1103/PhysRevResearch.5.013084). Both series remain outside the comparison counts.
 
 ## Regenerating the author references
 
-The normal [reproduction commands](validation.md#running-the-checks) reuse three frozen author outputs. To recompute them, use the following commands from the repository root with the same temporary directory and Python environment. The route generator uses a working Gurobi license and restores NumPy’s former float alias within its process. The C++ build below uses macOS. On Linux, omit `-undefined dynamic_lookup` and use `-fPIC`.
+The normal [reproduction commands](validation.md#running-the-checks) reuse four frozen reference outputs. To recompute them, use the following commands from the repository root with the same temporary directory and Python environment. The route generator uses a working Gurobi license and restores NumPy’s former float alias within its process. The C++ build below uses macOS. On Linux, omit `-undefined dynamic_lookup` and use `-fPIC`.
 
 ```sh
 git clone https://github.com/bamille1/PATHATTACK.git "$out/pathref"
 git -C "$out/pathref" checkout --detach d6d5e216abe04fc1876897de5ad8642124676ada
 uv pip install --target "$out/vendor" --no-deps gurobipy==14.0.0 pandas==2.2.3 python-dateutil six pytz tzdata
 PYTHONPATH="$PWD:$out/vendor" python -m benchmarks.routes "$out/pathref" > "$out/routes.csv"
+
+git clone https://github.com/safreita1/TIGER.git "$out/tiger"
+git -C "$out/tiger" checkout --detach 60ebc3f77904d46691b5adf8b89b669203e8b74e
+PYTHONPATH="$PWD:$out/vendor" python -m benchmarks.shield "$out/tiger" > "$out/shield.csv"
 
 git clone https://github.com/posfaim/PhysNetRobustness.git "$out/tile"
 git -C "$out/tile" checkout --detach d2581843194260f720d46bc9a0f48b9b338ef274
