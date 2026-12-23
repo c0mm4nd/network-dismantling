@@ -106,7 +106,7 @@ from .selector import ElementSelector
 # Import key evaluator components for convenience
 from .evaluators.evaluator import EvaluationMetric, EvaluationStrategy
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"
 __author__ = "Command"
 __email__ = "me@c0mm4nd.com"
 
