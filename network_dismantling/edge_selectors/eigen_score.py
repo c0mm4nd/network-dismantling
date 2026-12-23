@@ -1,12 +1,13 @@
 import time
 from typing import List, Tuple, Any
 import numpy as np
-import scipy as sp
 import scipy.sparse.linalg
 import networkx as nx
 
 from network_dismantling.utils.common import (
-    ensure_graph_attributes,
+    prepare_path_graph,
+    validate_desired_path,
+    shortest_alternative,
     get_edges,
     get_path_length,
     sort_dict,
@@ -48,12 +49,7 @@ class EigenScoreCutSelector(EdgeSelector):
         self.use_abs = use_abs
         self.verbose = verbose
 
-        # Validate desired path
-        if not (desired_path[0] == source and desired_path[-1] == target):
-            raise ValueError("Desired path must start at source and end at target")
-
-        if len(desired_path) != len(np.unique(desired_path)):
-            raise ValueError("Desired path cannot contain cycles")
+        validate_desired_path(source, target, desired_path)
 
     def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
         """
@@ -66,15 +62,7 @@ class EigenScoreCutSelector(EdgeSelector):
         Returns:
             List of selected edges to cut
         """
-        # Ensure graph has required attributes
-        G = ensure_graph_attributes(G)
-
-        # Validate that desired path exists in graph
-        path_edges = get_edges(self.desired_path, directed=False)
-        for edge in path_edges:
-            if not (G.has_edge(*edge) or G.has_edge(edge[1], edge[0])):
-                raise ValueError(f"Edge {edge} from desired path not found in graph")
-
+        G = prepare_path_graph(G, self.desired_path)
         return self._eigen_score_cut(G)[:num_edges] if num_edges > 0 else []
 
     def _eigen_score_cut(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
@@ -123,34 +111,29 @@ class EigenScoreCutSelector(EdgeSelector):
         desired_path_length = get_path_length(graph, [self.desired_path])[0]
 
         edges_removed = []
-        costs = {edge: graph.edges[edge]["cost"] for edge in graph.edges}
 
         if self.verbose:
             print("SVD complete, removing edges...")
 
-        # Set up shortest path iterator
-        try:
-            path_iterator = nx.shortest_simple_paths(
-                graph, self.source, self.target, weight="weight"
-            )
-            next_path = next(path_iterator)
-        except (nx.NetworkXNoPath, StopIteration):
-            if self.verbose:
-                print("No path exists in graph")
-            return []
-
-        # Skip desired path if it's the current shortest
-        if next_path == self.desired_path:
+        while True:
             try:
-                next_path = next(path_iterator)
-                path_length = get_path_length(graph, [next_path])[0]
-            except StopIteration:
-                path_length = np.inf
-        else:
-            path_length = get_path_length(graph, [next_path])[0]
+                next_path = shortest_alternative(
+                    graph, self.source, self.target, self.desired_path
+                )
+            except nx.NetworkXNoPath:
+                if self.verbose:
+                    print(
+                        "No path exists after edge removal"
+                        if edges_removed
+                        else "No path exists in graph"
+                    )
+                break
+            if (
+                next_path is None
+                or get_path_length(graph, [next_path])[0] > desired_path_length
+            ):
+                break
 
-        # Iterate until conditions are satisfied
-        while path_length <= desired_path_length:
             # Get edges along current path
             current_edges = get_edges(next_path, directed=False)
             allowed_edges = [e for e in current_edges if e not in desired_edges]
@@ -195,27 +178,6 @@ class EigenScoreCutSelector(EdgeSelector):
             # Remove the top edge
             graph.remove_edge(*best_edge)
             edges_removed.append(best_edge)
-
-            # Reinitialize path iterator
-            try:
-                path_iterator = nx.shortest_simple_paths(
-                    graph, self.source, self.target, weight="weight"
-                )
-                next_path = next(path_iterator)
-            except (nx.NetworkXNoPath, StopIteration):
-                if self.verbose:
-                    print("No path exists after edge removal")
-                break
-
-            # Skip desired path if it's the current shortest
-            if next_path == self.desired_path:
-                try:
-                    next_path = next(path_iterator)
-                    path_length = get_path_length(graph, [next_path])[0]
-                except StopIteration:
-                    path_length = np.inf
-            else:
-                path_length = get_path_length(graph, [next_path])[0]
 
         if self.verbose:
             algorithm_time = time.time() - start_time
