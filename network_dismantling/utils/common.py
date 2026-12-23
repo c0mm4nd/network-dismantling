@@ -1,5 +1,6 @@
 import numpy as np
 import networkx as nx
+from itertools import pairwise
 from numpy import random as rand
 from typing import List, Tuple, Dict, Any
 
@@ -18,17 +19,10 @@ def get_path_length(
     Returns:
         List of path lengths
     """
-    length_list = []
-
-    # Iterate over all paths
-    for path in path_list:
-        length = 0
-        # Add weights of each edge along the path
-        for edge in get_edges(path, directed):
-            length = length + graph.edges[edge]["weight"]
-        length_list.append(length)
-
-    return length_list
+    return [
+        sum(graph.edges[edge]["weight"] for edge in get_edges(path, directed))
+        for path in path_list
+    ]
 
 
 def get_shortest_paths(
@@ -36,7 +30,7 @@ def get_shortest_paths(
     source: Any,
     target: Any,
     num_paths: int,
-    desired_path: List[Any] = [],
+    desired_path: List[Any] | None = None,
 ) -> List[List[Any]]:
     """
     Gets shortest simple paths up to a fixed number of paths or till a particular path is reached.
@@ -53,23 +47,14 @@ def get_shortest_paths(
         List of shortest paths
     """
     paths = []
-    X = nx.shortest_simple_paths(graph, source, target, weight="weight")
-    k = num_paths
-
-    if not desired_path:
-        # Iterate over num_paths
-        for counter, path in enumerate(X):
-            paths.append(path)
-            if counter == k - 1:
-                break
-        return paths
-    else:
-        # Keep iterating till desired_path is found
-        for counter, path in enumerate(X):
-            paths.append(path)
+    for path in nx.shortest_simple_paths(graph, source, target, weight="weight"):
+        paths.append(path)
+        if desired_path:
             if path == desired_path:
                 break
-        return paths
+        elif len(paths) == num_paths:
+            break
+    return paths
 
 
 def get_edges(path: List[Any], directed: bool = False) -> List[Tuple[Any, Any]]:
@@ -83,17 +68,34 @@ def get_edges(path: List[Any], directed: bool = False) -> List[Tuple[Any, Any]]:
     Returns:
         List of edges
     """
-    edge_list = []
-    for i in range(len(path)):
-        if i + 1 < len(path):
-            if directed == False:
-                lower_node = min(path[i : i + 2])
-                upper_node = max(path[i : i + 2])
-                edge_list.append((lower_node, upper_node))
-            else:
-                edge_list.append(tuple(path[i : i + 2]))
+    if directed:
+        return list(pairwise(path))
+    return [(min(u, v), max(u, v)) for u, v in pairwise(path)]
 
-    return edge_list
+
+def validate_desired_path(source: Any, target: Any, path: List[Any]) -> None:
+    """Check the endpoints and simplicity of the protected path."""
+    if path[0] != source or path[-1] != target:
+        raise ValueError("Desired path must start at source and end at target")
+    if len(path) != len(np.unique(path)):
+        raise ValueError("Desired path cannot contain cycles")
+
+
+def prepare_path_graph(G: nx.Graph, path: List[Any]) -> nx.Graph:
+    """Copy the graph, supply default edge attributes and check the path."""
+    graph = ensure_graph_attributes(G)
+    for u, v in get_edges(path):
+        if not (graph.has_edge(u, v) or graph.has_edge(v, u)):
+            raise ValueError(f"Edge {(u, v)} from desired path not found in graph")
+    return graph
+
+
+def shortest_alternative(
+    graph: nx.Graph, source: Any, target: Any, desired_path: List[Any]
+) -> List[Any] | None:
+    """Find the shortest competing route, including ties with the protected path."""
+    paths = nx.shortest_simple_paths(graph, source, target, weight="weight")
+    return next((path for path in paths if path != desired_path), None)
 
 
 def sort_dict(
@@ -138,70 +140,31 @@ def randomized_rounding(
     Returns:
         Tuple of (cut_edges, entropy, num_tries)
     """
-    uniqueVals = np.unique(delta)
-    # Calculate entropy safely, handling zeros properly
-    # For x=0: x*log2(x) should be 0 (limit as x->0)
-    with np.errstate(divide='ignore', invalid='ignore'):
-        log_delta = np.log2(delta)
-        entropy_terms = delta * log_delta
-        # Set 0*(-inf) = 0 and any other invalid values to 0
-        entropy_terms = np.where(np.isfinite(entropy_terms), entropy_terms, 0)
-        entropy = -np.sum(entropy_terms, dtype=np.float64)
-    m = len(E)
+    # Zero probabilities contribute zero to the entropy.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        terms = delta * np.log2(delta)
+        entropy = -np.sum(np.where(np.isfinite(terms), terms, 0), dtype=np.float64)
 
-    nSamples = np.ceil(np.log(4 * nPaths))
-    sample = np.zeros(delta.shape)
-    numTries = 1
+    samples = int(np.ceil(np.log(4 * nPaths)))
+    max_tries = 100
+    for attempt in range(1, max_tries + 1):
+        selected = np.zeros(delta.shape, dtype=bool)
+        for _ in range(samples):
+            selected |= rand.rand(len(E)) < delta
 
-    for ii in range(int(nSamples)):
-        r = rand.rand(m)
-        sample = np.logical_or(sample, [(r[ii] < delta[ii]) for ii in range(m)])
+        cut_edges = [E[i] for i in np.flatnonzero(selected)]
+        residual = G.copy()
+        residual.remove_edges_from(cut_edges)
+        alternative = shortest_alternative(residual, s, t, pStar)
+        if (
+            alternative is None
+            or get_path_length(residual, [alternative])[0] > min_length
+        ):
+            return cut_edges, entropy, attempt
 
-    cutEdges = [E[i] for i in np.where(sample)[0]]
-    cutGraph = G.copy()
-    for e in cutEdges:
-        cutGraph.remove_edge(*e)
-
-    sps = nx.shortest_simple_paths(cutGraph, source=s, target=t, weight="weight")
-    shortest_path = next(sps)
-    if shortest_path == pStar:
-        try:
-            shortest_path = next(sps)
-            spl = get_path_length(cutGraph, [shortest_path])[0]
-        except:
-            spl = np.inf
-    else:
-        spl = get_path_length(cutGraph, [shortest_path])[0]
-
-    while spl <= min_length:
-        numTries += 1
-        if numTries > 100:
-            print("failed after 100 tries, using all edges with nonzero probability")
-            cutEdges = [E[i] for i in np.flatnonzero(delta > 0)]
-            break
-        else:
-            sample = np.zeros(delta.shape)
-            for ii in range(int(nSamples)):
-                r = rand.rand(m)
-                sample = np.logical_or(sample, [(r[ii] < delta[ii]) for ii in range(m)])
-
-        cutEdges = [E[i] for i in np.where(sample)[0]]
-        cutGraph = G.copy()
-        for e in cutEdges:
-            cutGraph.remove_edge(*e)
-
-        sps = nx.shortest_simple_paths(cutGraph, source=s, target=t, weight="weight")
-        shortest_path = next(sps)
-        if shortest_path == pStar:
-            try:
-                shortest_path = next(sps)
-                spl = get_path_length(cutGraph, [shortest_path])[0]
-            except:
-                spl = np.inf
-        else:
-            spl = get_path_length(cutGraph, [shortest_path])[0]
-
-    return cutEdges, entropy, numTries
+    # The fallback counts as an additional attempt in the reported statistics.
+    print(f"failed after {max_tries} tries, using all edges with nonzero probability")
+    return [E[i] for i in np.flatnonzero(delta > 0)], entropy, max_tries + 1
 
 
 def ensure_graph_attributes(G: nx.Graph) -> nx.Graph:
@@ -234,4 +197,6 @@ def ensure_graph_attributes(G: nx.Graph) -> nx.Graph:
 def require_simple_undirected(G: nx.Graph) -> None:
     """Check assumptions of selectors defined for simple undirected graphs."""
     if G.is_directed() or G.is_multigraph() or nx.number_of_selfloops(G):
-        raise nx.NetworkXNotImplemented("Expected a simple undirected graph without loops")
+        raise nx.NetworkXNotImplemented(
+            "Expected a simple undirected graph without loops"
+        )
