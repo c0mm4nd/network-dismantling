@@ -1,5 +1,6 @@
 """CPU adaptation of structural and processual role ranking, Zhou et al. (2026)."""
 
+from heapq import heapify, heappop, heappush
 from typing import Any
 
 import networkx as nx
@@ -10,7 +11,63 @@ from torch import Tensor, nn
 
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
-from ..utils.removal_curve import reinsert, target_count
+from ..utils.removal_curve import target_count
+
+
+def _description_length(data, left, right):
+    """RolX section 2.3. Lloyd-Max bins and Huffman lengths price the factors."""
+    from scipy.special import kl_div
+
+    bins = max(2, int(np.ceil(np.log2(len(data)))))
+    bits = 0
+    for factor in (left, right):
+        values = factor.ravel()
+        centers = np.linspace(values.min(), values.max(), bins)
+        for _ in range(100):
+            labels = np.searchsorted((centers[:-1] + centers[1:]) / 2, values)
+            counts = np.bincount(labels, minlength=bins)
+            updated = np.divide(
+                np.bincount(labels, values, minlength=bins),
+                counts,
+                out=centers.copy(),
+                where=counts > 0,
+            )
+            if np.array_equal(centers, updated):
+                break
+            centers = updated
+        heap = counts[counts > 0].tolist()
+        heapify(heap)
+        while len(heap) > 1:
+            merged = heappop(heap) + heappop(heap)
+            bits += merged
+            heappush(heap, merged)
+    # RolX uses the NMF reconstruction for the divergence term.
+    return bits + kl_div(data, left @ right).sum()
+
+
+def _roles(data, limit, seed):
+    best = None
+    for rank in range(1, min(limit, *data.shape) + 1):
+        if rank == 1:
+            # The dominant singular vectors of a nonnegative matrix can
+            # be chosen nonnegative. This solves rank one exactly.
+            u, s, vt = np.linalg.svd(data, full_matrices=False)
+            left = np.abs(u[:, :1]) * np.sqrt(s[0])
+            right = np.abs(vt[:1]) * np.sqrt(s[0])
+        else:
+            nmf = NMF(
+                n_components=rank,
+                init="nndsvda",
+                random_state=seed,
+                max_iter=10000,
+                tol=1e-3,
+            )
+            left = nmf.fit_transform(data)
+            right = nmf.components_
+        length = _description_length(data, left, right)
+        if best is None or length < best[0]:
+            best = length, left.argmax(axis=1), right
+    return best[1:]
 
 
 def _inputs(g: nx.Graph, roles: int, seed: int):
@@ -45,17 +102,9 @@ def _inputs(g: nx.Graph, roles: int, seed: int):
     data = np.column_stack((base, sums, sums / base[:, 0:1].clip(min=1)))
     recursive = adj @ data[:, 2:]
     data = np.column_stack((data, recursive, recursive / base[:, 0:1].clip(min=1)))
-    data /= data.max(0).clip(min=1)
-    nmf = NMF(
-        n_components=min(roles, *data.shape),
-        init="nndsvda",
-        random_state=seed,
-        max_iter=1000,
-        tol=1e-3,
-    )
-    labels = nmf.fit_transform(data).argmax(axis=1)
+    labels, factors = _roles(data, roles, seed)
     used, memberships = np.unique(labels, return_inverse=True)
-    role_features = torch.tensor(nmf.components_[used], dtype=x.dtype)
+    role_features = torch.tensor(factors[used], dtype=x.dtype)
 
     edges = torch.tensor(list(g.edges), dtype=torch.long)
     faces = [(u, v, w) for u, v in g.edges for w in g[u] if w > v and w in g[v]]
@@ -93,37 +142,43 @@ class _Filter(nn.Module):
     def project(self, x):
         return self.dropout(self.projection(self.dropout(x)))
 
-    def vertex_channel(self, x, edges):
-        # Vertex propagation uses normalized A + I. Singleton hyperedges
-        # alone can never move information between neighboring vertices.
-        u, v = edges.T
-        degree = 1 + torch.bincount(edges.flatten(), minlength=len(x))
-        scale = degree.to(x.dtype).rsqrt()[:, None]
-        state = self.project(x)
-        out = state * self.coef[0]
-        for alpha in self.coef[1:]:
-            scaled = state * scale
-            state = scaled.index_add(0, u, scaled[v]).index_add(0, v, scaled[u]) * scale
-            out = out + alpha * state
-        return out
+    def coefficients(self):
+        # Orthogonal projection onto sum(alpha) = 1 (Supplement, Note 2).
+        return self.coef + (1 - self.coef.sum()) / self.coef.numel()
 
-    def forward(self, x, vertices, groups, weights, degree=None):
-        scale = (
-            (torch.bincount(vertices, minlength=len(x)) if degree is None else degree)
-            .float()
-            .clamp_min(1)
-            .rsqrt()[:, None]
+    def forward(self, x, vertices, groups, logits):
+        """Apply the Chebyshev recurrence on 2L-I (Supplementary Notes 1–2)."""
+        # B = Dv^(-1/2) H W^(1/2) De^(-1/2), L = I - B B'.
+        # The global softmax denominator cancels against the weighted
+        # vertex degree. Center locally before exponentiating so that a
+        # node in a low-probability role never divides by an underflowed 0.
+        scores = logits[groups, 0]
+        maximum = x.new_full((len(x),), -torch.inf).scatter_reduce(
+            0, vertices, scores.detach(), "amax"
         )
-        counts = torch.bincount(groups)[:, None]
-        state = self.project(x)
-        out = state * self.coef[0]
-        for alpha in self.coef[1:]:
-            values = (state * scale)[vertices]
-            pooled = x.new_zeros((len(weights), state.size(1))).index_add(
-                0, groups, values
+        centered = scores - maximum[vertices]
+        degree = x.new_zeros(len(x)).index_add(0, vertices, centered.exp())
+        counts = torch.bincount(groups)
+        incidence = (
+            (centered / 2).exp() * (degree[vertices] * counts[groups]).rsqrt()
+        )[:, None]
+
+        def scaled_laplacian(state):
+            pooled = x.new_zeros((len(logits), state.size(1))).index_add(
+                0, groups, state[vertices] * incidence
             )
-            messages = (pooled * weights / counts)[groups]
-            state = torch.zeros_like(state).index_add(0, vertices, messages) * scale
+            propagated = torch.zeros_like(state).index_add(
+                0, vertices, pooled[groups] * incidence
+            )
+            # Normalized incidence products are PSD with spectrum in [0, 1].
+            return state - 2 * propagated
+
+        coef = self.coefficients()
+        previous = self.project(x)
+        state = scaled_laplacian(previous)
+        out = previous * coef[0] + state * coef[1]
+        for alpha in coef[2:]:
+            previous, state = state, 2 * scaled_laplacian(state) - previous
             out = out + alpha * state
         return out
 
@@ -146,13 +201,6 @@ def _channel_weights(width):
     )
 
 
-def _support_degree(indices, n):
-    # Count distinct neighbours in the coalesced incidence product,
-    # including the diagonal once per participating vertex.
-    pairs = indices[:, :, None] * n + indices[:, None, :]
-    return torch.bincount(pairs.unique() // n, minlength=n)
-
-
 class _RoleRanker(nn.Module):
     def __init__(
         self, role_dropout=0.0, simplex_dropout=0.0, role_hidden=16, simplex_hidden=12
@@ -167,23 +215,22 @@ class _RoleRanker(nn.Module):
         self.structural = nn.Sequential(
             nn.Dropout(role_dropout), nn.Linear(role_hidden, 8)
         )
-        self.role_weight = nn.Sequential(nn.Linear(14, 4), nn.ReLU(), nn.Linear(4, 1))
+        self.role_weight = nn.Linear(14, 1)
         self.order_weight = _channel_weights(simplex_hidden)
         self.processual = nn.Sequential(
             nn.Dropout(simplex_dropout), nn.Linear(simplex_hidden, 8)
         )
         self.pool = nn.ModuleList([_SimplexPool(2), _SimplexPool(3)])
-        self.simplex_weight = _channel_weights(8)
+        self.simplex_weight = nn.Linear(8, 1)
         self.fuse = nn.Sequential(
             nn.Linear(16, 8), nn.ReLU(), nn.Linear(8, 1), nn.Sigmoid()
         )
 
     def forward(self, x, roles, features, simplices):
         logits = self.role_weight(features)
-        if len(logits) > 1:
-            logits = (logits - logits.mean()) / logits.std().clamp_min(1e-6)
-        structural = self.filters[0](x, torch.arange(len(x)), roles, logits.softmax(0))
-        channels = [self.filters[1].vertex_channel(x, simplices[1])]
+        structural = self.filters[0](x, torch.arange(len(x)), roles, logits)
+        vertex = torch.arange(len(x))
+        channels = [self.filters[1](x, vertex, vertex, self.simplex_weight(x))]
         for pool, layer, indices in zip(self.pool, self.filters[2:], simplices[1:]):
             weights = self.simplex_weight(pool(x[indices]))
             groups = torch.arange(len(indices)).repeat_interleave(indices.shape[1])
@@ -193,7 +240,6 @@ class _RoleRanker(nn.Module):
                     indices.flatten(),
                     groups,
                     weights,
-                    _support_degree(indices, len(x)),
                 )
             )
         stacked = torch.stack(channels, 1)
@@ -204,10 +250,10 @@ class _RoleRanker(nn.Module):
 
 
 def _loss(scores: Tensor, edges: Tensor, gamma: float = 1.0) -> Tensor:
-    """Equation 12 on closed neighborhoods, evaluated in log space."""
+    """Equation 12 on open neighborhoods, evaluated in log space."""
     u, v = edges.T
     log = torch.log1p(scores)
-    total = log.index_add(0, u, log[v]).index_add(0, v, log[u])
+    total = torch.zeros_like(log).index_add(0, u, log[v]).index_add(0, v, log[u])
     return torch.exp(-total).sum() + gamma * scores.sum()
 
 
@@ -216,8 +262,8 @@ class SPR(NodeSelector):
 
     Filters default to a degree-two polynomial. To supply the authors'
     settings, use (degree, alpha, initialization) for each filter family.
-    See benchmarks/tas.py for example configurations. Set refine=True
-    for greedy reinsertion at the 1% component threshold after training.
+    See benchmarks/tas.py for example configurations. Rank the same
+    scores used to evaluate the loss, retaining the first best TAS prefix.
     """
 
     def __init__(
@@ -234,10 +280,7 @@ class SPR(NodeSelector):
         simplex_filter: tuple[int, float, str] | None = None,
         role_hidden: int = 16,
         simplex_hidden: int = 12,
-        *,
-        refine: bool = False,
     ):
-        self.refine = refine
         self.role_hidden = role_hidden
         self.simplex_hidden = simplex_hidden
         if epochs < 1 or roles < 1:
@@ -281,42 +324,28 @@ class SPR(NodeSelector):
             )
             best_count = len(G) + 1
             stale = 0
-            for epoch in range(self.epochs):
+            for _ in range(self.epochs):
                 optimizer.zero_grad()
                 scores = model(*inputs)
+                if not torch.isfinite(scores).all():
+                    raise FloatingPointError("Non-finite SPR scores")
                 loss = _loss(scores, edges, self.gamma)
-                # Rank with dropout off so model selection sees the inference policy.
-                model.eval()
-                with torch.no_grad():
-                    ranking = model(*inputs)
-                model.train()
-                order = ranking.argsort(descending=True, stable=True).tolist()
+                # train_realworld_big.py uses the training forward pass for
+                # both the loss and TAS. Ties follow torch.topk.
+                order = torch.topk(scores.detach(), scores.numel()).indices.tolist()
                 count = target_count(graph, order)
-                if count < best_count or (count == best_count and len(G) < 100):
+                # When no proper prefix is feasible (e.g. n < 100),
+                # the release has no best TAS. Return the last trained ranking.
+                if count == best_count == len(G):
+                    best_order = order
+                if count < best_count:
                     best_order = order
                     best_count = count
                     stale = 0
                 else:
                     stale += 1
-                if stale >= 24 and epoch >= 99:
+                if stale >= 24:
                     break
                 loss.backward()
                 optimizer.step()
-        if self.refine:
-            best_order = self.refine_order(graph, best_order)
         return [nodes[i] for i in best_order[:num_nodes]]
-
-    @staticmethod
-    def refine_order(graph: nx.Graph, order: list[Any]) -> list[Any]:
-        """Reduce the 1% target set while retaining a complete permutation.
-
-        Compare graph-order and reverse-ranking ties on the same prefix.
-        Keep the shorter feasible set first, preserving both relative orders.
-        Intermediate budgets can differ from the unrefined ranking.
-        """
-        require_simple_undirected(graph)
-        original = reinsert(graph, order)
-        alternate = reinsert(graph, order, graph_order=True)
-        selected = min((original, alternate), key=len)
-        front = set(selected)
-        return selected + [v for v in order if v not in front]

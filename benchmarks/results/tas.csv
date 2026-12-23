@@ -4,12 +4,12 @@ librec-filmtrust-trust,Betweenness,33.75,33.8673,33.8673,True,9.7254
 librec-filmtrust-trust,DomiRank,22.08,20.2517,20.2517,True,9.2677
 librec-filmtrust-trust,NIRM,44.39,44.508,44.5080,True,9.4966
 librec-filmtrust-trust,DCRSSelector,19.11,20.3661,20.9382 20.0229 20.3661,True,9.4966
-librec-filmtrust-trust,SPR,14.3,18.1922,22.1968 18.1922 15.1030,False,9.3822
+librec-filmtrust-trust,SPR,14.3,15.9039,16.3616 15.9039 14.8741,True,9.611
 librec-filmtrust-trust,GND,13.42,12.5858,12.5858,True,9.611
 maayan-figeys,Degree,18.89,17.7758,17.7758,True,7.3694
 maayan-figeys,Betweenness,18.89,18.937,18.9370,True,7.414
 maayan-figeys,DomiRank,10.5,10.5851,10.5851,True,7.3694
 maayan-figeys,NIRM,39.53,39.5712,39.5712,True,9.7812
 maayan-figeys,DCRSSelector,8.93,9.7365,9.5578 10.1385 9.7365,True,7.0567
-maayan-figeys,SPR,8.71,9.1559,9.1559 8.9772 9.5578,True,6.9674
+maayan-figeys,SPR,8.71,9.9598,9.5132 9.9598 10.0045,True,7.1014
 maayan-figeys,GND,11.3,9.2005,9.2005,True,7.5033

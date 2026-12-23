@@ -8,7 +8,7 @@ import sys
 
 from .forest_diagnostic import refine_forest_cut
 
-from . import email_cores, finder_nd, schneider, tas
+from . import email_cores, finder_nd, schneider
 from . import acquaintance_full, girvan, tad_refined, shear_splits, wu_refinement
 from .check import read
 from .extended import expect
@@ -25,12 +25,6 @@ def alternatives(root, cache):
     for name in schneider.REFERENCES:
         values = [float(runs[name, "8000", str(i)]["robustness"]) for i in range(3)]
         yield name, "MHRL-R", "8000 iterations", median(values)
-
-    targets = read(root / "tas.csv", ["graph", "method"])
-    for name in tas.REFERENCES:
-        yield name, "SPR", "greedy reinsertion", float(
-            targets[name, "SPR"]["reinserted_median"]
-        )
 
     g = email_cores.graph(cache)
     rows = read(root / "email_cores.csv", ["method"])

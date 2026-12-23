@@ -195,7 +195,7 @@ def test_no_regression_even_inside_paper_tolerance():
         ("blogs", "largest", "1224"),
         ("wu_mhrl", "lcc", "0"),
         ("spr_replay", "author", "0 0"),
-        ("spr_replay", "refined", "0 0"),
+        ("spr_replay", "order", "0 0"),
         ("tad_curves", "reference", "0:1"),
         ("tad_curves", "order", "0 0"),
         ("wu_amh", "order", "0 0"),

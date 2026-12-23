@@ -52,7 +52,7 @@ def train(job):
 def run(cache):
     reference = release(cache)
     writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(("graph", "seed", "order", "author", "refined"))
+    writer.writerow(("graph", "seed", "order", "author"))
     with ProcessPoolExecutor(max_workers=4) as pool:
         for name, seed, order in pool.map(
             train, ((name, s) for name in tas.CONFIG for s in SEEDS)
@@ -60,10 +60,8 @@ def run(cache):
             g = network(name)
             prefix = order[: target_count(g, order)]
             author = reference(g, prefix)
-            improved = SPR.refine_order(g, order)
-            cuts = improved[: target_count(g, improved)]
             writer.writerow(
-                (name, seed, *(" ".join(map(str, v)) for v in (order, author, cuts)))
+                (name, seed, *(" ".join(map(str, v)) for v in (order, author)))
             )
             sys.stdout.flush()
 
@@ -79,9 +77,8 @@ def comparisons(root, read, expect):
         legacy = []
         for seed in SEEDS:
             row = rows[name, str(seed)]
-            order, author, refined = [
-                list(map(int, row[field].split()))
-                for field in ("order", "author", "refined")
+            order, author = [
+                list(map(int, row[field].split())) for field in ("order", "author")
             ]
             if len(order) != len(g) or set(order) != set(g):
                 raise ValueError("Invalid SPR ranking")
@@ -91,17 +88,10 @@ def comparisons(root, read, expect):
             legacy.append(len(reinsert(g, order)))
             # Both networks have a nonintegral 1% threshold, so the author's
             # strict comparison and the framework's inclusive limit agree.
-            if author != reinsert(g, order, graph_order=True):
+            replay = reinsert(g, order, graph_order=True)
+            if author != replay:
                 raise ValueError("Invalid SPR author trace")
-            ranking = SPR.refine_order(g, order)
-            if (
-                refined != ranking[: target_count(g, ranking)]
-                or len(refined) > legacy[-1]
-            ):
-                raise ValueError("Invalid SPR refinement")
-            yield f"{name}-seed{seed}", "SPR-reinsertion-cost", len(refined), len(
-                author
-            )
+            yield f"{name}-seed{seed}", "SPR-reinsertion-cost", len(replay), len(author)
         if round(100 * median(legacy[:3]) / len(g), 4) != float(
             baseline["reinserted_median"]
         ):

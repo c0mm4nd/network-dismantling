@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 29 | 210/215 |
+| Numerical targets from tables or released results | 29 | 211/215 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -30,7 +30,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | --- | --- | --- | ---: |
 | [MIND](../benchmarks/results/mind.csv) on 14 undirected graphs | Adaptive degree AUC divided by MIND AUC | 3% relative | 14/14 |
 | [SPR reinsertion](../benchmarks/results/spr_replay.csv) | Cuts for 1% LCC against the authors’ optional routine on eight saved rankings | No excess | 8/8 |
-| [Seven rankings](../benchmarks/results/tas.csv) on FilmTrust and Figeys | Fraction of vertices removed to reach a 1% largest component | 2 percentage points | 13/14 |
+| [Seven rankings](../benchmarks/results/tas.csv) on FilmTrust and Figeys | Fraction of vertices removed to reach a 1% largest component | 2 percentage points | 14/14 |
 | [TAD full curves](../benchmarks/results/tad_curves.csv) | Normalized GSCC area across every removal budget | 3% relative | 15/15 |
 | [TAD](../benchmarks/results/tad.csv) on 14 directed graphs | Largest strongly connected component divided by original size | 2 percentage points | 55/56 |
 | [EI and GDM](../benchmarks/results/baselines.csv) on the eight loop-free graphs | AUC divided by MIND AUC, using the best GDM model per graph | 3% relative | 16/16 |
@@ -78,9 +78,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [MultiscaleEntanglementCentrality](../benchmarks/multiscale.py) | ARI at six prefixes and each scale, static and adaptive | 1e-9 absolute | 36/36 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **477/489** meet the selected targets, including **427/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **478/489** meet the selected targets, including **428/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**47 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
+**48 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
 
 The [supplementary diagnostics](../benchmarks/results/variants.csv) include local postprocessing, changed budgets and different graph populations. They are excluded from coverage. The diagnostics command checks file reproducibility only. The main check reports every missed target even if a diagnostic run reaches it.
 
@@ -174,16 +174,18 @@ Each cell gives **measured / published** percent. A smaller target set is better
 | DomiRank | 20.25 / 22.08 | 10.59 / 10.50 |
 | NIRM | 44.51 / 44.39 | 39.57 / 39.53 |
 | DCRS | 20.37 / 19.11 | 9.74 / 8.93 |
-| SPR | **18.19 / 14.30** | 9.16 / 8.71 |
+| SPR | 15.90 / 14.30 | 9.96 / 8.71 |
 | GND | 12.59 / 13.42 | **9.20 / 11.30** |
 
 The [runner](../benchmarks/tas.py) counts the deletion that first brings every component to at most 1% of the original size. The released DCRS evaluation counts deletions before crossing, which can differ by one vertex. The [connectivity tests](../tests/test_removal_curve.py) compare reverse union-find against forward deletion. The seven raw rankings keep their original targets. The optional SPR reinsertion stage has separate checks.
 
-DCRS and SPR retain the best ranking observed during fitting on the input graph. The table reports medians over seeds 0, 1 and 2 on CPU. All six runs per model appear in the TAS CSV. SPR uses the [released per-network hyperparameters](https://github.com/zhouwn/spr/blob/104e2b7aed0a787ec426d968deb79d4769f87a4e/config_realworld.yaml) for the filters, dropout, role cap, learning rate, weight decay and loss coefficient. The paper describes eight inputs, while the released large-network loader generates four. We use eight, a local two-step NMF feature expansion, up to 500 epochs, and dropout-free ranking at each epoch. Early stopping uses patience 24 after a minimum of 100 epochs. On FilmTrust the three runs required 22.20%, 18.19% and 15.10%, giving a median of 18.19% compared with the previous 23.57%. The gap to 14.30% is still 3.89 percentage points. A separate check using the authors’ seed 40233139 gives 19.11% on FilmTrust and 9.07% on Figeys. GND uses the same convergence tolerance and iteration cap on both graphs. Its Figeys result improves on the reference by 2.10 percentage points.
+DCRS and SPR retain the best ranking observed during fitting on the input graph. The table reports medians over seeds 0, 1 and 2 on CPU. All six runs per model appear in the TAS CSV. The [SPR implementation notes](methods.md#spr) distinguish the paper equations from the [released hyperparameters](https://github.com/zhouwn/spr/blob/104e2b7aed0a787ec426d968deb79d4769f87a4e/config_realworld.yaml). We keep the role limits, polynomial orders and initializers, hidden widths, dropout and weight decay. We use the paper’s γ = 1 and a learning rate of 0.01 on both graphs, the upper end of Supplementary Note 3.3. Both released rates exceed that range. We use Adam for up to 500 epochs. The authors’ [training loop](https://github.com/zhouwn/spr/blob/104e2b7aed0a787ec426d968deb79d4769f87a4e/train_realworld_big.py#L424-L470) ranks the training scores with torch.topk and stops after 24 consecutive epochs without improvement. The first best feasible ranking is retained. On graphs too small for any proper prefix to reach 1%, the framework returns the last training order.
+
+FilmTrust runs required 16.36%, 15.90% and 14.87%. Figeys runs required 9.51%, 9.96% and 10.00%. Both medians satisfy the two-percentage-point allowance. The previous CPU adaptation gave 18.19% and 9.16% respectively. The authors’ configuration seed 40233139 gives 21.51% and 9.02% on the new implementation. Its FilmTrust run misses the bound. These results do not reproduce every training run or establish equivalence with the released model.
 
 The [SPR replay](../benchmarks/spr_replay.py) stores the full orders for seeds 0–2 and 40233139 on both graphs. For each raw order, we run the [authors’ optional reinsertion functions](https://github.com/zhouwn/spr/blob/104e2b7aed0a787ec426d968deb79d4769f87a4e/train_realworld_big.py#L220-L256) on the prefix that first meets the threshold. Their training script leaves this stage disabled. With graph-order ties we reproduce every resulting cut set. Both 1% limits are nonintegral, so strict and inclusive comparisons give the same answer here.
 
-`SPR(refine=True)` tries graph-order and reverse-ranking ties, then moves the smaller set to the front of the full ranking. This matches the authors’ count four times and reduces it four times. For seeds 0–2 the medians are 82 of 874 on FilmTrust (9.38%) and 156 of 2,239 on Figeys (6.97%). These checks compare postprocessing on our CPU rankings. They do not establish equivalence of the training pipelines. Only the target set size is protected. Earlier removal budgets can change.
+The eight replay checks measure only agreement with the optional function on identical inputs. No reinsertion or other reordering is used in the two SPR performance comparisons.
 
 ### TAD
 

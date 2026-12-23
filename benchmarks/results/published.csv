@@ -18,14 +18,14 @@ librec-filmtrust-trust,Betweenness,target set (%),33.8673,33.75,0.1173,2 pp,lowe
 librec-filmtrust-trust,DomiRank,target set (%),20.2517,22.08,-1.8283,2 pp,lower,24.08,True,publication or release
 librec-filmtrust-trust,NIRM,target set (%),44.508,44.39,0.118,2 pp,lower,46.39,True,publication or release
 librec-filmtrust-trust,DCRSSelector,target set (%),20.3661,19.11,1.2561,2 pp,lower,21.11,True,publication or release
-librec-filmtrust-trust,SPR,target set (%),18.1922,14.3,3.8922,2 pp,lower,16.3,False,publication or release
+librec-filmtrust-trust,SPR,target set (%),15.9039,14.3,1.6039,2 pp,lower,16.3,True,publication or release
 librec-filmtrust-trust,GND,target set (%),12.5858,13.42,-0.8342,2 pp,lower,15.42,True,publication or release
 maayan-figeys,Degree,target set (%),17.7758,18.89,-1.1142,2 pp,lower,20.89,True,publication or release
 maayan-figeys,Betweenness,target set (%),18.937,18.89,0.047,2 pp,lower,20.89,True,publication or release
 maayan-figeys,DomiRank,target set (%),10.5851,10.5,0.0851,2 pp,lower,12.5,True,publication or release
 maayan-figeys,NIRM,target set (%),39.5712,39.53,0.0412,2 pp,lower,41.53,True,publication or release
 maayan-figeys,DCRSSelector,target set (%),9.7365,8.93,0.8065,2 pp,lower,10.93,True,publication or release
-maayan-figeys,SPR,target set (%),9.1559,8.71,0.4459,2 pp,lower,10.71,True,publication or release
+maayan-figeys,SPR,target set (%),9.9598,8.71,1.2498,2 pp,lower,10.71,True,publication or release
 maayan-figeys,GND,target set (%),9.2005,11.3,-2.0995,2 pp,lower,13.3,True,publication or release
 FoodWebs_little_rock,TAD@5%,GSCC fraction,0.03260869565217391,0.03260869565217391,0.0,0.02,lower,0.05260869565217391,True,publication or release
 FoodWebs_little_rock,TAD@10%,GSCC fraction,0.03260869565217391,0.03260869565217391,0.0,0.02,lower,0.05260869565217391,True,publication or release
@@ -480,11 +480,11 @@ Neural_rhesus_brain_1,TAD-AUC,normalized AUC,0.251485554265419,0.251485554265419
 Trade_net_trade_basic,TAD-AUC,normalized AUC,0.2951388888888889,0.2951388888888889,0.0,3% relative,lower,0.30399305555555556,True,publication or release
 Trade_net_trade_food,TAD-AUC,normalized AUC,0.3680555555555556,0.3680555555555556,0.0,3% relative,lower,0.37909722222222225,True,publication or release
 ia-crime-moreno,TAD-AUC,normalized AUC,0.01043156621912837,0.01043156621912837,0.0,3% relative,lower,0.010744513205702222,True,publication or release
-librec-filmtrust-trust-seed0,SPR-reinsertion-cost,vertex cuts,82,82,0,no excess,lower,82,True,author code (one stage)
-librec-filmtrust-trust-seed1,SPR-reinsertion-cost,vertex cuts,82,82,0,no excess,lower,82,True,author code (one stage)
-librec-filmtrust-trust-seed2,SPR-reinsertion-cost,vertex cuts,81,81,0,no excess,lower,81,True,author code (one stage)
-librec-filmtrust-trust-seed40233139,SPR-reinsertion-cost,vertex cuts,81,83,-2,no excess,lower,83,True,author code (one stage)
-maayan-figeys-seed0,SPR-reinsertion-cost,vertex cuts,156,157,-1,no excess,lower,157,True,author code (one stage)
-maayan-figeys-seed1,SPR-reinsertion-cost,vertex cuts,156,157,-1,no excess,lower,157,True,author code (one stage)
-maayan-figeys-seed2,SPR-reinsertion-cost,vertex cuts,160,160,0,no excess,lower,160,True,author code (one stage)
-maayan-figeys-seed40233139,SPR-reinsertion-cost,vertex cuts,156,157,-1,no excess,lower,157,True,author code (one stage)
+librec-filmtrust-trust-seed0,SPR-reinsertion-cost,vertex cuts,85,85,0,no excess,lower,85,True,author code (one stage)
+librec-filmtrust-trust-seed1,SPR-reinsertion-cost,vertex cuts,80,80,0,no excess,lower,80,True,author code (one stage)
+librec-filmtrust-trust-seed2,SPR-reinsertion-cost,vertex cuts,83,83,0,no excess,lower,83,True,author code (one stage)
+librec-filmtrust-trust-seed40233139,SPR-reinsertion-cost,vertex cuts,85,85,0,no excess,lower,85,True,author code (one stage)
+maayan-figeys-seed0,SPR-reinsertion-cost,vertex cuts,158,158,0,no excess,lower,158,True,author code (one stage)
+maayan-figeys-seed1,SPR-reinsertion-cost,vertex cuts,158,158,0,no excess,lower,158,True,author code (one stage)
+maayan-figeys-seed2,SPR-reinsertion-cost,vertex cuts,161,161,0,no excess,lower,161,True,author code (one stage)
+maayan-figeys-seed40233139,SPR-reinsertion-cost,vertex cuts,158,158,0,no excess,lower,158,True,author code (one stage)
