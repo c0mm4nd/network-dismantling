@@ -121,8 +121,6 @@ html_theme = "sphinx_rtd_theme"
 # documentation.
 #
 html_theme_options = {
-    "analytics_id": "G-XXXXXXXXXX",  #  Provided by Google in your dashboard
-    "analytics_anonymize_ip": False,
     "logo_only": False,
     "display_version": True,
     "prev_next_buttons_location": "bottom",
@@ -213,9 +211,11 @@ html_static_path = ["_static"]
 
 
 def skip_submodules(app, what, name, obj, skip, options):
-    if what == "module":
-        skip = True
-    return skip
+    # Document the two re-exported bases once under evaluators.
+    return skip or what == "module" or name in {
+        "network_dismantling.EvaluationMetric",
+        "network_dismantling.EvaluationStrategy",
+    }
 
 
 def setup(sphinx):

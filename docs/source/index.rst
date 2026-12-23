@@ -1,14 +1,58 @@
-.. network-dismantling documentation master file, created by
-   sphinx-quickstart on Wed Jul 10 00:15:54 2024.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
+Network Dismantling
+===================
 
-network-dismantling's documentation!
-===============================================
+Network Dismantling combines a selector, a removal operator and an optional
+evaluator. The selector chooses nodes or edges, the operator removes them
+from a copy of the graph, and the evaluator measures how the graph changed.
+
+Installation
+------------
+
+The examples use version 0.1.0 or later and require Python 3.10 or newer.
+Install the package from `PyPI <https://pypi.org/project/network-dismantling/>`_
+in a virtual environment.
+
+.. code-block:: console
+
+   $ python -m pip install "network-dismantling>=0.1.0"
+
+Remove a node
+-------------
+
+A star graph has one central node and four leaves. Removing the highest-degree
+node leaves four isolated nodes. The original graph keeps all five nodes.
+
+.. doctest::
+
+   >>> import networkx as nx
+   >>> from network_dismantling import NetworkDismantler
+   >>> from network_dismantling.node_selectors import Degree
+   >>> from network_dismantling.operators import NodeRemovalOperator
+   >>> graph = nx.star_graph(4)
+   >>> model = NetworkDismantler(Degree(), NodeRemovalOperator())
+   >>> residual, removed = model.dismantle(graph, num_elements=1)
+   >>> removed
+   [0]
+   >>> len(graph), len(residual), nx.number_connected_components(residual)
+   (5, 4, 4)
+
+Choose a method
+---------------
+
+* Browse the `algorithm catalog <https://github.com/c0mm4nd/network-dismantling#algorithm-catalog>`_
+  for node, edge, spatial and directed selectors.
+* For offline inference, the package includes a pretrained MIND policy
+  and six locally trained SHEAR checkpoints. The
+  `method guide <https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md>`_
+  explains when you need external weights.
+* To run the `14 tutorials <https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md>`_
+  or reproduce the `published comparisons <https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#running-the-checks>`_,
+  use a Git checkout. The PyPI distributions omit those scripts and datasets.
 
 .. toctree::
-   :maxdepth: 4
+   :maxdepth: 2
 
+   references/index
 
 Indices and tables
 ==================
