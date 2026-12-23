@@ -1,16 +1,18 @@
-
 import networkx as nx
 from typing import List, Tuple
 from openai import OpenAI
 import os
 import json
+import warnings
 
 from ..selector import ElementSelector
+
 
 class LLMEdgeSelector(ElementSelector):
     """
     Selects edges using a Large Language Model (LLM) from OpenAI.
     """
+
     def __init__(self, api_key: str | None = None, model: str = "gpt-4-turbo"):
         """
         Initializes the LLMEdgeSelector.
@@ -20,7 +22,9 @@ class LLMEdgeSelector(ElementSelector):
         """
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         if not self.api_key:
-            raise ValueError("OpenAI API key not provided. Please set the OPENAI_API_KEY environment variable or pass it as an argument.")
+            raise ValueError(
+                "OpenAI API key not provided. Please set the OPENAI_API_KEY environment variable or pass it as an argument."
+            )
         self.client = OpenAI(api_key=self.api_key)
         self.model = model
 
@@ -30,7 +34,7 @@ class LLMEdgeSelector(ElementSelector):
         """
         nodes = list(G.nodes())
         edges = list(G.edges())
-        return f"The network has {len(nodes)} nodes and {len(edges)} edges.\nNodes: {nodes}\nEdges: {edges}"
+        return f"The network has {G.number_of_nodes()} nodes and {G.number_of_edges()} edges.\nNodes: {nodes}\nEdges: {edges}"
 
     def select(self, G: nx.Graph, num_elements: int) -> List[Tuple[int, int]]:
         """
@@ -40,39 +44,44 @@ class LLMEdgeSelector(ElementSelector):
         :param num_elements: The number of edges to select.
         :return: A list of edges (tuples) to be removed.
         """
-        graph_representation = self._format_graph(G)
-        
-        prompt = f"""
-        You are an expert in network science. Your task is to identify the most critical edges in a network for the purpose of dismantling it. 
-        Dismantling a network means removing a set of edges to break it into the largest number of disconnected components or to maximize the path lengths between nodes.
-        
-        Here is the network structure:
-        {graph_representation}
-
-        Please identify the {num_elements} most critical edges to remove. 
-        Return your answer as a JSON array of edge lists. For example: [[1, 2], [3, 4]]
-        """
-
+        budget = min(num_elements, G.number_of_edges())
+        if budget <= 0:
+            return []
+        prompt = (
+            f"Select {budget} distinct edges to maximize the number of connected "
+            "components or increase path lengths after removal. Return a JSON "
+            'object of the form {"edges": [[1, 2], [3, 4]]}.\n' + self._format_graph(G)
+        )
         response = self.client.chat.completions.create(
             model=self.model,
-            messages=[
-                {"role": "system", "content": "You are a network science expert."},
-                {"role": "user", "content": prompt}
-            ],
-            response_format={"type": "json_object"}
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
         )
-
+        content = response.choices[0].message.content
         try:
-            content = response.choices[0].message.content
-            if content is None:
-                raise ValueError("LLM response content is None")
-            selected_edges_list = json.loads(content)
-            if isinstance(selected_edges_list, list) and all(isinstance(e, list) and len(e) == 2 for e in selected_edges_list):
-                selected_edges = [tuple(e) for e in selected_edges_list]
-                return selected_edges[:num_elements]
-            else:
-                raise ValueError("LLM did not return a valid list of edges.")
-        except (json.JSONDecodeError, ValueError) as e:
-            print(f"Error parsing LLM response: {e}")
-            # Fallback to a simple heuristic if LLM fails
-            return list(nx.edge_betweenness_centrality(G).keys())[:num_elements]
+            data = json.loads(content or "")
+            pairs = data.get("edges") if isinstance(data, dict) else None
+            if isinstance(pairs, list) and len(pairs) >= budget:
+                edges = []
+                seen = set()
+                for pair in pairs[:budget]:
+                    if not isinstance(pair, list) or len(pair) != 2:
+                        break
+                    edge = tuple(pair)
+                    key = edge if G.is_directed() else frozenset(edge)
+                    if key in seen or not G.has_edge(*edge):
+                        break
+                    seen.add(key)
+                    edges.append(edge)
+                else:
+                    return edges
+        except (ValueError, TypeError):
+            pass
+
+        warnings.warn(
+            "Invalid edge selection. Using edge betweenness ranking.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        scores = nx.edge_betweenness_centrality(G)
+        return sorted(scores, key=scores.get, reverse=True)[:budget]
