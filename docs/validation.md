@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 29 | 211/215 |
+| Numerical targets from tables or released results | 29 | 207/215 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -33,7 +33,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [Seven rankings](../benchmarks/results/tas.csv) on FilmTrust and Figeys | Fraction of vertices removed to reach a 1% largest component | 2 percentage points | 14/14 |
 | [TAD full curves](../benchmarks/results/tad_curves.csv) | Normalized GSCC area across every removal budget | 3% relative | 15/15 |
 | [TAD](../benchmarks/results/tad.csv) on 14 directed graphs | Largest strongly connected component divided by original size | 2 percentage points | 55/56 |
-| [EI and GDM](../benchmarks/results/baselines.csv) on the eight loop-free graphs | AUC divided by MIND AUC, using the best GDM model per graph | 3% relative | 16/16 |
+| [EI and GDM](../benchmarks/results/baselines.csv) on the eight loop-free graphs | AUC divided by MIND AUC, using one fixed GDM checkpoint | 3% relative | 12/16 |
 | [CoreHD and CI4](../benchmarks/results/corehd.csv) on Grid | Fraction removed to decycle or reach a 1% largest component | 2 percentage points | 3/3 |
 | [MinSum](../benchmarks/results/minsum.csv) on Grid | Fraction removed for the same 1% target | 2 percentage points | 1/1 |
 | [CEP](../benchmarks/results/cep.csv) on Grid | Edge fraction and robustness | 0.02 absolute | 2/2 |
@@ -78,9 +78,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [MultiscaleEntanglementCentrality](../benchmarks/multiscale.py) | ARI at six prefixes and each scale, static and adaptive | 1e-9 absolute | 36/36 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **478/489** meet the selected targets, including **428/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **474/489** meet the selected targets, including **424/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**48 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
+**47 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
 
 The [supplementary diagnostics](../benchmarks/results/variants.csv) include local postprocessing, changed budgets and different graph populations. They are excluded from coverage. The diagnostics command checks file reproducibility only. The main check reports every missed target even if a diagnostic run reaches it.
 
@@ -127,9 +127,9 @@ The [benchmark-only refinement](../benchmarks/mind_refined.py) divides the actor
 
 [Tian et al., Table 5](https://arxiv.org/abs/2508.00706) also provides EI and GDM baselines. On the eight loop-free graphs, the public `AdaptiveDegree` selector agrees with the independent implementation used above. We count those ratios only once. `ExplosiveImmunization(strategy="reverse")` uses up to 1,000 candidates, seed 0 and a switch at √N. Its AUC ratio is within tolerance on London and lower on the other seven graphs. For example, Figeys gives 97.41 versus 160.5. This unresolved difference could reflect the ordering protocol or implementation.
 
-The [GDM grid](../benchmarks/grid.py) evaluates all 70 [pinned checkpoints](../benchmarks/weights.sha256) in the [published model directory](https://github.com/hallofstairs/network-dismantling/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/GDM/out/models_newpg/synth_train_NEW/t_0.18/GAT_Model). Attention normalizes over outgoing arcs. Static scores are restricted to the current largest component. The check takes the lowest AUC for each graph from [560 measurements](../benchmarks/results/grid.csv), with 8/8 meeting the one-sided limit. London gives 95.26 versus 105.4. **This uses the evaluation graphs for model selection.** The same fixed four-layer checkpoint on every graph gives 3/8. The comparison concerns inference and excludes retraining.
+The [GDM grid](../benchmarks/grid.py) evaluates all 70 [pinned checkpoints](../benchmarks/weights.sha256) in the [published model directory](https://github.com/hallofstairs/network-dismantling/tree/e5b351dfd9a0fcc1baf75125298a5ac1d178c1a8/network_dismantling/GDM/out/models_newpg/synth_train_NEW/t_0.18/GAT_Model). The comparison fixes the [four-layer checkpoint](../network_dismantling/node_selectors/grassia.py) before evaluation. The default checkpoint loader follows the authors’ target-to-source attention convention. The [fixed-checkpoint test](../tests/test_grassia.py) compares node scores and complete removal orders with the released GAT on all eight graphs. Static scores are restricted to the current largest component. This tests inference only.
 
-The [second grid](../benchmarks/results/grid_release.csv) uses the authors’ attention direction via `GDM(checkpoint=path, release_flow=True)`. With the same per-graph model selection, all eight stay within tolerance. The [fixed-checkpoint test](../tests/test_grassia.py) compares node scores and complete orders to the released GAT under the same largest-component rule on all eight networks. Seven best AUCs improve, including FilmTrust from 24.079 to 22.079. London increases from 13.601 to 14.853. We retain the existing default and exclude this supplementary run from the main counts.
+With a single set of weights, four of eight GDM ratios meet the Table 5 limit. C. elegans, London, FilmTrust and Figeys miss. The [full grid](../benchmarks/results/grid_release.csv) and [legacy attention comparison](../benchmarks/results/grid.csv) are sensitivity checks. Taking a separate minimum over the 70 checkpoints for each evaluation graph would reach 8/8 and would use the test outcomes for model selection. We exclude these minima.
 
 Download the fixed weights once from the repository root with the following code.
 

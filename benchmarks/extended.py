@@ -22,7 +22,7 @@ def value(row, field, upper=float("inf")):
 
 def compare_grid(root, read, auc):
     models = grid.manifest()
-    scores = read(root / "grid.csv", ["graph", "sha256"])
+    scores = read(root / "grid_release.csv", ["graph", "sha256"])
     fixed = read(root / "baselines.csv", ["graph", "method"])
     targets = baselines.TARGETS
     expect(scores, ((name, k) for name in targets for k in models))
@@ -51,7 +51,7 @@ def compare_grid(root, read, auc):
             if method == "GDM":
                 if not isclose(measured, by_model[DIGEST]):
                     raise ValueError(f"Fixed checkpoint disagrees with grid on {name}")
-                measured = min(by_model.values())
+                # Never choose the checkpoint on the evaluation graph.
             ratio = 100 * measured / denominator
             yield name, method + "/MIND", ratio, ref
 

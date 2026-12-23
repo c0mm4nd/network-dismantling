@@ -57,7 +57,7 @@ def test_tad_rejects_altered_reference(recordings):
         "spr_replay",
         "wu_amh",
         "corehd",
-        "grid",
+        "grid_release",
         "baselines",
         "minsum",
         "geometry",
@@ -102,7 +102,7 @@ def test_all_recorded_runs_are_required(recordings, file):
 
 
 def test_reject_nonfinite_grid_result(recordings):
-    path = recordings / "grid.csv"
+    path = recordings / "grid_release.csv"
     lines = path.read_text().splitlines()
     lines[1] = lines[1].rsplit(",", 1)[0] + ",nan"
     path.write_text("\n".join(lines))
@@ -110,10 +110,10 @@ def test_reject_nonfinite_grid_result(recordings):
         list(check.compare(recordings))
 
 
-def test_verify_all_grid_models_before_picking_minimum(recordings):
+def test_fixed_gdm_checkpoint_matches_release_grid(recordings):
     from network_dismantling.node_selectors.grassia import DIGEST
 
-    path = recordings / "grid.csv"
+    path = recordings / "grid_release.csv"
     lines = path.read_text().splitlines()
     index = next(i for i, line in enumerate(lines) if DIGEST in line)
     lines[index] = lines[index].rsplit(",", 1)[0] + ",9999"
@@ -256,9 +256,29 @@ def test_finder_uses_one_released_policy_even_when_local_auc_is_lower(recordings
     from benchmarks.check import read
 
     mind = read(recordings / "mind.csv", ["graph"])
-    actual = {g: value for g, m, value, _ in check.measurements(recordings) if m == "FINDER/MIND"}
+    actual = {
+        g: value
+        for g, m, value, _ in check.measurements(recordings)
+        if m == "FINDER/MIND"
+    }
     expected = {
         g: 100 * area / float(mind[g,]["mind_auc"])
         for g, area in finder_nd.scores(recordings, read, expect)
     }
     assert actual == pytest.approx(expected)
+
+
+def test_gdm_ignores_better_scores_from_other_checkpoints(recordings):
+    from benchmarks.extended import compare_grid
+    from benchmarks.check import read
+    from network_dismantling.node_selectors.grassia import DIGEST
+
+    auc = read(recordings / "mind.csv", ["graph"])
+    expected = list(compare_grid(recordings, read, auc))
+    path = recordings / "grid_release.csv"
+    lines = path.read_text().splitlines()
+    for i, line in enumerate(lines[1:], 1):
+        if DIGEST not in line:
+            lines[i] = line.rsplit(",", 1)[0] + ",0.00001"
+    path.write_text("\n".join(lines))
+    assert list(compare_grid(recordings, read, auc)) == expected

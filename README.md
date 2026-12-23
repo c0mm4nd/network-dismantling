@@ -82,7 +82,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 #### Deep Learning
 - **MIND** runs the pretrained policy offline. Use `MIND(target_fraction=0.1)` for the paper’s stopping rule.
 - **DCRSSelector** (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](docs/methods.md#nirm).
-- **GDM** (2021) ranks nodes with graph attention. **CoreGDM** (2023) focuses on the residual 2-core. With [published weights](docs/validation.md#gdm-and-explosive-immunization), use `GDM(checkpoint=path, release_flow=True)` or `CoreGDM(checkpoint=path)` for the authors’ attention direction.
+- **GDM** (2021) ranks nodes with graph attention. **CoreGDM** (2023) focuses on the residual 2-core. With [published weights](docs/validation.md#gdm-and-explosive-immunization), use `GDM(checkpoint=path)` or `CoreGDM(checkpoint=path)` for the authors’ attention direction.
 - **FINDER** supports the authors’ 78,000-step checkpoint and a local feature-based DQN. See [benchmark results](docs/validation.md#finder).
 - **GASC_BA** trains on synthetic Barabási–Albert graphs.
 - **GASC_CM** trains on configuration models tailored to the input graph.

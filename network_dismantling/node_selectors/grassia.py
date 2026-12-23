@@ -73,7 +73,7 @@ class GrassiaGAT(nn.Module):
             dim = width
 
     @classmethod
-    def load(cls, checkpoint, *, digest=DIGEST, release_flow=False):
+    def load(cls, checkpoint, *, digest=DIGEST, release_flow=True):
         from io import BytesIO
 
         payload = Path(checkpoint).read_bytes()

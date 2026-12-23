@@ -105,7 +105,8 @@ def test_release_flow_fixed_checkpoint():
     root = Path(__file__).parents[1] / "benchmarks/results"
     rows = read(root / "grid_release.csv", ["graph", "sha256"])
     weights = baselines.checkpoint(Path(cache))
-    model = GDM(checkpoint=weights, release_flow=True)
+    model = GDM(checkpoint=weights)
+    assert model.model.release_flow
     reference, _ = core_gdm.release(Path(cache) / "coregdm", weights)
     for name in baselines.TARGETS:
         g = baselines.graph(name)

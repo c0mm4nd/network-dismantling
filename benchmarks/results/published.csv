@@ -102,21 +102,21 @@ opsahl-powergrid,MinSum,vertex fraction,0.0649666059502125,0.074,-0.009033394,0.
 opsahl-powergrid,CEP-fraction,edge fraction,0.10994843797391568,0.103,0.006948438,0.02,lower,0.123,True,publication or release
 opsahl-powergrid,CEP-robustness,robustness,0.01926868071450578,0.022,-0.0027313193,0.02,lower,0.041999999999999996,True,publication or release
 foodweb-baydry,ExplosiveImmunization/MIND,relative AUC (MIND=100),103.7801283162823,113.8,-10.0198716837,3% relative,lower,117.214,True,publication or release
-foodweb-baydry,GDM/MIND,relative AUC (MIND=100),111.02826426218138,110.6,0.4282642622,3% relative,lower,113.91799999999999,True,publication or release
+foodweb-baydry,GDM/MIND,relative AUC (MIND=100),113.05126871279116,110.6,2.4512687128,3% relative,lower,113.91799999999999,True,publication or release
 foodweb-baywet,ExplosiveImmunization/MIND,relative AUC (MIND=100),103.4034438922917,112.0,-8.5965561077,3% relative,lower,115.36,True,publication or release
-foodweb-baywet,GDM/MIND,relative AUC (MIND=100),108.19369004969374,107.8,0.3936900497,3% relative,lower,111.034,True,publication or release
+foodweb-baywet,GDM/MIND,relative AUC (MIND=100),110.71304749797758,107.8,2.913047498,3% relative,lower,111.034,True,publication or release
 dimacs10-celegansneural,ExplosiveImmunization/MIND,relative AUC (MIND=100),105.90571569705374,120.3,-14.3942843029,3% relative,lower,123.909,True,publication or release
-dimacs10-celegansneural,GDM/MIND,relative AUC (MIND=100),116.43282821039887,113.8,2.6328282104,3% relative,lower,117.214,True,publication or release
+dimacs10-celegansneural,GDM/MIND,relative AUC (MIND=100),122.23178290867955,113.8,8.4317829087,3% relative,lower,117.214,False,publication or release
 london_transport_multiplex_aggr,ExplosiveImmunization/MIND,relative AUC (MIND=100),109.35448664209675,112.0,-2.6455133579,3% relative,lower,115.36,True,publication or release
-london_transport_multiplex_aggr,GDM/MIND,relative AUC (MIND=100),95.2594865630091,105.4,-10.140513437,3% relative,lower,108.56200000000001,True,publication or release
+london_transport_multiplex_aggr,GDM/MIND,relative AUC (MIND=100),121.7886461776941,105.4,16.3886461777,3% relative,lower,108.56200000000001,False,publication or release
 librec-filmtrust-trust,ExplosiveImmunization/MIND,relative AUC (MIND=100),97.99882178624347,117.8,-19.8011782138,3% relative,lower,121.334,True,publication or release
-librec-filmtrust-trust,GDM/MIND,relative AUC (MIND=100),112.70864201938699,109.8,2.9086420194,3% relative,lower,113.094,True,publication or release
+librec-filmtrust-trust,GDM/MIND,relative AUC (MIND=100),121.50284734991165,109.8,11.7028473499,3% relative,lower,113.094,False,publication or release
 maayan-figeys,ExplosiveImmunization/MIND,relative AUC (MIND=100),97.40887257938226,160.5,-63.0911274206,3% relative,lower,165.315,True,publication or release
-maayan-figeys,GDM/MIND,relative AUC (MIND=100),103.76663900802879,103.0,0.766639008,3% relative,lower,106.09,True,publication or release
+maayan-figeys,GDM/MIND,relative AUC (MIND=100),109.88675540804283,103.0,6.886755408,3% relative,lower,106.09,False,publication or release
 dimacs10-polblogs,ExplosiveImmunization/MIND,relative AUC (MIND=100),97.32444453633615,126.2,-28.8755554637,3% relative,lower,129.98600000000002,True,publication or release
-dimacs10-polblogs,GDM/MIND,relative AUC (MIND=100),110.23908779130024,109.3,0.9390877913,3% relative,lower,112.579,True,publication or release
+dimacs10-polblogs,GDM/MIND,relative AUC (MIND=100),110.86814376797813,109.3,1.568143768,3% relative,lower,112.579,True,publication or release
 opsahl-ucsocial,ExplosiveImmunization/MIND,relative AUC (MIND=100),95.48544987451864,127.8,-32.3145501255,3% relative,lower,131.63400000000001,True,publication or release
-opsahl-ucsocial,GDM/MIND,relative AUC (MIND=100),107.93856807422986,107.8,0.1385680742,3% relative,lower,111.034,True,publication or release
+opsahl-ucsocial,GDM/MIND,relative AUC (MIND=100),110.63892524341418,107.8,2.8389252434,3% relative,lower,111.034,True,publication or release
 Karate,"DistanceCriticalNodes(3,5)",pairs,41,41,0,exact,exact,41,True,publication or release
 Karate,"DistanceCriticalNodes(3,10)",pairs,6,6,0,exact,exact,6,True,publication or release
 Karate,"DistanceCriticalNodes(3,15)",pairs,0,0,0,exact,exact,0,True,publication or release
