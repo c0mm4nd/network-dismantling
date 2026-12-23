@@ -95,7 +95,7 @@ def example_gnd_with_costs():
     print(f"Removed nodes: {removed}")
     print(f"Average degree of removed: {avg_degree:.1f}")
     print(f"Network average degree: {total_avg_degree:.1f}")
-    print(f"✓ Successfully prefers low-cost (low-degree) nodes")
+    print("✓ Successfully prefers low-cost (low-degree) nodes")
 
 
 if __name__ == "__main__":

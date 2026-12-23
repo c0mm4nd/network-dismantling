@@ -43,7 +43,7 @@ class TestGND:
         original_lcc = len(max(nx.connected_components(self.karate), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nGND on Karate Club:")
+        print("\nGND on Karate Club:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
@@ -74,7 +74,7 @@ class TestGND:
                 'num_removed': len(removed_nodes)
             }
 
-        print(f"\n" + "="*60)
+        print("\n" + "="*60)
         print("GND vs GNDR (with reinsertion)")
         print("="*60)
         for name, result in results.items():
@@ -118,7 +118,7 @@ class TestGND:
                 'reduction_pct': reduction
             }
 
-        print(f"\n" + "="*60)
+        print("\n" + "="*60)
         print("Node Cost Weighting Effect")
         print("="*60)
         for name, result in results.items():
@@ -145,7 +145,7 @@ class TestGND:
         # Check that removal creates multiple components
         num_components = nx.number_connected_components(dismantled_graph)
 
-        print(f"\nSpectral Bisection on Karate Club:")
+        print("\nSpectral Bisection on Karate Club:")
         print(f"  Removed nodes: {removed_nodes}")
         print(f"  Number of components: {num_components}")
 
@@ -219,7 +219,7 @@ class TestGND:
         bridge_nodes = {0, 10}
         removed_bridge = len(bridge_nodes.intersection(set(removed_nodes)))
 
-        print(f"\nWeighted Vertex Cover (Bridge Graph):")
+        print("\nWeighted Vertex Cover (Bridge Graph):")
         print(f"  Removed nodes: {removed_nodes}")
         print(f"  Bridge nodes removed: {removed_bridge}")
         print(f"  Components: {nx.number_connected_components(dismantled_graph)}")
