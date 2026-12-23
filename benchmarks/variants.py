@@ -6,7 +6,7 @@ from pathlib import Path
 from statistics import median
 import sys
 
-from network_dismantling.edge_selectors import BPDH
+from .forest_diagnostic import refine_forest_cut
 
 from . import email_cores, finder_nd, schneider, tas
 from . import acquaintance_full, girvan, tad_refined, shear_splits, wu_refinement
@@ -36,7 +36,7 @@ def alternatives(root, cache):
     rows = read(root / "email_cores.csv", ["method"])
     for method in ("BPDH", "BPDH_Accurate"):
         cuts = [tuple(map(int, e.split("-"))) for e in rows[method,]["cuts"].split()]
-        refined = BPDH.refine_forest_cut(g, cuts, max_component=11)
+        refined = refine_forest_cut(g, cuts, max_component=11)
         yield "Email-LCC11", method + "-edges", "restore redundant edges", len(
             refined
         ) / g.size()

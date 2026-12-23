@@ -4,6 +4,7 @@ Test suite for BPDH (Belief Propagation-guided Higher-order Dismantling) algorit
 Tests edge-based dismantling that targets higher-order structures (k-cores, cliques).
 """
 
+from benchmarks.forest_diagnostic import refine_forest_cut
 import random
 
 import pytest
@@ -344,10 +345,10 @@ def test_connectivity_stage_after_cycle_removal():
 def test_refinement_keeps_only_necessary_cuts():
     g = nx.barbell_graph(5, 1)
     order = list(g.edges)
-    cuts = BPDH.refine_forest_cut(g, order, 4)
+    cuts = refine_forest_cut(g, order, 4)
     assert 0 < len(cuts) < len(order)
     assert cuts == [e for e in order if e in cuts]
-    assert cuts == BPDH.refine_forest_cut(g, cuts, 4)
+    assert cuts == refine_forest_cut(g, cuts, 4)
     h = g.copy()
     h.remove_edges_from(cuts)
     assert nx.is_forest(h)
@@ -360,8 +361,8 @@ def test_refinement_keeps_only_necessary_cuts():
 
 def test_refinement_rejects_infeasible_or_repeated_cuts():
     with pytest.raises(ValueError, match="forest"):
-        BPDH.refine_forest_cut(nx.cycle_graph(4), [], 4)
+        refine_forest_cut(nx.cycle_graph(4), [], 4)
     with pytest.raises(ValueError, match="bound"):
-        BPDH.refine_forest_cut(nx.path_graph(4), [], 3)
+        refine_forest_cut(nx.path_graph(4), [], 3)
     with pytest.raises(ValueError, match="repeated"):
-        BPDH.refine_forest_cut(nx.path_graph(4), [(0, 1), (1, 0)], 4)
+        refine_forest_cut(nx.path_graph(4), [(0, 1), (1, 0)], 4)

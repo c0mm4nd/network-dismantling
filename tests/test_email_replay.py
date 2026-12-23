@@ -1,6 +1,7 @@
 """Check the forest transition and final component sizes on the original input."""
 
 from pathlib import Path
+from benchmarks.forest_diagnostic import refine_forest_cut
 import os
 import networkx as nx
 import pytest
@@ -18,7 +19,7 @@ def test_email_cut_prefixes(method):
     path = Path(__file__).parents[1] / "benchmarks/results/email_cores.csv"
     row = read(path, ["method"])[method,]
     cuts = [tuple(map(int, pair.split("-"))) for pair in row["cuts"].split()]
-    refined = BPDH.refine_forest_cut(g, cuts, 11)
+    refined = refine_forest_cut(g, cuts, 11)
     assert len(refined) <= {"BPDH": 4447, "BPDH_Accurate": 4458}[method]
     h = g.copy()
     h.remove_edges_from(refined)
