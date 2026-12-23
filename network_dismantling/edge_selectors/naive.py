@@ -4,7 +4,13 @@ import networkx as nx
 from typing import List, Tuple, Any
 
 from network_dismantling.edge_selectors.edge_selector import EdgeSelector
-from network_dismantling.utils.common import ensure_graph_attributes, get_edges, get_path_length
+from network_dismantling.utils.common import (
+    prepare_path_graph,
+    validate_desired_path,
+    shortest_alternative,
+    get_edges,
+    get_path_length,
+)
 
 
 class NaiveEdgeCutSelector(EdgeSelector):
@@ -33,12 +39,7 @@ class NaiveEdgeCutSelector(EdgeSelector):
         self.desired_path = desired_path
         self.verbose = verbose
 
-        # Validate desired path
-        if not (desired_path[0] == source and desired_path[-1] == target):
-            raise ValueError("Desired path must start at source and end at target")
-
-        if len(desired_path) != len(np.unique(desired_path)):
-            raise ValueError("Desired path cannot contain cycles")
+        validate_desired_path(source, target, desired_path)
 
     def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
         """
@@ -51,21 +52,8 @@ class NaiveEdgeCutSelector(EdgeSelector):
         Returns:
             List of selected edges to cut
         """
-        # Ensure graph has required attributes
-        G = ensure_graph_attributes(G)
-
-        # Validate that desired path exists in graph
-        path_edges = get_edges(self.desired_path, directed=False)
-        for edge in path_edges:
-            if not (G.has_edge(*edge) or G.has_edge(edge[1], edge[0])):
-                raise ValueError(f"Edge {edge} from desired path not found in graph")
-
+        G = prepare_path_graph(G, self.desired_path)
         return self._naive_edge_cut(G)[:num_edges] if num_edges > 0 else []
-
-    def _normalize_edge(self, edge: Tuple[Any, Any]) -> Tuple[Any, Any]:
-        """Normalize edge representation for undirected graphs."""
-        u, v = edge
-        return (u, v) if u < v else (v, u)
 
     def _naive_edge_cut(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
         """
@@ -81,13 +69,7 @@ class NaiveEdgeCutSelector(EdgeSelector):
         graph = G.copy()
         edges_removed = []
 
-        # Get normalized edges along desired path
-        desired_edges = set()
-        for i in range(len(self.desired_path) - 1):
-            edge = self._normalize_edge(
-                (self.desired_path[i], self.desired_path[i + 1])
-            )
-            desired_edges.add(edge)
+        desired_edges = set(get_edges(self.desired_path))
 
         # Calculate desired path length
         desired_path_length = get_path_length(graph, [self.desired_path])[0]
@@ -98,11 +80,9 @@ class NaiveEdgeCutSelector(EdgeSelector):
         while iteration < max_iterations:
             iteration += 1
 
-            # A tie still violates the unique-shortest-path condition.
-            paths = nx.shortest_simple_paths(
-                graph, self.source, self.target, weight="weight"
+            path = shortest_alternative(
+                graph, self.source, self.target, self.desired_path
             )
-            path = next((p for p in paths if p != self.desired_path), None)
             if path is None:
                 break
 
@@ -119,9 +99,7 @@ class NaiveEdgeCutSelector(EdgeSelector):
             min_cost_edge = None
             min_cost = np.inf
 
-            for i in range(len(path) - 1):
-                edge = self._normalize_edge((path[i], path[i + 1]))
-
+            for edge in get_edges(path):
                 if edge not in desired_edges:
                     # Get edge cost
                     if graph.has_edge(edge[0], edge[1]):
