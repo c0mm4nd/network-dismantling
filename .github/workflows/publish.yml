@@ -105,9 +105,30 @@ jobs:
       - name: Check recorded literature targets and reviewed gaps
         run: python -m benchmarks.check --literature
 
+  shear-training:
+    if: github.event_name != 'pull_request'
+    runs-on: macos-15
+    env:
+      ND_RETRAIN_SHEAR: "1"
+      PYTHONHASHSEED: "0"
+      VECLIB_MAXIMUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check fresh ten-episode SHEAR training against the original budgets
+        run: |
+          python -m pip install . pytest torch==2.7.1 torch-geometric==2.6.1 networkx==3.3 scipy==1.16.0
+          python -m pytest -q tests/test_optima.py 'tests/test_coverage_report.py::test_live_small_graph_quality[SHEARSelector]'
+
   publish:
     if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'c0mm4nd/network-dismantling'
-    needs: [test, quality]
+    needs: [test, quality, shear-training]
     runs-on: ubuntu-latest
     environment:
       name: pypi

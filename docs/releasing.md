@@ -2,7 +2,7 @@
 
 The [Publish to PyPI workflow](https://github.com/c0mm4nd/network-dismantling/actions/workflows/publish.yml) builds a source distribution and builds its wheel from that archive. It tests the installed wheel on Python 3.10, 3.11, 3.12 and 3.13 with CPU PyTorch. Only the publish job can request a GitHub OIDC token.
 
-Pull requests and manual runs exercise the same build and tests without uploading to PyPI. The Python 3.12 quality job builds the HTML API guide, executes the documentation examples, checks the README, runs the offline tests and verifies the recorded literature comparisons. It also runs all 57 small-graph objectives using the pinned GDM and NIRM checkpoints. The broader [dataset replays](validation.md#running-the-checks) remain separate.
+Pull requests and manual runs build and test the package without uploading to PyPI. Manual and release runs also repeat the [short SHEAR training](validation.md#shear-training-and-replay) on macOS. The Python 3.12 quality job builds the HTML API guide, executes the documentation examples, checks the README, runs the offline tests and verifies the recorded literature comparisons. It also runs all 57 small-graph objectives using the pinned GDM and NIRM checkpoints. The broader [dataset replays](validation.md#running-the-checks) remain separate.
 
 ## One-time setup
 
@@ -26,6 +26,6 @@ Before linking to the hosted guide, confirm that the [Read the Docs project](htt
 ## Release checklist
 
 1. Choose a version that has never been uploaded to [PyPI](https://pypi.org/project/network-dismantling/#history). Update `project.version` in `pyproject.toml`, `__version__` in `network_dismantling/__init__.py`, both version strings in `docs/source/conf.py`, and the version in `CITATION.cff` and the README citation. Update `CHANGELOG.md`. Run `uv lock` and commit the changes.
-2. On GitHub, select **Actions → Publish to PyPI → Run workflow** on the intended ref. Confirm all four wheel tests and the quality job pass. Inspect `distributions` and open `index.html` in the extracted `api-docs` artifact. Manual runs never publish.
+2. On GitHub, select **Actions → Publish to PyPI → Run workflow** on the intended ref. Confirm all four wheel tests, the quality job and the SHEAR training job pass. Inspect `distributions` and open `index.html` in the extracted `api-docs` artifact. Manual runs never publish.
 3. [Create a GitHub Release](https://github.com/c0mm4nd/network-dismantling/releases/new) at the reviewed commit. Use a tag of the form `vX.Y.Z` matching the package version, for example `v0.1.0`. Publishing a stable release triggers a fresh build and uploads those tested artifacts. Pushing a tag alone, saving a draft or publishing a prerelease does not upload to PyPI.
 4. Confirm both files appear on PyPI and install the exact version in a clean virtual environment. If an upload fails, check the files already on PyPI before retrying. Published filenames cannot be reused.

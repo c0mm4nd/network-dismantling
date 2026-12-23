@@ -32,7 +32,9 @@ def test_live_small_graph_quality(name):
             nirm = coverage.nirm_checkpoint(Path(cache))
         else:
             weights = coverage.checkpoint(Path(cache))
-    observed = coverage.run(SELECTORS[name], weights, nirm)
+    observed = coverage.run(
+        SELECTORS[name], weights, nirm, replay_shear=os.getenv("ND_RETRAIN_SHEAR") != "1"
+    )
     coverage.check_result(name, TABLE[name,], observed)
 
 

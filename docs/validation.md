@@ -326,9 +326,22 @@ The [regression check](../benchmarks/regression.py) compares fresh results with 
 
 ## Small-graph audit
 
-The [runner](../benchmarks/coverage.py) measures one objective for every public selector. Each [row](../benchmarks/results/coverage.csv) includes the graph, objective, fixed action count where applicable, achieved value, minimum and gap. Variable-size sets are measured by the number of cuts. For example, an independent search checks every pair of Karate Club vertices. Other objectives include residual cores, strong pairs, spectral radius, mutually connected subsets and feasible spatial cells. Forest and tile cases use exact counting bounds. The CLI checks each result against the recorded minimum and achieved value. Offline pytest reruns 54 cases including short training for GASC, FINDER and SHEAR. Setting `ND_BENCHMARK_CACHE` adds NIRM, GDM and CoreGDM. Unavailable or invalid checkpoints then fail the run.
+The [runner](../benchmarks/coverage.py) measures one objective for every public selector. Each [row](../benchmarks/results/coverage.csv) includes the graph, objective, fixed action count where applicable, achieved value, minimum and gap. Variable-size sets are measured by the number of cuts. For example, an independent search checks every pair of Karate Club vertices. Other objectives include residual cores, strong pairs, spectral radius, mutually connected subsets and feasible spatial cells. Forest and tile cases use exact counting bounds. The CLI checks each result against the recorded minimum and achieved value. Offline pytest reruns 54 cases including short training for GASC and FINDER. SHEAR uses the [recorded ten-episode model](../benchmarks/results/shear-10-episodes.npz) for the small-graph and budget checks. Setting `ND_BENCHMARK_CACHE` adds NIRM, GDM and CoreGDM. Unavailable or invalid checkpoints then fail the run.
 
 **18 of 57** reach the exact minimum on their respective small problems. A short fixed-budget objective can differ from the training or publication objective. These gaps measure performance on the stated examples only and do not contribute to the publication count.
+
+### SHEAR training and replay
+
+The small-graph checks use the original GraphSAGE baseline with seed 42 and ten training episodes. A fresh Linux CPU run gave a one-cut Florentine ANC of 1.0 against the recorded 0.75238. The same seed does not guarantee the same learned policy across CPU backends. The regression bound remains 0.75238.
+
+Linux tests replay the reference weights and check all original budgets. Release checks also retrain on macOS with the same thresholds. The benchmark CLIs still train by default. These test weights stay outside the wheel and are separate from the six bundled paper-mode policies.
+
+```sh
+# Reproduce the reference training on Apple silicon with the locked dependencies.
+ND_RETRAIN_SHEAR=1 python -m pytest -q tests/test_optima.py 'tests/test_coverage_report.py::test_live_small_graph_quality[SHEARSelector]'
+# Export a fresh run to a new file for inspection.
+python -m benchmarks.shear_fixture /tmp/shear-10-episodes.npz
+```
 
 ## Other evidence and limits
 

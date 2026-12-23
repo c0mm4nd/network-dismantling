@@ -1,5 +1,6 @@
 """Reject a worse budget curve even when the selector already misses an optimum."""
 
+import os
 from pathlib import Path
 import pytest
 
@@ -13,7 +14,8 @@ def test_small_budget_curves():
         ["method", "graph", "budget"],
     )
     assert len(table) == 27
-    for method, graph, budget, measured, optimum in measurements():
+    replay = os.getenv("ND_RETRAIN_SHEAR") != "1"
+    for method, graph, budget, measured, optimum in measurements(replay_shear=replay):
         row = table.pop((method, graph, str(budget)))
         assert optimum == pytest.approx(float(row["optimum"]), abs=1e-10)
         assert optimum - 1e-10 <= measured <= float(row["measured"]) + 1e-10, row

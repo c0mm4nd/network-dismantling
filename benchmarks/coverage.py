@@ -173,7 +173,7 @@ def duplex():
     )
 
 
-def run(cls, weights, nirm):
+def run(cls, weights, nirm, *, replay_shear=False):
     random.seed(42)
     torch.manual_seed(42)
     np.random.seed(42)
@@ -288,8 +288,9 @@ def run(cls, weights, nirm):
     elif cls in (node.GDM, node.CoreGDM):
         model = cls(checkpoint=weights)
     elif cls is edge.SHEARSelector:
-        model = cls()
-        model.train(num_episodes=10)
+        from . import shear_fixture
+
+        model = shear_fixture.load() if replay_shear else shear_fixture.train()
     elif cls is node.FINDER:
         model = cls(training_episodes=10, batch_size=8)
     elif cls is node.DCRSSelector:

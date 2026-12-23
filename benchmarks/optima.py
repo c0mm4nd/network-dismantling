@@ -4,16 +4,14 @@ from contextlib import redirect_stdout
 import csv
 from itertools import combinations
 from math import comb
-import random
 import sys
 
 import networkx as nx
 import numpy as np
-import torch
 
 from network_dismantling.node_selectors import NetShield
 from network_dismantling.directed import StrongPairGreedy
-from network_dismantling.edge_selectors import SHEARSelector
+from . import shear_fixture
 
 
 def graphs():
@@ -75,7 +73,7 @@ def edge_curve(model, g):
         )
 
 
-def measurements():
+def measurements(*, replay_shear=False):
     for name, g in graphs():
         for row in node_curve(NetShield(), g, spectral(g)):
             yield "NetShield", name, *row
@@ -83,12 +81,8 @@ def measurements():
         d.remove_edges_from(list(d.edges)[::4])
         for row in node_curve(StrongPairGreedy(), d, mutual_pairs(d)):
             yield "StrongPairGreedy", name, *row
-    random.seed(42)
-    np.random.seed(42)
-    torch.manual_seed(42)
-    model = SHEARSelector()
     with redirect_stdout(sys.stderr):
-        model.train(num_episodes=10)
+        model = shear_fixture.load() if replay_shear else shear_fixture.train()
     for name, g in graphs():
         for row in edge_curve(model, g):
             yield "SHEARSelector", name, *row
