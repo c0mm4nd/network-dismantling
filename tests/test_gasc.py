@@ -49,7 +49,7 @@ class TestGASC:
         original_lcc = len(max(nx.connected_components(self.ba_graph), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nGASC_BA on BA graph:")
+        print("\nGASC_BA on BA graph:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
@@ -73,7 +73,7 @@ class TestGASC:
         original_lcc = len(max(nx.connected_components(self.ba_graph), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nGASC_CM on BA graph:")
+        print("\nGASC_CM on BA graph:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")

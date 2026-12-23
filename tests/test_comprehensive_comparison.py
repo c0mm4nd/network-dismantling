@@ -9,7 +9,7 @@ import pytest
 import networkx as nx
 import numpy as np
 from network_dismantling.node_selectors import (
-    GASC_BA, GASC_CM, EntanglementCentrality, GND,
+    EntanglementCentrality, GND,
     Degree, Betweenness, CoreHD
 )
 from network_dismantling.edge_selectors import BPDH, BPDH_Accurate
