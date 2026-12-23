@@ -46,7 +46,7 @@ class TestEntanglementCentrality:
         original_lcc = len(max(nx.connected_components(self.karate), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nEntanglement Centrality on Karate Club:")
+        print("\nEntanglement Centrality on Karate Club:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
@@ -70,8 +70,8 @@ class TestEntanglementCentrality:
         original_lcc = len(max(nx.connected_components(self.ba_graph), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nMultiscale Entanglement on BA graph:")
-        print(f"  Tau values: [0.5, 1.0, 2.0]")
+        print("\nMultiscale Entanglement on BA graph:")
+        print("  Tau values: [0.5, 1.0, 2.0]")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
@@ -194,7 +194,7 @@ class TestEntanglementCentrality:
         original_avg_path = avg_path_length(graph)
         dismantled_avg_path = avg_path_length(dismantled_graph)
 
-        print(f"\nInformation Flow Disruption:")
+        print("\nInformation Flow Disruption:")
         print(f"  Original avg path length: {original_avg_path:.2f}")
         print(f"  Dismantled avg path length: {dismantled_avg_path:.2f}")
         print(f"  Path length increase: {dismantled_avg_path/original_avg_path:.2f}x")
@@ -224,7 +224,7 @@ class TestEntanglementCentrality:
         original_components = nx.number_connected_components(graph)
         dismantled_components = nx.number_connected_components(dismantled_graph)
 
-        print(f"\nFunctional Dismantling (Two-Community Network):")
+        print("\nFunctional Dismantling (Two-Community Network):")
         print(f"  Original components: {original_components}")
         print(f"  Dismantled components: {dismantled_components}")
         print(f"  Created new components: {dismantled_components - original_components}")
@@ -254,3 +254,18 @@ def test_detachment_keeps_isolates_in_density_matrix():
         h.remove_edges_from(list(h.edges(v)))
         assert gains[v]==pytest.approx(entropy(h)-entropy(graph))
     assert mode._compute_von_neumann_entropy(nx.empty_graph(7))==pytest.approx(np.log2(7))
+
+
+@pytest.mark.parametrize("metric", ["compute_ari", "compute_asdd"])
+def test_diffusion_eigendecomposition_fallback(monkeypatch, metric):
+    from scipy import linalg
+
+    graph = nx.path_graph(5)
+    measure = getattr(EntanglementCentrality(tau=0.7), metric)
+    expected = measure(graph)
+
+    def fail_expm(matrix):
+        raise np.linalg.LinAlgError("matrix exponential failed")
+
+    monkeypatch.setattr(linalg, "expm", fail_expm)
+    assert measure(graph) == pytest.approx(expected)

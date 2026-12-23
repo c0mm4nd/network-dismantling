@@ -122,6 +122,15 @@ class EntanglementCentrality(NodeSelector):
         probabilities = probabilities[probabilities > 0]
         return float(-probabilities @ np.log2(probabilities))
 
+    def _propagator(self, G: nx.Graph) -> np.ndarray:
+        """Compute the diffusion operator shared by ARI and ASDD."""
+        laplacian = nx.laplacian_matrix(G).toarray()
+        try:
+            return linalg.expm(-self.tau * laplacian)
+        except (np.linalg.LinAlgError, FloatingPointError, OverflowError):
+            values, vectors = np.linalg.eigh(laplacian)
+            return vectors @ np.diag(np.exp(-self.tau * values)) @ vectors.T
+
     def compute_ari(self, G: nx.Graph) -> float:
         """
         Compute Average Received Information (ARI).
@@ -141,15 +150,7 @@ class EntanglementCentrality(NodeSelector):
 
         N = G.number_of_nodes()
 
-        # Get Laplacian matrix
-        L = nx.laplacian_matrix(G).toarray()
-
-        # Compute propagator: U = exp(-tau * L)
-        try:
-            U = linalg.expm(-self.tau * L)
-        except:
-            eigenvalues, eigenvectors = np.linalg.eigh(L)
-            U = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ eigenvectors.T
+        U = self._propagator(G)
 
         # Compute ARI: average of off-diagonal elements of U
         ari = 0.0
@@ -184,15 +185,7 @@ class EntanglementCentrality(NodeSelector):
 
         N = G.number_of_nodes()
 
-        # Get Laplacian matrix
-        L = nx.laplacian_matrix(G).toarray()
-
-        # Compute propagator: U = exp(-tau * L)
-        try:
-            U = linalg.expm(-self.tau * L)
-        except:
-            eigenvalues, eigenvectors = np.linalg.eigh(L)
-            U = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ eigenvectors.T
+        U = self._propagator(G)
 
         # Compute ASDD
         asdd = 0.0
