@@ -7,12 +7,6 @@ Assumes: pip install network-dismantling
 """
 
 import networkx as nx
-from network_dismantling import NetworkDismantler
-from network_dismantling.edge_selectors import (
-    EigenScoreCutSelector,
-    NaiveEdgeCutSelector
-)
-from network_dismantling.operators import EdgeRemovalOperator
 
 
 def example_edge_betweenness():

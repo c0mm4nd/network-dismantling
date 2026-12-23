@@ -128,7 +128,7 @@ class TestQuickDemonstration:
         original_2core = len(nx.k_core(graph, k=2).nodes())
         original_3core = len(nx.k_core(graph, k=3).nodes())
 
-        print(f"\nOriginal Network:")
+        print("\nOriginal Network:")
         print(f"  Triangles: {original_triangles}")
         print(f"  2-core size: {original_2core}")
         print(f"  3-core size: {original_3core}")
