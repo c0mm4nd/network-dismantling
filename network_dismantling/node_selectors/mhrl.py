@@ -5,7 +5,6 @@ import networkx as nx
 
 from .node_selector import NodeSelector
 from ..utils.common import require_simple_undirected
-from ..utils.removal_curve import refine_prefixes
 
 
 def _objective(graph):
@@ -40,22 +39,10 @@ def _objective(graph):
     return nodes, evaluate
 
 
-def _refine(graph, order):
-    """Stop when no adjacent exchange strictly reduces its affected LCC."""
-    while len(order) > 1:
-        candidate = refine_prefixes(graph, order, len(order))
-        if candidate == order:
-            break
-        # Each change decreases the integer area under the removal curve.
-        order = candidate
-    return order
-
-
 class _Search(NodeSelector):
     action_space = ("swap", "shift", "reverse")
 
-    def __init__(self, max_iterations, random_state, refine=False):
-        self.refine = refine
+    def __init__(self, max_iterations, random_state):
         self.max_iterations = max_iterations
         self.random_state = random_state
         self._rng = random.Random(random_state)
@@ -92,8 +79,6 @@ class _Search(NodeSelector):
             if score < value:
                 current, value = proposal, score
         order = [nodes[i] for i in current]
-        if self.refine:
-            order = _refine(G, order)
         return order[:num_nodes]
 
 
@@ -102,7 +87,6 @@ class MHRL(_Search):
 
     For the Table 6 ablations, pass a nonempty subset of ("swap", "shift",
     "reverse") as operators. Action IDs are stable across all subsets.
-    Set refine=True for optional adjacent exchanges after the search.
     """
 
     def __init__(
@@ -115,9 +99,8 @@ class MHRL(_Search):
         sigma=0.7,
         *,
         operators=None,
-        refine=False,
     ):
-        super().__init__(max_iterations, random_state, refine)
+        super().__init__(max_iterations, random_state)
         names = self.action_space if operators is None else tuple(operators)
         if (
             not names
@@ -156,13 +139,10 @@ class MHRL(_Search):
 
 
 class AMH(_Search):
-    """Select moves by relative success frequency (Algorithm 1).
+    """Select moves by relative success frequency (Algorithm 1)."""
 
-    Set refine=True for optional adjacent exchanges after the search.
-    """
-
-    def __init__(self, max_iterations=2000, random_state=None, *, refine=False):
-        super().__init__(max_iterations, random_state, refine)
+    def __init__(self, max_iterations=2000, random_state=None):
+        super().__init__(max_iterations, random_state)
         self._reset()
 
     def _reset(self):

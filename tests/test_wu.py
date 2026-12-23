@@ -10,7 +10,7 @@ from benchmarks import mhrl_operators, schneider, wu, wu_refinement
 from benchmarks.check import read
 from benchmarks.extended import expect
 from benchmarks.quality import meets
-from network_dismantling.node_selectors.mhrl import _refine
+from benchmarks.wu_refinement import _refine
 
 ROOT = Path(wu.__file__).parent / "results"
 
@@ -42,10 +42,10 @@ def test_search_refinement(seed, method):
     g = nx.relabel_nodes(nx.fast_gnp_random_graph(18, 0.19, seed=seed), {1: "mixed"})
     options = dict(random_state=seed, max_iterations=50)
     before = method(**options).select(g, len(g))
-    model = method(**options, refine=True)
-    after = model.select(g, len(g))
+    model = method(**options)
+    assert model.select(g, 4) == before[:4]
+    after = _refine(g, before)
     assert set(g) == set(after) and len(after) == len(g)
-    assert model.select(g, 4) == after[:4]
     assert all(
         a <= b for a, b in zip(wu.curve(g, after), wu.curve(g, before), strict=True)
     )

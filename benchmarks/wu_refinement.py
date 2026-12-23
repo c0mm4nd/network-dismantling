@@ -5,9 +5,20 @@ import sys
 from statistics import median
 
 import networkx as nx
-from network_dismantling.node_selectors.mhrl import _refine
+from network_dismantling.utils.removal_curve import refine_prefixes
 from . import schneider, wu
 from .check import read
+
+
+def _refine(graph, order):
+    """Stop when no adjacent exchange strictly reduces its affected LCC."""
+    while len(order) > 1:
+        candidate = refine_prefixes(graph, order, len(order))
+        if candidate == order:
+            break
+        # Each change decreases the integer area under the removal curve.
+        order = candidate
+    return order
 
 
 def graphs(cache):

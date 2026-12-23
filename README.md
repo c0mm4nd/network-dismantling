@@ -63,7 +63,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **CommunityBridge** (2023) recomputes communities and ranks external links globally or within the largest community.
 - **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
 - **EntanglementCentrality** (2023) ranks nodes by the change in diffusion entropy. The [multiscale extension](docs/experiments.md#multiscale-entropy-and-information-flow) sums gains across diffusion times.
-- **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness. MHRL supports the [seven operator combinations](docs/experiments.md#wu-empirical-networks) from Table 6. Both accept `refine=True` to improve the order by swapping adjacent removals.
+- **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness. MHRL supports the [seven operator combinations](docs/experiments.md#wu-empirical-networks) from Table 6.
 
 #### Classical & Spectral
 - **BruteForce** finds a [minimum vertex cut](docs/experiments.md#bruteforce-component-size-target) for a component size limit on small graphs. If the search depth or budget is insufficient, it falls back to adaptive degree.
