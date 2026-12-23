@@ -1,5 +1,6 @@
 from copy import deepcopy
 from pathlib import Path
+from benchmarks.shear_splits import group_split_edges
 import os
 from statistics import mean, median
 
@@ -132,7 +133,7 @@ def test_split_grouping_preserves_or_improves_every_prefix(seed):
     g = nx.relabel_nodes(nx.gnp_random_graph(14, 0.23, seed=seed), {0: "zero"})
     edges = list(g.edges)
     random.Random(seed).shuffle(edges)
-    grouped = SHEARSelector.group_split_edges(g, edges)
+    grouped = group_split_edges(g, edges)
     assert set(grouped) == set(edges)
     a, b = g.copy(), g.copy()
 
@@ -144,7 +145,7 @@ def test_split_grouping_preserves_or_improves_every_prefix(seed):
         b.remove_edge(*after)
         assert pairs(b) <= pairs(a)
     with pytest.raises(ValueError):
-        SHEARSelector.group_split_edges(g, edges[:-1])
+        group_split_edges(g, edges[:-1])
 
 
 def test_step_based_orders_with_split_grouping():

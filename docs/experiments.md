@@ -181,7 +181,7 @@ The [step-based runner](../benchmarks/shear_dqn.py) follows [CN115169555A, parag
 
 The reduced run uses 5,000 of the published 250,000 updates per seed. Local choices include the degree-plus-ones input, width 64, exploration probability 0.1, edge smoothness coefficient 0.001 and BA training graphs with two attachments. Each seed uses its lowest mean ANC checkpoint across five evaluations of the same 15 synthetic graphs. The selected steps are 3,000, 4,000 and 1,000. The [raw traces](../benchmarks/results/shear_dqn.csv) include all validation scores and nine full orders.
 
-The optional `group_split_edges` pass preserves the sequence of component splits and groups the cuts needed for each split. Reverse insertion identifies the two children of every split. All edges crossing between these children were already cut by the original split time. Completing these groups in split order therefore cannot delay any split or raise pair connectivity at any prefix. This requires the complete order in advance.
+The benchmark-only `group_split_edges` pass preserves the sequence of component splits and groups the cuts needed for each split. Reverse insertion identifies the two children of every split. All edges crossing between these children were already cut by the original split time. Completing these groups in split order therefore cannot delay any split or raise pair connectivity at any prefix. This requires the complete order in advance.
 
 | Network | Original median | Original grouped | Step-based median | Step-based grouped |
 | --- | ---: | ---: | ---: | ---: |
