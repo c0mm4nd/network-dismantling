@@ -366,3 +366,27 @@ def test_refinement_rejects_infeasible_or_repeated_cuts():
         refine_forest_cut(nx.path_graph(4), [], 3)
     with pytest.raises(ValueError, match="repeated"):
         refine_forest_cut(nx.path_graph(4), [(0, 1), (1, 0)], 4)
+
+
+@pytest.mark.parametrize("graph", [nx.barbell_graph(4, 2), nx.house_graph(), nx.wheel_graph(7)])
+def test_bpdh_greedy_cuts_and_forest_transition(graph):
+    """Check the joint 2-core and LCC stopping rule of Peng et al."""
+    h = graph.copy()
+    policy = BPDH(max_iterations=10, max_component=2)
+
+    def largest_after(edge):
+        trial = h.copy()
+        trial.remove_edge(*edge)
+        return max(map(len, nx.connected_components(trial)))
+
+    for edge in policy.select(graph, graph.size()):
+        if nx.is_forest(h):
+            assert max(map(len, nx.connected_components(h))) > 2
+            assert largest_after(edge) == min(map(largest_after, h.edges))
+        else:
+            # Scalar cavity updates are checked separately above.
+            probabilities = policy._compute_edge_probabilities(h)
+            assert probabilities[edge] == max(probabilities.values())
+        h.remove_edge(*edge)
+    assert nx.is_forest(h)
+    assert max(map(len, nx.connected_components(h))) <= 2
