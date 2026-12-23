@@ -3,32 +3,26 @@
 import argparse
 from math import isfinite
 from concurrent.futures import ProcessPoolExecutor
-from hashlib import sha256
 from pathlib import Path
-from urllib.request import urlopen
 
 import networkx as nx
 
 from network_dismantling.directed import DNE, DNE_MF
+from .cache import load
 from .tad import BASE
 
 HASH = "e8e023d2047290391b54ade7faf5f7cc4c18789c31a84feaeb5a65a010441830"
 
 
 def blogs(cache):
-    cache.mkdir(parents=True, exist_ok=True)
     path = cache / "blogs.graphml"
-    if not path.exists():
-        with urlopen(
-            BASE + "Real/out.moreno_blogs_blogs.graphml", timeout=90
-        ) as response:
-            data = response.read()
-    else:
-        data = path.read_bytes()
-    if sha256(data).hexdigest() != HASH:
-        raise ValueError("Unexpected blog network")
-    if not path.exists():
-        path.write_bytes(data)
+    load(
+        cache,
+        path.name,
+        BASE + "Real/out.moreno_blogs_blogs.graphml",
+        HASH,
+        error="Unexpected blog network",
+    )
     g = nx.read_graphml(path)
     g.remove_edges_from(list(nx.selfloop_edges(g)))
     if (len(g), g.size()) != (1224, 19022):

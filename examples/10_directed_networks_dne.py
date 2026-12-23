@@ -86,7 +86,7 @@ def example_exact_vs_meanfield():
     print(f"   Removed: {removed_mf}")
     print(f"   Largest SCC: {largest_mf}")
 
-    print(f"\nBoth methods produce similar results (correlation ≈ 0.99999)")
+    print("\nBoth methods produce similar results (correlation ≈ 0.99999)")
 
 
 def example_regulatory_network():
@@ -130,7 +130,7 @@ def example_regulatory_network():
     sccs_before = list(nx.strongly_connected_components(G))
     sccs_after = list(nx.strongly_connected_components(G_dismantled))
 
-    print(f"\nImpact:")
+    print("\nImpact:")
     print(f"  SCCs: {len(sccs_before)} → {len(sccs_after)}")
     largest_scc_after = max((len(c) for c in sccs_after), default=0)
     print(f"  Largest SCC: {max(len(c) for c in sccs_before)} → {largest_scc_after}")

@@ -22,7 +22,7 @@ Key Features:
 import networkx as nx
 import numpy as np
 from scipy import linalg
-from typing import List, Optional, Tuple
+from typing import List
 from tqdm import tqdm
 
 from network_dismantling.node_selectors.node_selector import NodeSelector
@@ -267,7 +267,7 @@ class DNE(NodeSelector):
         # Propagation operator: G(τ,W) = exp(-τH)
         try:
             G_prop = linalg.expm(-self.tau * H)
-        except Exception:
+        except (np.linalg.LinAlgError, FloatingPointError, OverflowError):
             # Fallback: eigenvalue decomposition
             eigenvalues, eigenvectors = np.linalg.eig(H)
             G_prop = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ np.linalg.inv(eigenvectors)
@@ -291,7 +291,7 @@ class DNE(NodeSelector):
         # Compute eigenvalues
         try:
             eigenvalues = np.linalg.eigvalsh(rho)
-        except:
+        except np.linalg.LinAlgError:
             eigenvalues = np.linalg.eigvals(rho).real
 
         # Filter positive eigenvalues
@@ -366,7 +366,6 @@ class DNE(NodeSelector):
         """
         # Get adjacency matrix
         A = nx.adjacency_matrix(G).toarray()
-        N = A.shape[0]
 
         # Compute out-degrees
         out_degrees = np.sum(A, axis=1)

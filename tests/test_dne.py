@@ -68,7 +68,7 @@ class TestDNE:
         original_scc = max((len(c) for c in nx.strongly_connected_components(self.cycle)), default=0)
         dismantled_scc = max((len(c) for c in nx.strongly_connected_components(dismantled_graph)), default=0)
 
-        print(f"\nDNE on Directed Cycle:")
+        print("\nDNE on Directed Cycle:")
         print(f"  Original largest SCC: {original_scc}")
         print(f"  Dismantled largest SCC: {dismantled_scc}")
         print(f"  SCC reduction: {(1 - dismantled_scc/original_scc)*100:.2f}%")
@@ -85,7 +85,7 @@ class TestDNE:
         selector_mf = DNE_MF(tau=0.001)
         removed_mf = selector_mf.select(self.cycle, num_nodes=self.num_remove)
 
-        print(f"\nDNE Exact vs Mean-Field:")
+        print("\nDNE Exact vs Mean-Field:")
         print(f"  Exact removed: {removed_exact}")
         print(f"  Mean-field removed: {removed_mf}")
 
@@ -114,7 +114,7 @@ class TestDNE:
         nri_after = selector.compute_nri(G_after, reference=self.cycle)
         assert 0 <= nri_after <= 1, "NRI should be normalized"
 
-        print(f"\nNRI Metric Test:")
+        print("\nNRI Metric Test:")
         print(f"  NRI before: {nri_before:.4f}")
         print(f"  NRI after: {nri_after:.4f}")
         print(f"  Reduction: {(nri_before - nri_after)/nri_before*100:.2f}%")
@@ -146,7 +146,7 @@ class TestDNE:
         G_bet.remove_nodes_from(removed_bet)
         scc_bet = max((len(c) for c in nx.strongly_connected_components(G_bet)), default=0)
 
-        print(f"\nDNE vs Directed Centrality Baselines:")
+        print("\nDNE vs Directed Centrality Baselines:")
         print(f"  DNE largest SCC: {scc_dne}")
         print(f"  Out-Degree largest SCC: {scc_out}")
         print(f"  Betweenness largest SCC: {scc_bet}")
@@ -215,7 +215,7 @@ class TestDNE:
         removed_norm = selector_normalized.select(self.cycle, num_nodes=2)
         removed_unnorm = selector_unnormalized.select(self.cycle, num_nodes=2)
 
-        print(f"\nNormalization Test:")
+        print("\nNormalization Test:")
         print(f"  Normalized: {removed_norm}")
         print(f"  Unnormalized: {removed_unnorm}")
 
@@ -256,3 +256,15 @@ def test_dne_incident_arcs_and_mean_field_partition():
     s=3*np.exp(-.1*8/3)
     mf=DNE_MF(tau=.1)
     assert mf._compute_directed_entropy(graph)==pytest.approx(.2*s/(np.log(2)*(1+s))+np.log2(1+s))
+
+
+def test_exact_entropy_eigenvalue_fallback(monkeypatch):
+    graph = nx.cycle_graph(4, create_using=nx.DiGraph)
+    model = DNE(use_mean_field=False)
+    expected = model._compute_entropy_exact(graph)
+
+    def fail_eigvalsh(matrix):
+        raise np.linalg.LinAlgError("no convergence")
+
+    monkeypatch.setattr(np.linalg, "eigvalsh", fail_eigvalsh)
+    assert model._compute_entropy_exact(graph) == pytest.approx(expected)
