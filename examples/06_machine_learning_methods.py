@@ -20,9 +20,9 @@ def example_gdm():
 
     G = nx.karate_club_graph()
     print(f"Network: Karate Club (N={G.number_of_nodes()})")
-    print("Algorithm: First ML approach using GAT")
+    print("Algorithm: Graph attention trained on synthetic graphs")
 
-    # GDM with pre-trained model
+    # GDM() trains locally. Use GDM(checkpoint=path) for published weights.
     dismantler = NetworkDismantler(
         selector=GDM(),  # Uses Graph Attention Networks
         operator=NodeRemovalOperator()
@@ -40,18 +40,17 @@ def example_gdm():
 
 
 def example_gasc_ba():
-    """GASC-BA: Fast deep learning with BA training (2025)."""
+    """GASC-BA: Graph attention with BA training (2025)."""
     print("\n" + "="*60)
-    print("Example 2: GASC-BA (Fast, State-of-the-Art)")
+    print("Example 2: GASC-BA (Barabási–Albert training)")
     print("="*60)
 
     G = nx.barabasi_albert_graph(80, 3, seed=42)
     print(f"Network: BA (N={G.number_of_nodes()})")
     print("Algorithm: GAT + Shortcut Connections (2025)")
 
-    # GASC-BA: Trained on BA networks (fast)
     dismantler = NetworkDismantler(
-        selector=GASC_BA(),  # Pre-trained on BA networks
+        selector=GASC_BA(),  # Trains during construction
         operator=NodeRemovalOperator()
     )
 
@@ -63,13 +62,12 @@ def example_gasc_ba():
 
     print(f"Removed: {len(removed)} nodes")
     print(f"LCC reduction: {reduction:.1f}%")
-    print("✓ Fast training, good for scale-free networks")
 
 
 def example_gasc_cm():
-    """GASC-CM: Tailored deep learning (best quality, 2025)."""
+    """GASC-CM: Training tailored to the target degree distribution (2025)."""
     print("\n" + "="*60)
-    print("Example 3: GASC-CM (Best Quality, Tailored)")
+    print("Example 3: GASC-CM (Configuration model training)")
     print("="*60)
 
     G = nx.karate_club_graph()
@@ -90,8 +88,6 @@ def example_gasc_cm():
 
     print(f"Removed nodes: {removed}")
     print(f"LCC reduction: {reduction:.1f}%")
-    print("✓ Best quality, adapts to network characteristics")
-    print("Note: Slower training but better results")
 
 
 def example_comparison():
@@ -135,5 +131,4 @@ if __name__ == "__main__":
     print("\n" + "="*60)
     print("✓ All machine learning examples completed!")
     print("="*60)
-    print("\nNote: ML methods require PyTorch and may take time")
-    print("for training on first use.")
+    print("\nEach GDM and GASC instance in this example trained a new model.")

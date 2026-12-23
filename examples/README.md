@@ -22,9 +22,9 @@ Example 13 loads the bundled MIND policy without downloading weights. See the [m
 **Algorithms**: Degree, Betweenness, CoreHD
 
 Simple centrality-based node selection methods:
-- **Degree Centrality**: Remove highest-degree nodes (simplest & fastest)
+- **Degree Centrality**: Rank nodes once by degree
 - **Betweenness Centrality**: Target bridge nodes
-- **CoreHD**: k-core based heuristic
+- **CoreHD** removes high-degree vertices from the residual 2-core, then splits trees.
 
 **Best for**: Quick results, baseline comparisons, understanding basic concepts
 
@@ -57,12 +57,7 @@ Physics-based functional dismantling using von Neumann entropy:
 ### 4. Edge Selection - BPDH (`04_edge_selection_bpdh.py`)
 **Algorithms**: BPDH, BPDH_Accurate
 
-Higher-order structure dismantling (k-cores, triangles):
-- Fast BPDH for k-core targeting
-- BPDH_Accurate for complete elimination
-- Triangle elimination strategies
-
-**Best for**: Eliminating cliques and higher-order structures
+Compare the 2-core size and triangle count after edge cuts. `BPDH` uses belief propagation. For a zero 2-core target, the local `BPDH_Accurate` variant removes non-bridge edges until the graph is a forest or the budget runs out.
 
 ---
 
@@ -82,13 +77,11 @@ Algorithms for networks with geographic coordinates:
 ### 6. Machine Learning Methods (`06_machine_learning_methods.py`)
 **Algorithms**: GDM, GASC-BA, GASC-CM
 
-Deep learning approaches:
-- **GDM** (2021): Graph Attention Networks, first ML approach
-- **GASC-BA** (2025): State-of-the-art, fast, trained on BA networks
-- **GASC-CM** (2025): State-of-the-art, best quality, network-tailored
+Example 06 trains models during construction. The defaults for each GASC model use 10,000 synthetic graphs and up to 300 epochs. For a quick inference example, run [example 13](13_recent_selectors.py) with the bundled MIND weights.
 
-**Best for**: High-quality results, learning-based optimization
-**Note**: Requires PyTorch, may need training time on first use
+- `GDM()` trains locally. Pass `GDM(checkpoint=path)` to use the [published weights](../docs/validation.md#gdm-and-explosive-immunization).
+- `GASC_BA()` uses Barabási–Albert training graphs.
+- `GASC_CM(target_graph=G)` samples configuration models using the target degree distribution.
 
 ---
 
@@ -113,7 +106,7 @@ Edge-based dismantling strategies:
 - High-degree edge removal (heuristic)
 
 **Best for**: Infrastructure networks where nodes cannot be removed
-**Note**: Generally less effective than node removal
+Compare edge methods using the same edge budget.
 
 ---
 
@@ -139,33 +132,24 @@ Compare DomiRank, FitnessCentrality and SPR by largest component size. Then coun
 
 ### By Network Size
 
-- **Small** (< 100 nodes): Any algorithm works; try GND or GASC-CM for best quality
-- **Medium** (100-10K nodes): Degree, CoreHD, CollectiveInfluence, or GDM
-- **Large** (> 10K nodes): Degree, CoreHD (fastest)
+Use the [CPU measurements](../README.md#performance-guide) for a five-node budget on graphs from 100 to 20,000 nodes. Run `python -m benchmarks.selection_time` to repeat the measurements. For your own graph, record node and edge counts, the removal budget and whether you include initialization.
 
 ### By Objective
 
-- **Maximum fragmentation**: GASC-CM, GDM, GND with reinsertion
-- **Speed**: Degree, CoreHD
-- **Information flow disruption**: EntanglementCentrality
-- **Higher-order structures**: BPDH, BPDH_Accurate
-- **Cost constraints**: GND with custom costs, GA-SNDHC (spatial)
-- **Spatial networks**: RegionCentralityRSD, GA-SNDHC, DisintegrationCircleModel
+| Question | Example | What to compare |
+|---|---|---|
+| Which ranking fragments an undirected graph sooner? | [01](01_basic_node_selection.py), [13](13_recent_selectors.py) | Largest component after each removal |
+| What if nodes have different costs? | [02](02_advanced_gnd.py), [05](05_spatial_networks.py) | Cost at the same fragmentation threshold |
+| Which edge cuts break cycles? | [04](04_edge_selection_bpdh.py) | Residual 2-core size and cuts used |
+| Does direction matter? | [10](10_directed_networks_dne.py), [13](13_recent_selectors.py) | Information flow for DNE or largest strongly connected component for TAD |
+| What survives at a fixed budget? | [14](14_removal_objectives.py) | Short paths, core vertices or edges after tile removal |
 
 ### By Complexity
 
-| Algorithm | Time Complexity | Space | Quality |
-|-----------|----------------|-------|---------|
-| Degree | O(n) | Low | Low |
-| Betweenness | O(n³) | Medium | Medium |
-| CoreHD | O(n²) | Low | Medium |
-| CollectiveInfluence | O(n²) | Medium | Medium-High |
-| GND | O(n²) | Medium | High |
-| EntanglementCentrality | O(m×n³) | High | High |
-| BPDH | O(M ln M) | Medium | High |
-| GDM | O(N + E) inference | High | Very High |
-| GASC | O(N + E) inference | High | Very High |
-| MinSum | Varies | High | Very High |
+- `Degree` sorts one ranking. `AdaptiveDegree` scans the remaining degrees for every cut.
+- `Betweenness` computes shortest paths across the graph. `AdaptiveBetweenness` repeats that work after each removal.
+- `LGDNA` updates the scores of affected neighbors. `MIND` runs the policy on the residual graph for each action.
+- `EntanglementCentrality` evaluates spectra for candidate detachments. The multiscale variant reuses the spectra across diffusion times.
 
 ## Testing Examples
 
@@ -179,7 +163,7 @@ python examples/02_advanced_gnd.py
 # Test spatial networks (requires node coordinates)
 python examples/05_spatial_networks.py
 
-# Test ML methods (requires PyTorch, first run may be slow)
+# Train GDM and GASC models from scratch
 python examples/06_machine_learning_methods.py
 
 # Test advanced heuristics (MinSum is very slow)
@@ -188,18 +172,11 @@ python examples/07_advanced_heuristics.py
 
 ## Network Requirements
 
-Most algorithms work with any NetworkX graph. Special requirements:
-
-- **Spatial algorithms** (example 05): Nodes must have `pos` attribute with (x, y) coordinates
-- **Edge selection** (examples 04, 08): Works on any graph
-- **ML methods** (example 06): Requires PyTorch installation
+Examples 01 and 13 use simple undirected graphs for node rankings. The TAD example uses `nx.DiGraph`. In example 05, each node needs a two-dimensional `pos` attribute. Check the [method guide](../docs/methods.md) for assumptions about weights, self-loops and multiple layers.
 
 ## Performance Notes
 
-- **Fast algorithms** (< 1 second for 100 nodes): Degree, CoreHD, Betweenness
-- **Medium speed** (seconds): CollectiveInfluence, GND, EntanglementCentrality
-- **Slow algorithms** (minutes+): MinSum, BPDH_Accurate on large networks
-- **ML methods**: Fast inference after first training (training takes minutes)
+The [recorded measurements](../benchmarks/results/selection_time.csv) include residual component sizes. A fast ranking can leave a larger component. For paper comparisons, use the [published evaluation protocols](../docs/validation.md#published-results), which may require a full removal curve, a particular checkpoint or multiple seeds.
 
 ## References
 
