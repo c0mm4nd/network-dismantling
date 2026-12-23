@@ -40,3 +40,29 @@ def test_full_size_simulation_and_controls():
     assert len(results) == 5
     for (_, _, _, value), target in zip(results, large.TARGETS.values(), strict=True):
         assert value <= target + 0.02
+
+
+def test_first_distinct_nominations_match_two_stage_sampling(monkeypatch):
+    """Enumerate all respondent/neighbor choices and compare the clock rates."""
+    from fractions import Fraction
+    import random
+
+    g = nx.house_graph()
+    g.add_edge(0, 5)
+    g.add_node(6)
+    probability = dict.fromkeys(g, Fraction(0))
+    for respondent in g:
+        for neighbor in g[respondent]:
+            probability[neighbor] += Fraction(1, len(g) * g.degree[respondent])
+
+    rates = []
+
+    def capture(self, rate):
+        rates.append(rate)
+        return len(rates)
+
+    monkeypatch.setattr(random.Random, "expovariate", capture)
+    nominated = AcquaintanceImmunization().select(g, len(g))
+    assert set(nominated) == {v for v in g if probability[v]}
+    # Conditioning on any previously nominated set cancels the common factor N.
+    assert rates == pytest.approx([float(len(g) * probability[v]) for v in nominated])
