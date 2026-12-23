@@ -309,7 +309,7 @@ The [2017–2026 index](https://github.com/c0mm4nd/network-dismantling/blob/dev/
 
 ## License
 
-MIT License. The MIND policy and adapted inference code include the [upstream MIT notice](https://github.com/c0mm4nd/network-dismantling/blob/dev/network_dismantling/node_selectors/weights/MIND-LICENSE.md).
+[MIT License](https://github.com/c0mm4nd/network-dismantling/blob/dev/LICENSE). The MIND policy and adapted inference code include the [upstream MIT notice](https://github.com/c0mm4nd/network-dismantling/blob/dev/network_dismantling/node_selectors/weights/MIND-LICENSE.md).
 
 ## Maintainers
 

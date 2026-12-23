@@ -16,6 +16,12 @@ def main() -> None:
     installed = package.locate_file("network_dismantling/__init__.py")
     assert Path(nd.__file__).samefile(installed), "Imported the source checkout"
     assert package.version == nd.__version__
+    assert package.metadata["License-Expression"] == "MIT"
+    assert "LICENSE" in package.metadata.get_all("License-File", [])
+    assert any(
+        str(path).endswith(".dist-info/licenses/LICENSE") and path.locate().is_file()
+        for path in package.files
+    )
     assert package.locate_file(
         "network_dismantling/node_selectors/weights/MIND-LICENSE.md"
     ).is_file()
