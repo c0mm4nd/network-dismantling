@@ -33,7 +33,7 @@ class DNE(NodeSelector):
     Directed Node Entanglement (DNE) node selector.
 
     Uses von Neumann entropy of random walk dynamics to measure node importance
-    in directed networks. Identifies nodes whose removal maximally impacts
+    in directed networks [1]_. Identifies nodes whose removal maximally impacts
     information flow diversity.
 
     Key Innovations:
@@ -71,7 +71,7 @@ class DNE(NodeSelector):
     >>>
     >>> # Select critical nodes
     >>> nodes_to_remove = selector.select(G, num_nodes=2)
-    >>> print(f"Critical nodes: {nodes_to_remove}")
+    >>> assert len(nodes_to_remove) == 2 and set(nodes_to_remove) <= set(G)
 
     References
     ----------
