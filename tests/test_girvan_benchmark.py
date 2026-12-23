@@ -66,3 +66,28 @@ def test_replay_four_way_split():
     )
     refined = read(ROOT / "girvan_refined.csv", ["zout", "seed"])["7.5", "0"]
     assert girvan_refined.refine(7.5, 0, row["labels"]) == refined["labels"]
+
+
+@pytest.mark.parametrize("backend", ["igraph", "networkx"])
+@pytest.mark.parametrize(
+    "graph", [nx.cycle_graph(6), nx.house_graph(), nx.barbell_graph(3, 1)]
+)
+def test_recomputed_edge_scores_by_path_enumeration(backend, graph):
+    """Check each cut against the fractions of geodesics crossing each edge."""
+    from fractions import Fraction
+    from itertools import combinations, pairwise
+
+    if backend == "igraph":
+        pytest.importorskip("igraph")
+    residual = graph.copy()
+    for edge in GirvanNewman(backend=backend).iter_cuts(graph):
+        scores = {frozenset(e): Fraction(0) for e in residual.edges}
+        for component in nx.connected_components(residual):
+            for u, v in combinations(component, 2):
+                paths = list(nx.all_shortest_paths(residual, u, v))
+                for path in paths:
+                    for link in pairwise(path):
+                        scores[frozenset(link)] += Fraction(1, len(paths))
+        assert scores[frozenset(edge)] == max(scores.values())
+        residual.remove_edge(*edge)
+    assert residual.size() == 0
