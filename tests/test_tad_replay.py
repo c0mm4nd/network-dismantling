@@ -47,8 +47,16 @@ def test_dense_and_sparse_gscc_trajectories(name):
     g = nx.read_graphml(root / (name + ".graphml"))
     g.remove_edges_from(list(nx.selfloop_edges(g)))
     assert len(g) == tad.NETWORKS[name]
-    scores = trajectory(g, dense_order(g))
-    assert scores == trajectory(g, tad.TAD(reference_solver=True).select(g, len(g)))
+    dense = dense_order(g)
+    sparse = tad.TAD(reference_solver=True).select(g, len(g))
+    scores = trajectory(g, dense)
+    assert scores == trajectory(g, sparse)
+    if name == "net_green_eggs":
+        # The original dense rule and our implementation agree even
+        # though the release's saved curve has GSCC 2 at this budget.
+        assert sparse == dense
+        assert scores[tad.BUDGETS.index(10)] == 4
+        assert tad.REFERENCE_COUNTS[name][tad.BUDGETS.index(10)] == 2
     rows = read(
         Path(tad.__file__).parent / "results/tad.csv", ["graph", "budget_percent"]
     )
