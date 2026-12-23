@@ -144,21 +144,35 @@ See [`examples/README.md`](https://github.com/c0mm4nd/network-dismantling/blob/d
 
 ## Performance Guide
 
-These are starting points for experiments. Runtime depends on graph density and the removal budget. The speed estimates exclude model training.
+For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree` to recompute after every cut, `LGDNA` to update local edge scores, or `MIND` for pretrained inference. For a specific component size limit, use `CoreHD().dismantling_set(G, fraction=0.01)` and compare the number of removals needed to reach it.
 
-| Network Size | Suggested Methods | Alternative | Speed |
-|--------------|-------------|-------------|-------|
-| < 100 nodes | LGDNA, GASC-CM | GND + reinsertion | Fast |
-| 100-1K nodes | MIND, GASC-BA, GDM | CoreHD | Fast |
-| 1K-10K nodes | GND, CoreHD | CollectiveInfluence | Fast |
-| > 10K nodes | Degree, CoreHD | CollectiveInfluence | Very fast |
+**CPU time to select five nodes (milliseconds)**
 
-**Special Cases**
-- **Directed connectivity** — use TAD and measure the largest strongly connected component.
-- **Cost constraints**: GND with custom `node_costs`, GA-SNDHC (spatial)
-- **Information flow disruption**: EntanglementCentrality
-- **Eliminating the 2-core** with edge removals uses BPDH or BPDH_Accurate.
-- **Spatial networks**: GA-SNDHC, RegionCentralityRSD
+| Nodes | Degree | AdaptiveDegree | CoreHD | LGDNA (RA2) | MIND |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 0.010 | 0.179 | 0.701 | 0.191 | 3.851 |
+| 1,000 | 0.101 | 1.913 | 7.445 | 2.100 | 26.352 |
+| 10,000 | 1.249 | 23.086 | 80.427 | 21.241 | 284.092 |
+| 20,000 | 2.833 | 54.096 | 240.721 | 49.111 | 597.052 |
+
+Each cell is the median of five timed `select` calls after one warm-up on a Barabási–Albert graph (`m=2`, seed 42). The run used an Apple M3, Python 3.12.9, NetworkX 3.7 and PyTorch 2.7.1 with one CPU thread. Graph generation, selector initialization and model loading are excluded. Run `python -m benchmarks.selection_time` from a checkout to [repeat the measurement](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/selection_time.py).
+
+**How much did the network fragment?** On the 100-node graph, the largest connected component (LCC) had 84 nodes after `Degree` and 77 after `LGDNA`. At 10,000 nodes both left 9,988. Five cuts represent a much smaller fraction of the larger graph. See the [timings and residual sizes](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/selection_time.csv) before extrapolating to a different budget or graph family.
+
+**Match the method to the objective**
+
+| Goal | Starting point | Measure |
+|---|---|---|
+| Fragment a directed network | `TAD` or `StrongPairGreedy` | Largest strongly connected component for TAD, mutually reachable pairs for StrongPairGreedy |
+| Remove nodes with unequal costs | `GND(node_costs=costs)` | Total removal cost at a fixed LCC limit |
+| Break cycles by cutting edges | `BPDH(target_k=2)` or the local `BPDH_Accurate` variant | Edges removed until the 2-core is empty |
+| Weaken a core or truss | `CollapsedCore`, `WeakNeighbor`, `CollapsedTruss` | Vertices left in the target core or truss at a fixed budget |
+| Disrupt information flow | `EntanglementCentrality` or directed `DNE_MF` | Diffusion or random-walk metrics at the same time scale |
+| Remove spatial regions | `RegionCentralityRSD`, `GA_SNDHC`, `TileDamage` | Residual connectivity or surviving edges at equal radius, cost or tile budget |
+
+**Training and inference.** `GDM()` and both GASC constructors train models. Pass an external checkpoint to `GDM`, `CoreGDM` or `FINDER` to use the published weights. `NIRM` requires its own checkpoint. The [method guide](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md) lists checkpoint sources. Report training time separately from inference.
+
+Run `python -m benchmarks.check --literature` from the checkout to check paper and author results. Of the 49 selectors with these comparisons, 41 meet every applicable target. The [method table](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/methods.csv) separates these comparisons from other evidence such as small-graph optima.
 
 ## Spatial Networks Example
 
