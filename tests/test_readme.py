@@ -64,3 +64,11 @@ def test_measurement_table_matches_recorded_runs():
         for row in rows:
             assert float(row["median_ms"]) > 0
             assert 0 < int(row["lcc"]) <= n - selection_time.BUDGET
+
+
+def test_architecture_examples_run_independently():
+    path = ROOT / "ARCHITECTURE.md"
+    snippets = re.findall(r"```python\n(.*?)```", path.read_text(), re.DOTALL)
+    assert len(snippets) >= 2
+    for snippet in snippets:
+        exec(compile(snippet, str(path), "exec"), {})
