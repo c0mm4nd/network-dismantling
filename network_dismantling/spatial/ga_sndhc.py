@@ -15,7 +15,7 @@ from typing import List, Callable, Optional
 from tqdm import tqdm
 
 from network_dismantling.selector import ElementSelector
-from .utils import SpatialUtils, Circle
+from .utils import SpatialUtils
 
 
 class NodeSelector(ElementSelector):

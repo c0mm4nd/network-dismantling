@@ -49,7 +49,7 @@ class TestSpatialAlgorithms:
         assert all(node in self.small_spatial.nodes() for node in removed_nodes), \
             "All selected nodes should be in the graph"
 
-        print(f"\nDisintegration Circle Model:")
+        print("\nDisintegration Circle Model:")
         print(f"  Requested: {self.num_remove} nodes")
         print(f"  Selected: {len(removed_nodes)} nodes")
         print(f"  Coverage: {len(removed_nodes)/self.num_remove*100:.1f}%")
@@ -72,7 +72,7 @@ class TestSpatialAlgorithms:
         # Calculate average degree of removed nodes
         avg_degree = np.mean([self.medium_spatial.degree(node) for node in removed_nodes])
 
-        print(f"\nRegion Centrality RSD:")
+        print("\nRegion Centrality RSD:")
         print(f"  Removed nodes: {len(removed_nodes)}")
         print(f"  Avg degree of removed nodes: {avg_degree:.2f}")
 
@@ -94,7 +94,7 @@ class TestSpatialAlgorithms:
         assert len(removed_nodes) <= self.num_remove
         assert all(node in self.medium_spatial.nodes() for node in removed_nodes)
 
-        print(f"\nRegion Centrality RSE:")
+        print("\nRegion Centrality RSE:")
         print(f"  Removed nodes: {len(removed_nodes)}")
 
     def test_ga_sndhc_basic(self):
@@ -116,10 +116,10 @@ class TestSpatialAlgorithms:
         assert len(removed_nodes) <= self.num_remove
         assert all(node in self.small_spatial.nodes() for node in removed_nodes)
 
-        print(f"\nGA-SNDHC:")
+        print("\nGA-SNDHC:")
         print(f"  Removed nodes: {len(removed_nodes)}")
-        print(f"  Cost parameter p: 1.0")
-        print(f"  Cost constraint α: 0.5")
+        print("  Cost parameter p: 1.0")
+        print("  Cost constraint α: 0.5")
 
     def test_spatial_utils_normalize_coordinates(self):
         """Test coordinate normalization utility."""
@@ -138,9 +138,9 @@ class TestSpatialAlgorithms:
             assert 0 <= pos[0] <= 1, f"x-coordinate should be in [0,1], got {pos[0]}"
             assert 0 <= pos[1] <= 1, f"y-coordinate should be in [0,1], got {pos[1]}"
 
-        print(f"\nCoordinate Normalization:")
-        print(f"  Original range: (100-150, 200-250)")
-        print(f"  Normalized to: [0, 1] × [0, 1]")
+        print("\nCoordinate Normalization:")
+        print("  Original range: (100-150, 200-250)")
+        print("  Normalized to: [0, 1] × [0, 1]")
 
     def test_spatial_dismantling_effectiveness(self):
         """Test that spatial algorithms effectively dismantle spatial networks."""
@@ -175,7 +175,7 @@ class TestSpatialAlgorithms:
         print("Spatial Algorithm Effectiveness Comparison")
         print("="*60)
         print(f"Network: Random Geometric (N={self.large_spatial.number_of_nodes()}, r=0.125)")
-        print(f"Target: 20 nodes")
+        print("Target: 20 nodes")
         print("-"*60)
 
         for name, result in results.items():
@@ -275,10 +275,10 @@ class TestSpatialAlgorithms:
 
         avg_distance = np.mean(distances) if distances else 0
 
-        print(f"\nSpatial Clustering Analysis:")
+        print("\nSpatial Clustering Analysis:")
         print(f"  Removed nodes: {len(removed_nodes)}")
         print(f"  Average pairwise distance: {avg_distance:.3f}")
-        print(f"  (Lower values indicate more clustering)")
+        print("  (Lower values indicate more clustering)")
 
         # Spatial algorithms should create some clustering
         assert avg_distance < 0.5, "Spatial algorithms should create geographic clustering"
@@ -302,7 +302,7 @@ class TestSpatialAlgorithms:
         avg_degree = np.mean([self.medium_spatial.degree(node) for node in removed_nodes])
         network_avg_degree = np.mean([d for _, d in self.medium_spatial.degree()])
 
-        print(f"\nMarginal Region Importance (GA-SNDHC with p=2.0, α=0.3):")
+        print("\nMarginal Region Importance (GA-SNDHC with p=2.0, α=0.3):")
         print(f"  Removed nodes avg degree: {avg_degree:.2f}")
         print(f"  Network avg degree: {network_avg_degree:.2f}")
         print(f"  Ratio: {avg_degree/network_avg_degree:.2f}")

@@ -8,7 +8,6 @@ Chaos, 31(6), 061101. DOI: 10.1063/5.0046731
 """
 
 import networkx as nx
-import numpy as np
 from typing import List
 from tqdm import tqdm
 
