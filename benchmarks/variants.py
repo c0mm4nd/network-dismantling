@@ -8,7 +8,7 @@ import sys
 
 from network_dismantling.edge_selectors import BPDH
 
-from . import email_cores, finder_nd, schneider, shapley, tas
+from . import email_cores, finder_nd, schneider, tas
 from . import acquaintance_full, girvan, tad_refined, shear_splits, wu_refinement
 from .check import read
 from .extended import expect
@@ -25,11 +25,6 @@ def alternatives(root, cache):
     for name in schneider.REFERENCES:
         values = [float(runs[name, "8000", str(i)]["robustness"]) for i in range(3)]
         yield name, "MHRL-R", "8000 iterations", median(values)
-
-    for name, metric, value, _ in shapley.comparisons(
-        root, read, expect, adaptive=True
-    ):
-        yield name, metric, "resample after every cut", value
 
     targets = read(root / "tas.csv", ["graph", "method"])
     for name in tas.REFERENCES:

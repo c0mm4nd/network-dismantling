@@ -1,27 +1,16 @@
 """Sensitivity of the Karate 3-core experiment to the permutation seed."""
 
 from concurrent.futures import ProcessPoolExecutor
-from math import ceil, log
 
 import networkx as nx
 
 from . import shapley
 
 SEEDS = range(30)
-WIDTH = 16
 
 
 def run(seed):
-    graph = nx.karate_club_graph()
-    samples = ceil(log(nx.k_core(graph, 3).size()) / 0.05**2)
-    model = shapley.ShapleyCoreCut(k=3, samples=samples, seed=seed, beam_width=WIDTH)
-    beam = " ".join(f"{u}-{v}" for u, v in model.select(graph, 10))
-    return (
-        seed,
-        shapley.trace(graph, seed, False),
-        shapley.trace(graph, seed, True),
-        beam,
-    )
+    return seed, shapley.trace(nx.karate_club_graph(), seed)
 
 
 def curve(trace):
@@ -107,7 +96,7 @@ def optimum(g, k, budget):
 
 
 if __name__ == "__main__":
-    print("seed,cuts,adaptive,beam", flush=True)
+    print("seed,cuts", flush=True)
     with ProcessPoolExecutor(max_workers=4) as pool:
         for row in pool.map(run, SEEDS):
             print(*row, sep=",", flush=True)

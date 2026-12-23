@@ -48,24 +48,32 @@ def test_incremental_peeling_matches_full_core_recomputation(k):
     assert ShapleyCoreCut(k, 15, 7).scores(g) == {e: v / 15 for e, v in totals.items()}
 
 
-def test_adaptive_drops_redundant_edges_and_stops_on_collapse():
-    g = nx.disjoint_union(nx.cycle_graph(5), nx.cycle_graph(3))
-    cuts = ShapleyCoreCut(2, 100, adaptive=True).select(g, 8)
-    assert len(cuts) == 2
-    assert g.size() == 8
-    for edge in cuts:
-        assert nx.k_core(g, 2).has_edge(*edge)
-        g.remove_edge(*edge)
-    assert not nx.k_core(g, 2)
-
-
-def test_karate_static_and_adaptive_replay():
+def test_karate_static_replay():
     from pathlib import Path
     from benchmarks.check import read
     from benchmarks.extended import expect
     from benchmarks import shapley
 
     root = Path(shapley.__file__).parent / "results"
-    for adaptive, counts in [(False, [16, 15]), (True, [12, 6])]:
-        results = shapley.comparisons(root, read, expect, adaptive=adaptive)
-        assert [v for _, _, v, _ in results] == counts
+    results = shapley.comparisons(root, read, expect)
+    assert [v for _, _, v, _ in results] == [16, 15]
+
+
+def test_coalition_keeps_non_candidates_in_the_core():
+    g = nx.complete_graph(4)
+    # Removing either edge alone keeps the 2-core intact. Removing
+    # both peels just their shared vertex, leaving a triangle.
+    edges = [(1, 0), (0, 2)]
+    scores = ShapleyCoreCut(2, samples=100, candidates=iter(edges)).scores(g)
+    assert list(scores) == edges
+    assert sum(scores.values()) == pytest.approx(1)
+    assert all(0 < x < 1 for x in scores.values())
+    assert ShapleyCoreCut(candidates=[]).select(g, 3) == []
+
+
+@pytest.mark.parametrize("edges", [[(1, 0), (0, 1)], [(0, 1)] * 2, [(0, 8)], [(0, 5)]])
+def test_candidate_validation(edges):
+    g = nx.complete_graph(4)
+    g.add_edge(0, 5)
+    with pytest.raises(ValueError, match="candidate"):
+        ShapleyCoreCut(candidates=edges).scores(g)

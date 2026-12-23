@@ -186,9 +186,7 @@ GreedyCoreCut computes the cascade from each degree-k endpoint. All edges incide
 
 [Medya et al. (2020)](https://doi.org/10.65109/cryt3038) · [Implementation](../network_dismantling/edge_selectors/shapley_core_cut.py) · [Tests](../tests/test_shapley_core_cut.py)
 
-The AAMAS extended abstract proposes a game-theoretic ranking. This implementation samples permutations of all edges in the initial k-core. An edge receives the number of vertices peeled when it is removed in each permutation. The ranking uses the mean over samples. It can select redundant edges. Set `adaptive=True` to repeat the sampling on the residual core after every cut. This extension stops when the core collapses.
-
-With `beam_width>0`, an optional local search tries each remaining core edge and keeps at most that many distinct residual cores. It prefers fewer surviving vertices, then fewer edges, smaller cumulative core size and lower total rank in the initial Shapley ordering. Each prefix has to match or improve the original residual count for that budget. If all branches violate the bound, the selector returns the baseline. With `adaptive=True`, the adaptive sequence supplies this bound. Search can stop on collapse, and different budgets may produce different prefixes. Copying and peeling the candidate cores is expensive, so we recommend this mode only for small graphs. See the [30-seed comparison](experiments.md#shapleycorecut-on-karate-club).
+The AAMAS extended abstract proposes a game-theoretic ranking. This implementation samples permutations of all edges in the initial k-core. An edge receives the number of vertices peeled when it is removed in each permutation. The ranking uses the mean over samples. It can select redundant edges. [Algorithm 2](https://arxiv.org/pdf/1901.02166#page=4) selects a single top-b set. For a restricted candidate game as in Table 3, pass the edges in `candidates`. Edges outside that set still contribute to degrees. See the [30-seed comparison](experiments.md#shapleycorecut-on-karate-club).
 
 ### DCRSSelector
 

@@ -1,6 +1,7 @@
 """Sampled Shapley values for k-core minimization, Medya et al., AAMAS 2020."""
 
 import random
+from collections.abc import Iterable
 from typing import Any
 
 import networkx as nx
@@ -18,23 +19,30 @@ class ShapleyCoreCut(EdgeSelector):
         samples: int = 100,
         seed: int = 0,
         *,
-        adaptive: bool = False,
-        beam_width: int = 0,
+        candidates: Iterable[tuple[Any, Any]] | None = None,
     ):
         if k < 1 or samples < 1:
             raise ValueError("k and samples must be positive")
-        if not isinstance(beam_width, int) or beam_width < 0:
-            raise ValueError("beam_width must be a nonnegative integer")
-        self.beam_width = beam_width
+        self.candidates = None if candidates is None else tuple(candidates)
         self.k = k
         self.samples = samples
         self.seed = seed
-        self.adaptive = adaptive
 
     def scores(self, G: nx.Graph) -> dict[tuple[Any, Any], float]:
         require_simple_undirected(G)
         core = nx.k_core(G, k=self.k) if G else G
-        total = dict.fromkeys(core.edges, 0)
+        # Gamma limits which edges participate in the game. Other edges
+        # still support the core and must stay in every trial graph.
+        edges = core.edges if self.candidates is None else self.candidates
+        total = {}
+        for u, v in edges:
+            if not core.has_edge(u, v) or (v, u) in total or (u, v) in total:
+                raise ValueError(
+                    "Expected distinct candidate edges inside the initial k-core"
+                )
+            total[u, v] = 0
+        if not total:
+            return {}
         order = list(total)
         adjacency = {v: set(core[v]) for v in core}
         rng = random.Random(self.seed)
@@ -62,71 +70,13 @@ class ShapleyCoreCut(EdgeSelector):
                     trial[w].remove(x)
                     pending.append(w)
 
-    def _beam(self, graph, ranking, baseline):
-        """Search distinct residual cores while protecting the baseline curve."""
-        core = nx.k_core(graph, self.k)
-        original = {v: set(core[v]) for v in core}
-        # States contain the chosen edge ranks, residual graph and sum of core sizes.
-        frontier = [((), original, 0)]
-        bound = {v: adj.copy() for v, adj in original.items()}
-        for a, b in baseline:
-            if a in bound and b in bound[a]:
-                self._peel(bound, a, b)
-            candidates = {}
-            for indices, adj, area in frontier:
-                for rank, (u, v) in enumerate(ranking):
-                    if u not in adj or v not in adj[u]:
-                        continue
-                    trial = {x: nbrs.copy() for x, nbrs in adj.items()}
-                    self._peel(trial, u, v)
-                    if len(trial) > len(bound):
-                        continue
-                    # Distinct surviving edge sets identify distinct k-cores.
-                    if not trial:
-                        return [ranking[j] for j in (*indices, rank)]
-                    key = tuple(
-                        j
-                        for j, (x, y) in enumerate(ranking)
-                        if x in trial and y in trial[x]
-                    )
-                    new_area = area + len(trial)
-                    priority = (len(trial), len(key), new_area, sum(indices) + rank)
-                    if key in candidates and candidates[key][0] <= priority:
-                        continue
-                    candidates[key] = (priority, (*indices, rank), trial, new_area)
-                    if len(candidates) > self.beam_width:
-                        del candidates[max(candidates, key=lambda k: candidates[k][0])]
-            if not candidates:
-                # A promising branch may be unable to match a later baseline cut.
-                return baseline
-            frontier = [
-                item[1:]
-                for item in sorted(candidates.values(), key=lambda item: item[0])
-            ]
-        return [ranking[i] for i in frontier[0][0]]
-
     def select(self, G: nx.Graph, num_edges: int) -> list[tuple[Any, Any]]:
-        """Rank once (Algorithm 2) or resample after each cut with adaptive=True.
+        """Algorithm 2 returns the top b edges of one sampled ranking.
 
-        Positive beam_width adds a local search for small graphs. Every prefix
-        must leave at most the original core size at that budget. The selected
-        sequence can depend on the requested budget and stops on collapse.
+        By default Gamma contains all initial core edges. Pass candidates to
+        restrict the game as in Table 3. Ties retain candidate order.
         """
         if num_edges <= 0:
             return []
         scores = self.scores(G)
-        if not scores:
-            return []
-        ranking = sorted(scores, key=scores.get, reverse=True)
-        if self.adaptive:
-            h = G.copy()
-            cuts = []
-            while scores and len(cuts) < num_edges:
-                edge = max(scores, key=scores.get)
-                h.remove_edge(*edge)
-                cuts.append(edge)
-                if len(cuts) < num_edges:
-                    scores = self.scores(h)
-        else:
-            cuts = ranking[:num_edges]
-        return self._beam(G, ranking, cuts) if self.beam_width else cuts
+        return sorted(scores, key=scores.get, reverse=True)[:num_edges]
