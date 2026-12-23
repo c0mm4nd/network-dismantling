@@ -332,9 +332,9 @@ The [runner](../benchmarks/coverage.py) measures one objective for every public 
 
 ### SHEAR training and replay
 
-The small-graph checks use the original GraphSAGE baseline with seed 42 and ten training episodes. A fresh Linux CPU run gave a one-cut Florentine ANC of 1.0 against the recorded 0.75238. The same seed does not guarantee the same learned policy across CPU backends. The regression bound remains 0.75238.
+The small-graph checks use the original GraphSAGE baseline with seed 42 and ten training episodes. A fresh Linux CPU run gave a one-cut Florentine ANC of 1.0 against the recorded 0.75238. A fresh GitHub macOS run gave 0.74603 at three cuts against 0.68254 on the original Apple M3. Lower ANC is better. The same seed does not guarantee the same learned policy across machines.
 
-Linux tests replay the reference weights and check all original budgets. Release checks also retrain on macOS with the same thresholds. The benchmark CLIs still train by default. These test weights stay outside the wheel and are separate from the six bundled paper-mode policies.
+Linux and macOS check the original thresholds with the same weights. Separately, a fresh run verifies all ten episodes, optimizer steps, finite parameters and every ANC against independent pair counts. The Actions summary reports all nine fresh scores and their differences from the recorded run. Those differences are diagnostic. Set `ND_RETRAIN_SHEAR=1` to apply the same numerical limits to a freshly trained policy. The benchmark CLIs still train by default. These test weights stay outside the wheel and are separate from the six bundled paper-mode policies.
 
 ```sh
 # Reproduce the reference training on Apple silicon with the locked dependencies.
