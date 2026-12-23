@@ -148,7 +148,7 @@ foodweb-baywet,FINDER/MIND,relative AUC (MIND=100),106.36339997688664,106.4,-0.0
 dimacs10-celegansneural,FINDER/MIND,relative AUC (MIND=100),115.48990550854886,115.5,-0.0100944915,3% relative,lower,118.965,True,publication or release
 london_transport_multiplex_aggr,FINDER/MIND,relative AUC (MIND=100),127.86257730817287,129.0,-1.1374226918,3% relative,lower,132.87,True,publication or release
 BG,DNE_MF-R,robustness,0.228381712161989,0.228,0.0003817122,0.02,lower,0.248,True,publication or release
-BG,DNE-R,robustness,0.228175461361015,0.228,0.0001754614,0.02,lower,0.248,True,publication or release
+BG,DNE-R,robustness,0.228175461361015,0.228,0.0001754614,0.02,lower,0.248,True,other method as proxy
 regular-d3-k2,WeakNeighbor-fraction,vertex fraction,0.2501017252604167,0.25,0.0001017253,0.02,lower,0.27,True,publication or release
 regular-d4-k2,WeakNeighbor-fraction,vertex fraction,0.3376668294270833,0.3376,6.68294e-05,0.02,lower,0.35760000000000003,True,publication or release
 regular-d4-k3,WeakNeighbor-fraction,vertex fraction,0.07421875,0.0744,-0.00018125,0.02,lower,0.0944,True,publication or release

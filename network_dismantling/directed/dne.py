@@ -54,6 +54,8 @@ class DNE(NodeSelector):
         - False: Slower (O(m × N³)), exact calculation
     normalize_entropy : bool, optional (default=True)
         Whether to normalize entropy values
+    adaptive : bool, optional (default=False)
+        Rank once as in the BG benchmark. True requests legacy recomputation.
 
     Examples
     --------
@@ -84,7 +86,7 @@ class DNE(NodeSelector):
         use_mean_field: bool = True,
         normalize_entropy: bool = True,
         *,
-        adaptive: bool = True,
+        adaptive: bool = False,
     ):
         super().__init__()
         self.tau = tau
@@ -409,7 +411,7 @@ class DNE_MF(DNE):
     The symmetric eigensolver still has cubic cost per entropy evaluation.
     """
 
-    def __init__(self, tau: float = 0.001, normalize_entropy: bool = True, *, adaptive=True):
+    def __init__(self, tau: float = 0.001, normalize_entropy: bool = True, *, adaptive=False):
         """
         Initialize DNE with mean-field approximation.
 
@@ -419,8 +421,10 @@ class DNE_MF(DNE):
             Random walk time parameter
         normalize_entropy : bool, optional (default=True)
             Whether to normalize entropy values
+    adaptive : bool, optional (default=False)
+        Rank once as in the BG benchmark. True requests legacy recomputation.
         adaptive : bool
-            Set False for a single static ranking as in the BG experiment.
+            Use the static BG ranking by default. True requests legacy recomputation.
         """
         super().__init__(
             tau=tau,

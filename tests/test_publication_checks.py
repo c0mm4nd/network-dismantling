@@ -243,6 +243,8 @@ def test_invalid_trace(recordings, file, field, replacement):
 def test_evidence_not_confused_with_direct_paper_performance():
     from benchmarks.report import evidence
 
+    assert evidence("DNE-R") == "other method as proxy"
+    assert evidence("DNE_MF-R") == "publication or release"
     assert evidence("NetShield-radius") == "independent implementation"
     assert evidence("StrongPairGreedy-pairs") == "certified from published bound"
     assert evidence("SHEARSelector-ANC") == "inventors' patent"

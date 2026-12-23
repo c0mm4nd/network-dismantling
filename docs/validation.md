@@ -4,7 +4,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 
 | Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
-| Numerical targets from tables or released results | 29 | 207/215 |
+| Numerical targets from tables or released results | 28 | 206/214 |
 | Cost measured by running the authors’ implementation | 5 | 46/46 |
 | Estimates read from figures | 16 | 72/76 |
 | Inventors’ published patent results | 1 | 4/6 |
@@ -16,9 +16,9 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Author code for one stage | 0 | 20/20 |
 | Worked examples | 0 | 6/6 |
 | Independent numerical replay of a local extension | 1 | 36/36 |
-| Target borrowed from another method | 0 | 22/23 |
+| Target borrowed from another method | 1 | 23/24 |
 
-All **57 selectors** have a performance comparison for their own objective. **50** use a paper table, a released result, author code or a figure estimate. That count includes both DNE variants sharing the [same paper column](#dne). The other seven use different evidence. SHEAR uses a patent, NetShield uses TIGER and CoreGDM runs the authors’ modules under a local driver. StrongPairGreedy and BPDH_Accurate use proven bounds. BruteForce uses an independent integer program. MultiscaleEntanglementCentrality is a local extension checked by a second numerical implementation. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have an objective check. **49** have performance targets from a paper table, a released result, author code or a figure estimate. Another eight use different evidence. Only DNE_MF has a matching [BG paper column](#dne). Exact DNE is compared to the mean-field result as a proxy. SHEAR uses a patent, NetShield uses TIGER and CoreGDM runs the authors’ modules under a local driver. StrongPairGreedy and BPDH_Accurate use proven bounds. BruteForce uses an independent integer program. MultiscaleEntanglementCentrality is a local extension checked by a second numerical implementation. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
 Selectors with multiple sources count once under their strongest evidence. For example, GirvanNewman contributes a label check and 15 figure estimates. A method can miss targets even when it has an external reference.
 
@@ -78,7 +78,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [MultiscaleEntanglementCentrality](../benchmarks/multiscale.py) | ARI at six prefixes and each scale, static and adaptive | 1e-9 absolute | 36/36 |
 | [MultiscaleEntanglementCentrality](../benchmarks/results/flow.csv) | Mean ARI against the single-scale figure as a proxy | 0.02 absolute | 18/18 |
 
-The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **474/489** meet the selected targets, including **424/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
+The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **474/489** meet the selected targets, including **423/437** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
 **47 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
 
@@ -107,7 +107,7 @@ All four checkpoint results independently meet the references (MIND = 100). The 
 
 ### DNE
 
-[Wu et al., §3.2, Fig. 3 and Tables 2–3](https://doi.org/10.1016/j.chaos.2025.116404) specify that the dismantling experiments use the mean-field approximation. The [BG runner](../benchmarks/blogs.py) ranks all 1,224 vertices once at τ = 0.001 on 19,022 arcs after removing three self-loops. Use `DNE_MF(adaptive=False)` for this static order. The default still recomputes scores. Matching the two score vectors by vertex gives Pearson r = 0.999999985, consistent with Fig. 3. Mean-field weak-component robustness is 0.22838 against 0.228. The existing exact-entropy comparison (0.22818) uses the same method-family target. The paper reports a single DNE column and does not publish a separate exact-entropy run.
+[Wu et al., §3.2, Fig. 3 and Tables 2–3](https://doi.org/10.1016/j.chaos.2025.116404) specify that the dismantling experiments use the mean-field approximation. The [BG runner](../benchmarks/blogs.py) ranks all 1,224 vertices once at τ = 0.001 on 19,022 arcs after removing three self-loops. The default `DNE_MF()` uses this static order. The older `adaptive=True` option recomputes scores and is excluded from the comparison. Matching the two score vectors by vertex gives Pearson r = 0.999999985, consistent with Fig. 3. Mean-field weak-component robustness is 0.22838 against 0.228. The existing exact-entropy comparison (0.22818) uses the same method-family target. The paper reports a single DNE column and does not publish a separate exact-entropy run.
 
 For Table 2 we recalculate the propagation operator after **every** removal and normalize by the intact graph (Eqs. 3, 4 and 9). For zero out-degree the transition rule is unspecified. We chose absorbing sinks to conserve probability after observing that zero rows give much lower values at longer times. This choice is informed by the benchmark. The [runner](../benchmarks/blog_flow.py) saves all 1,225 samples per curve, including the baseline. The [tests](../tests/test_blog_flow.py) verify the sink convention analytically and replay selected ranks on the unpruned graphs.
 

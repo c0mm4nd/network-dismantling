@@ -129,6 +129,8 @@ def evidence(metric):
     if metric == "BruteForce-optimum-cost":
         return "independent optimization"
     name = selector(metric)
+    if metric == "DNE-R":
+        return "other method as proxy"
     if metric == "CIDR-R":
         return "publication or release"
     if name == "NetShield":

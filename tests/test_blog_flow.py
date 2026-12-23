@@ -7,14 +7,15 @@ import pytest
 
 from benchmarks import blogs, blog_flow
 from benchmarks.check import read
-from network_dismantling.directed import DNE_MF
+from network_dismantling.directed import DNE, DNE_MF
 
 ROOT = Path(blog_flow.__file__).parent / "results"
 
 
-def test_paper_ranking_matches_static_scores():
+@pytest.mark.parametrize("model", [DNE_MF(), DNE(use_mean_field=False)])
+def test_paper_ranking_matches_static_scores(model):
     g = nx.gnp_random_graph(19, 0.23, seed=7, directed=True)
-    model = DNE_MF(adaptive=False)
+    assert not model.adaptive
     initial = model._compute_directed_entropy(g)
     expected = sorted(
         g, key=lambda v: model._compute_dne_score(g, v, initial), reverse=True
