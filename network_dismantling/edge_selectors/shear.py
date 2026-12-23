@@ -20,15 +20,13 @@ import torch.nn.functional as F
 from collections import deque
 import random
 import networkx as nx
-from typing import List, Tuple, Any, Optional, Dict
-import pickle
+from typing import List, Tuple, Any, Optional
 import os
 
 from .edge_selector import EdgeSelector
 
 from torch_geometric.nn import SAGEConv
 from torch_geometric.data import Data
-from torch_geometric.utils import from_networkx
 
 
 class GraphEncoder(nn.Module):
@@ -43,10 +41,9 @@ class GraphEncoder(nn.Module):
         self.W1 = nn.Linear(input_dim, hidden_dim)
         
         # GraphSAGE layers
-        self.convs = nn.ModuleList()
-        for i in range(num_layers):
-            in_dim = hidden_dim if i > 0 else hidden_dim
-            self.convs.append(SAGEConv(in_dim, hidden_dim))
+        self.convs = nn.ModuleList(
+            SAGEConv(hidden_dim, hidden_dim) for _ in range(num_layers)
+        )
         
         self.W2 = nn.Linear(hidden_dim, hidden_dim)
         self.W3 = nn.Linear(hidden_dim, hidden_dim)
@@ -60,7 +57,7 @@ class GraphEncoder(nn.Module):
         h = F.normalize(h, p=2, dim=1)
         
         # GraphSAGE aggregation
-        for i, conv in enumerate(self.convs):
+        for conv in self.convs:
             h_neighbors = conv(h, edge_index)
             
             # Apply separate transformations before concatenation
