@@ -187,8 +187,7 @@ class SpatialUtils:
 
         Args:
             G: Graph to evaluate
-            metric: Performance metric ('lcc' for largest connected component size,
-                   'nc' for natural connectivity)
+            metric: Use ``lcc`` for largest component size or ``nc`` for natural connectivity.
 
         Returns:
             Performance value
