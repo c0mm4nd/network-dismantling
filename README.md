@@ -4,17 +4,16 @@
 [![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A comprehensive Python framework for network dismantling with state-of-the-art algorithms from basic centrality to deep learning methods.
+Choose nodes, edges or spatial regions to remove from a NetworkX graph, then measure the effect on connectivity, information flow or higher-order structure.
 
-> From the repository root, run `python -m benchmarks.check --literature` to compare with published results. The [validation report](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#published-results) lists where a method follows the paper or author code but falls short of the reported performance.
+> All 57 selectors have [small-graph checks](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/coverage.csv). For 49 selectors with literature comparisons, 324 of 336 measurements meet their targets. The [validation report](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#reviewed-performance-gaps) explains the 12 shortfalls and the limits of each comparison.
 
 ## Features
 
-- **57 selectors** span centrality, network automata, spectral methods and deep learning
-- **Spatial Network Support**: Geographic/coordinate-based algorithms (GA-SNDHC, Circle Model, Region Centrality)
-- **Modular Design**: Mix and match selectors, operators, and evaluators
-- **Offline inference** with the bundled MIND policy and six locally trained SHEAR checkpoints
-- **PyTorch Integration**: Neural network-based strategies (GAT, GNN, DQN)
+- **57 selectors** for node, edge, directed and spatial dismantling, including methods from ICLR, AAAI and Nature Communications in 2026.
+- **Modular evaluation** with interchangeable selectors, removal operators and metrics such as largest connected component size and global efficiency.
+- **Offline inference** with the bundled MIND policy and six locally trained SHEAR checkpoints.
+- **Reproducible comparisons** with [reference values and tolerances](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#published-results) and [results for each selector](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/methods.csv).
 
 ## Installation
 
@@ -68,17 +67,17 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This [CPU implementation](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#spr) trains on the input graph and ranks nodes by their learned scores.
 - **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
 - **CommunityBridge** (2023) recomputes communities and ranks external links globally or within the largest community.
-- **GASC-BA / GASC-CM** (2025): Graph attention with shortcut connections
-- **EntanglementCentrality** (2023) ranks nodes by the change in diffusion entropy. The [multiscale extension](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#multiscale-entropy-and-information-flow) sums gains across diffusion times.
+- **GASC-BA / GASC-CM** (2025) combine graph attention with shortcut connections.
+- **EntanglementCentrality** (2023) ranks nodes by the change in diffusion entropy. The local `MultiscaleEntanglementCentrality` [extension](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#multiscale-entropy-and-information-flow) sums gains across diffusion times.
 - **MHRL / AMH** (2025) optimize a complete removal order using Schneider robustness. MHRL supports the [seven operator combinations](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#wu-empirical-networks) from Table 6.
 
 #### Classical & Spectral
 - **BruteForce** finds a [minimum vertex cut](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bruteforce-component-size-target) for a component size limit on small graphs. If the search depth or budget is insufficient, it falls back to adaptive degree.
-- **GND / GNDR** (2019): Spectral bisection with cost support
+- **GND** (2019) uses spectral bisection with optional node costs. Set `use_reinsertion=True` for GNDR.
 - **CoreHD** (2016) decycles the 2-core and splits the remaining trees.
 - **MinSum** (2016) combines min-sum messages, tree splitting and optional reinsertion.
 - **ExplosiveImmunization** (2016) uses inverse cluster growth with `strategy="reverse"`.
-- **CollectiveInfluence**: Non-local influence measure
+- **CollectiveInfluence** (2015) recomputes scores from excess degrees at a chosen radius after each removal.
 - **Degree / Betweenness** rank nodes once. **AdaptiveDegree / AdaptiveBetweenness** recompute after each removal.
 - **CIDR** refines collective influence by reinsertion. Use [`paper=True`](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#cidr) for the 1% stopping rule and batched reinsertion. **MultiplexHDA** uses degree products across two layers.
 - **CollapsedCore** and **WeakNeighbor** target the k-core. **CollapsedTruss** targets the k-truss.
@@ -91,27 +90,26 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **DCRSSelector** (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#nirm).
 - **GDM** (2021) ranks nodes with graph attention. **CoreGDM** (2023) focuses on the residual 2-core. With [published weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#gdm-and-explosive-immunization), use `GDM(checkpoint=path)` or `CoreGDM(checkpoint=path)` for the authors’ attention direction.
 - **FINDER** supports the authors’ 78,000-step checkpoint and a local feature-based DQN. See [benchmark results](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#finder).
-- **GASC_BA** trains on synthetic Barabási–Albert graphs.
-- **GASC_CM** trains on configuration models tailored to the input graph.
+- `GASC_BA()` trains on Barabási–Albert graphs. `GASC_CM(target_graph=G)` trains on configuration models tailored to the input graph. See the [training budgets](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#gasc).
 
 ### Spatial Network Algorithms
 
 For networks with geographic coordinates (`pos` attribute):
 
-- **GA-SNDHC** (2026): Genetic algorithm with cost constraints
-- **RegionCentralityRSD/RSE** (2021) score regions by degree or intersecting edges. Use `select_circles` for RSD and `select_edges` for RSE.
+- **GA_SNDHC** (2026) uses a genetic algorithm to place circles under a node removal cost constraint.
+- **RegionCentralityRSD** and **RegionCentralityRSE** (2021) score regions by degree or intersecting edges. Use `select_circles` for RSD and `select_edges` for RSE.
 - **DisintegrationCircleModel** (2019) places circles by tabu search. Use `select_lcc` to minimize the largest component with a fixed circle budget.
 
 ### Edge Selection
 
-- **CEP** (2026) merges communities under a size limit and reorders the edges between them.
+- **CEP** (2026) cuts between communities, then uses a size limit to select cuts within communities. It can reorder the resulting sequence.
 - **TileDamage** (2025) groups spatial edges by the grid cells they cross.
 - **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core. ShapleyCoreCut takes the [top edges from one sampled ranking](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#shapleycorecut-on-karate-club).
 - **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH** (2024) uses belief propagation to remove edges. The local [BPDH_Accurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdh_accurate-forest-target) variant removes the minimum number of edges needed to leave a forest.
-- **SHEAR** learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
-- **PATHATTACK** uses LP rounding or greedy cuts to make a chosen path uniquely shortest. **EigenScoreCutSelector** and **NaiveEdgeCutSelector** provide alternative rankings.
+- **SHEARSelector** (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
+- **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLPSelector` or `PathAttackGreedySelector`. **EigenScoreCutSelector** and **NaiveEdgeCutSelector** provide alternative rankings.
 
 ### Directed Network Algorithms
 
@@ -244,37 +242,56 @@ Contributions welcome! Please:
 # Development setup
 python -m pip install -e ".[dev]"
 python -m pytest tests/
-black network_dismantling/
+python -m benchmarks.check --literature
 ```
 
 ## Citation
+
+Cite the software version you used and the original paper for each method.
 
 ```bibtex
 @software{network_dismantling_framework,
   title={Network Dismantling Framework},
   author={Command Mao},
-  year={2025},
+  year={2026},
+  version={0.1.0},
   url={https://github.com/c0mm4nd/network-dismantling}
 }
 ```
 
 ## References
 
-[Papers by year](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/coverage.md) · [Validation and reproduction](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md) · [Results by method](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/methods.csv) · [Method details and benchmark scope](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md) · [BibTeX](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/references.bib)
+[Results by method](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/methods.csv) · [Method details and benchmark scope](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md) · [BibTeX](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/references.bib)
 
-- **LGD-NA** (Adler et al., ICLR 2026) — [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html)
-- **MIND** (Tian et al., AAAI 2026) — [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790)
-- **TAD** (Liu et al., Nature Communications 2026) — [Optimal dismantling of directed networks](https://doi.org/10.1038/s41467-026-74467-1)
-- **GASC** (Hong et al. 2025): GAT with shortcut connections
-- **EntanglementCentrality** (Ghavasieh et al. 2023): von Neumann entropy
-- **GDM** (Grassia et al. 2021): Graph Attention Networks
-- **GND** (Ren et al. 2019): Spectral bisection
-- **CoreHD** (Zdeborová et al. 2016): 2-core decomposition
-- **MinSum** (Braunstein et al. 2016) uses time-indexed min-sum messages.
-- **BPDH** (Peng et al. 2024): Higher-order structure dismantling
-- **Spatial algorithms** (Deng, Wu et al. 2019-2026): Geographic networks
+The [2017–2026 index](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/coverage.md) covers 84 publications. The tables below link to all 38 papers with a local implementation, variant or baseline in that index, plus eight earlier papers. A citation identifies the source of a method. See the [validation report](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#published-results) for the measured results.
 
-See [classical methods](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#classical-methods-and-their-objectives) for the papers behind the adaptive, immunization and edge removal baselines.
+| 2026 method | Paper | Venue |
+|---|---|---|
+| LGD-NA | Adler et al. · [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) | ICLR |
+| MIND | Tian et al. · [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790) | AAAI |
+| TAD | Liu et al. · [Optimal dismantling of directed networks](https://doi.org/10.1038/s41467-026-74467-1) | Nature Communications |
+| SPR | Zhou et al. · [Dismantling complex networks based on higher-order graph neural network](https://doi.org/10.1038/s42005-026-02601-y) | Communications Physics |
+| CEP | Wu et al. · [Network dismantling with community-based edge percolation](https://doi.org/10.1016/j.ipm.2025.104295) | Information Processing & Management |
+| GA-SNDHC | Shen et al. · [Spatial network disintegration with heterogeneous cost: Revealing the marginal yet critical regions through genetic algorithms](https://doi.org/10.1016/j.ress.2025.111612) | Reliability Engineering & System Safety |
+
+| Objective or approach | Earlier papers by method, venue and year |
+|---|---|
+| Learning from graph structure | [GASC-BA / GASC-CM (Chaos, Solitons & Fractals 2025)](https://doi.org/10.1016/j.chaos.2025.116148) · [DCRS (WWW 2023)](https://doi.org/10.1145/3543507.3583233) · [NIRM (CIKM 2022)](https://doi.org/10.1145/3511808.3557290) |
+| Learned removal orders | [CoreGDM (Complex Networks XIV 2023)](https://doi.org/10.1007/978-3-031-28276-8_8) · [GDM (Nature Communications 2021)](https://doi.org/10.1038/s41467-021-25485-8) · [FINDER (Nature Machine Intelligence 2020)](https://doi.org/10.1038/s42256-020-0177-2) |
+| Search and spectral partitioning | [MHRL / AMH (J. Phys. Complexity 2025)](https://doi.org/10.1088/2632-072X/adfff1) · [GND / GNDR (PNAS 2019)](https://doi.org/10.1073/pnas.1806108116) · [MinSum (PNAS 2016)](https://doi.org/10.1073/pnas.1605083113) |
+| Centrality and communities | [FitnessCentrality (J. Phys. Complexity 2025)](https://doi.org/10.1088/2632-072x/ada845) · [DomiRank (Nature Communications 2024)](https://doi.org/10.1038/s41467-023-44257-0) · [CommunityBridge (Scientific Reports 2023)](https://doi.org/10.1038/s41598-023-40867-2) |
+| Connectivity and short paths | [DistanceCriticalNodes (INFORMS J. Computing 2022)](https://doi.org/10.1287/ijoc.2021.1136) · [APTA (Nature Communications 2017)](https://doi.org/10.1038/ncomms14223) · [Static and adaptive centralities (Physical Review E 2002)](https://doi.org/10.1103/PhysRevE.65.056109) |
+| Influence and immunization | [CIDR (Scientific Reports 2018)](https://doi.org/10.1038/s41598-018-32874-5) · [ExplosiveImmunization (PRL 2016)](https://doi.org/10.1103/PhysRevLett.117.208301) · [CollectiveInfluence (Nature 2015)](https://doi.org/10.1038/nature14604) · [AcquaintanceImmunization (PRL 2003)](https://doi.org/10.1103/PhysRevLett.91.247901) |
+| Diffusion and spectral radius | [EntanglementCentrality (Physical Review Research 2023)](https://doi.org/10.1103/PhysRevResearch.5.013084) · [NetShield (ICDM 2010)](https://doi.org/10.1109/ICDM.2010.54) |
+| Decycling and core collapse | [WeakNeighbor (Physical Review E 2019)](https://doi.org/10.1103/physreve.99.022310) · [CollapsedCore (AAAI 2017)](https://doi.org/10.1609/aaai.v31i1.10482) · [CoreHD (Scientific Reports 2016)](https://doi.org/10.1038/srep37954) |
+| Core and truss reduction | [BPDH (Entropy 2024)](https://doi.org/10.3390/e26030248) · [ShapleyCoreCut (AAMAS extended abstract 2020)](https://doi.org/10.65109/cryt3038) · [CollapsedTruss (IEEE TKDE 2020)](https://doi.org/10.1109/tkde.2018.2880976) · [GreedyCoreCut (CIKM 2018)](https://doi.org/10.1145/3269206.3269254) |
+| Edge ranking | [SHEAR (Knowledge-Based Systems 2023)](https://doi.org/10.1016/j.knosys.2023.110562) · [LaplacianEdgeDismantling (Physical Review Research 2023)](https://doi.org/10.1103/physrevresearch.5.013076) · [Girvan–Newman (PNAS 2002)](https://doi.org/10.1073/pnas.122653799) |
+| Protected paths | [PATHATTACK (ACM TKDD 2023)](https://doi.org/10.1145/3622941) · [PATHATTACK (ECML PKDD 2021)](https://doi.org/10.1007/978-3-030-86520-7_33) |
+| Directed networks | [DNE / DNE_MF (Chaos, Solitons & Fractals 2025)](https://doi.org/10.1016/j.chaos.2025.116404) · [StrongPairGreedy (ACM JEA 2018)](https://doi.org/10.1145/3228332) · [StrongPairGreedy (ALENEX 2017)](https://doi.org/10.1137/1.9781611974768.4) |
+| Spatial networks | [TileDamage (Communications Physics 2025)](https://doi.org/10.1038/s42005-025-02228-5) · [Region centrality (Chaos 2021)](https://doi.org/10.1063/5.0046731) · [Disintegration circle model (Chaos 2019)](https://doi.org/10.1063/1.5093201) |
+| Multiplex networks | [MultiplexHDA (Nature Communications 2017)](https://doi.org/10.1038/s41467-017-01442-2) |
+
+`MultiscaleEntanglementCentrality` and `BPDH_Accurate` are local extensions. The [experiment notes](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#additional-performance-comparisons) distinguish them from the original methods and describe the independent checks for `BruteForce`.
 
 ## License
 
@@ -286,7 +303,7 @@ MIT License. The MIND policy and adapted inference code include the [upstream MI
 
 ## Support
 
-- **Documentation**: [Full docs](https://network-dismantling.readthedocs.io/)
+- [API guide for the current branch](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/source/index.rst) · [Read the Docs](https://network-dismantling.readthedocs.io/)
 - **Issues**: [GitHub Issues](https://github.com/c0mm4nd/network-dismantling/issues)
 - [Example guide](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md)
 - [Release instructions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/releasing.md)
