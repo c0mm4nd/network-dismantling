@@ -248,3 +248,17 @@ def test_evidence_not_confused_with_direct_paper_performance():
     assert evidence("SHEARSelector-ANC") == "inventors' patent"
     assert evidence("EntanglementCentrality-ARI") == "figure estimate"
     assert evidence("MultiscaleEntanglementCentrality-ARI") == "other method as proxy"
+
+
+def test_finder_uses_one_released_policy_even_when_local_auc_is_lower(recordings):
+    from benchmarks import finder_nd
+    from benchmarks.extended import expect
+    from benchmarks.check import read
+
+    mind = read(recordings / "mind.csv", ["graph"])
+    actual = {g: value for g, m, value, _ in check.measurements(recordings) if m == "FINDER/MIND"}
+    expected = {
+        g: 100 * area / float(mind[g,]["mind_auc"])
+        for g, area in finder_nd.scores(recordings, read, expect)
+    }
+    assert actual == pytest.approx(expected)

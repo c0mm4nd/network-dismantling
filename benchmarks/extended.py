@@ -159,11 +159,11 @@ def compare(root, read, auc):
     trials = read(root / "finder.csv", ["graph", "seed"])
     expect(trials, ((name, str(seed)) for name in finder.TARGETS for seed in range(3)))
     for name, ref in finder.TARGETS.items():
-        result = median(
-            value(trials[name, str(i)], "auc", int(auc[name,]["n"])) for i in range(3)
-        )
-        # Report the lower AUC of the two configurations on every graph.
-        result = min(result, released[name])
+        # Audit the local runs separately. Only the authors' step-78000
+        # checkpoint supplies the paper comparison on every input.
+        for i in range(3):
+            value(trials[name, str(i)], "auc", int(auc[name,]["n"]))
+        result = released[name]
         yield name, "FINDER/MIND", 100 * result / value(auc[name,], "mind_auc"), ref
 
     from . import blogs

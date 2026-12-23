@@ -46,7 +46,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [FitnessCentrality and GirvanNewman](../benchmarks/figures.py) | Vertex labels on a chain and Karate Club | Exact | 2/2 |
 | [LGD-NA](../benchmarks/results/geometry.csv) on College Messages | Normalized area for CND, RA2 and RA2num | 3% relative | 3/3 |
 | [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
-| [FINDER](../benchmarks/results/finder.csv) | Lower of two AUCs divided by MIND AUC on four graphs | 3% relative | 4/4 |
+| [FINDER](../benchmarks/results/finder.csv) | Released step-78,000 checkpoint AUC divided by MIND AUC on four graphs | 3% relative | 4/4 |
 | [DNE_MF information flow](../benchmarks/results/blog_absorbing.csv) | Mean normalized received information at three diffusion times | 0.02 absolute | 3/3 |
 | [DNE and DNE_MF](../benchmarks/results/blogs.csv) | Weak-component robustness on BG against the DNE reference | 0.02 absolute | 2/2 |
 | [WeakNeighbor](../benchmarks/results/regular.csv) | Mean fraction to empty each regular graph’s k-core | 0.02 absolute | 15/15 |
@@ -103,7 +103,7 @@ The [checkpoint runner](../benchmarks/finder_nd.py) uses [Fan et al.’s FINDER_
 | C. elegans | 203.88 | 115.49 | 115.5 |
 | London | 76.68 | 127.86 | 129.0 |
 
-All four checkpoint results independently meet the references (MIND = 100). For continuity the regression table takes the lower of the two observed AUCs on each graph. This requires running both configurations and favors the local DQN on London. The checkpoint comparison tests inference only.
+All four checkpoint results independently meet the references (MIND = 100). The main comparison uses the same released weights on all graphs. Local training appears in the diagnostics only. The checkpoint comparison tests inference only.
 
 ### DNE
 

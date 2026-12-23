@@ -146,7 +146,7 @@ Contiguous-USA,GASC_CM-ANC,prefix ANC (figure estimate),0.05935027072053311,0.05
 foodweb-baydry,FINDER/MIND,relative AUC (MIND=100),107.62528177561991,107.7,-0.0747182244,3% relative,lower,110.93100000000001,True,publication or release
 foodweb-baywet,FINDER/MIND,relative AUC (MIND=100),106.36339997688664,106.4,-0.0366000231,3% relative,lower,109.59200000000001,True,publication or release
 dimacs10-celegansneural,FINDER/MIND,relative AUC (MIND=100),115.48990550854886,115.5,-0.0100944915,3% relative,lower,118.965,True,publication or release
-london_transport_multiplex_aggr,FINDER/MIND,relative AUC (MIND=100),76.68496227519334,129.0,-52.3150377248,3% relative,lower,132.87,True,publication or release
+london_transport_multiplex_aggr,FINDER/MIND,relative AUC (MIND=100),127.86257730817287,129.0,-1.1374226918,3% relative,lower,132.87,True,publication or release
 BG,DNE_MF-R,robustness,0.228381712161989,0.228,0.0003817122,0.02,lower,0.248,True,publication or release
 BG,DNE-R,robustness,0.228175461361015,0.228,0.0001754614,0.02,lower,0.248,True,publication or release
 regular-d3-k2,WeakNeighbor-fraction,vertex fraction,0.2501017252604167,0.25,0.0001017253,0.02,lower,0.27,True,publication or release

@@ -8,7 +8,7 @@ import sys
 
 from .forest_diagnostic import refine_forest_cut
 
-from . import email_cores, finder_nd, schneider
+from . import email_cores, finder, schneider
 from . import acquaintance_full, girvan, tad_refined, shear_splits, wu_refinement
 from .check import read
 from .extended import expect
@@ -17,9 +17,11 @@ from .quality import meets
 
 def alternatives(root, cache):
     mind = read(root / "mind.csv", ["graph"])
-    for name, area in finder_nd.scores(root, read, expect):
+    trials = read(root / "finder.csv", ["graph", "seed"])
+    for name in finder.TARGETS:
+        area = median(float(trials[name, str(i)]["auc"]) for i in range(3))
         ratio = 100 * area / float(mind[name,]["mind_auc"])
-        yield name, "FINDER/MIND", "released checkpoint alone", ratio
+        yield name, "FINDER/MIND", "local DQN, 20 episodes", ratio
 
     runs = read(root / "mhrl.csv", ["graph", "iterations", "seed"])
     for name in schneider.REFERENCES:

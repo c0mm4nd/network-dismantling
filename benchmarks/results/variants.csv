@@ -1,8 +1,8 @@
 graph,comparison,configuration,unit,main,alternate,reference,meets_target
-foodweb-baydry,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),107.62528177561991,107.62528177561991,107.7,True
-foodweb-baywet,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),106.36339997688664,106.36339997688664,106.4,True
-dimacs10-celegansneural,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),115.48990550854886,115.48990550854886,115.5,True
-london_transport_multiplex_aggr,FINDER/MIND,released checkpoint alone,relative AUC (MIND=100),76.68496227519334,127.86257730817287,129.0,True
+foodweb-baydry,FINDER/MIND,"local DQN, 20 episodes",relative AUC (MIND=100),107.62528177561991,133.7668342870354,107.7,False
+foodweb-baywet,FINDER/MIND,"local DQN, 20 episodes",relative AUC (MIND=100),106.36339997688664,135.20888709118228,106.4,False
+dimacs10-celegansneural,FINDER/MIND,"local DQN, 20 episodes",relative AUC (MIND=100),115.48990550854886,203.87924853004458,115.5,False
+london_transport_multiplex_aggr,FINDER/MIND,"local DQN, 20 episodes",relative AUC (MIND=100),127.86257730817287,76.68496227519334,129.0,True
 C.elegans,MHRL-R,8000 iterations,robustness,0.2266435397748529,0.2098311963631829,0.224,True
 Jazz,MHRL-R,8000 iterations,robustness,0.26782981328435873,0.2526782981328436,0.246,True
 David-Copperfield,MHRL-R,8000 iterations,robustness,0.22082270408163265,0.2188297193877551,0.21,True
