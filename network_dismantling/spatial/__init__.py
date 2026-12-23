@@ -6,7 +6,7 @@ interval. Set radii in the same units as the resulting coordinates.
 
 * ``DisintegrationCircleModel`` uses tabu search to place circles.
 * ``RegionCentralityRSD`` scores regions by degree sum. Its
-  ``select_circles`` method returns circles.
+  ``select_circles`` method returns the vertices covered by the chosen circles.
 * ``RegionCentralityRSE`` scores intersecting edges. Use ``select_edges``
   to obtain the cuts.
 * ``GA_SNDHC`` uses a genetic algorithm under a cost constraint.

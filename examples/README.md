@@ -65,10 +65,10 @@ Compare the 2-core size and triangle count after edge cuts. `BPDH` uses belief p
 **Algorithms**: RegionCentralityRSD, RegionCentralityRSE, DisintegrationCircleModel, GA_SNDHC
 
 Algorithms for networks with geographic coordinates:
-- Region Centrality RSD (adaptive greedy)
-- Circle Model with Tabu Search
-- GA-SNDHC (genetic algorithm with cost constraints)
-- Region Centrality RSE (edge-based)
+- RSD returns covered vertices with `select_circles`.
+- The circle model uses `select_lcc` for tabu search.
+- GA-SNDHC uses `optimize_regions` and counts the cost of each circle separately.
+- RSE uses `select_edges` to cut intersecting edges while keeping all vertices.
 
 **Best for**: Spatial networks (transportation, infrastructure) with node coordinates
 

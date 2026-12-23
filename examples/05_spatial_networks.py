@@ -11,7 +11,8 @@ from network_dismantling.spatial import (
     DisintegrationCircleModel,
     RegionCentralityRSD,
     RegionCentralityRSE,
-    GA_SNDHC
+    GA_SNDHC,
+    SpatialUtils,
 )
 
 
@@ -32,7 +33,7 @@ def example_region_centrality_rsd():
         grid_size=50        # Grid resolution
     )
 
-    removed_nodes = selector.select(G, num_nodes=20)
+    removed_nodes = selector.select_circles(G, seed=42)
 
     # Evaluate
     G_dismantled = G.copy()
@@ -66,7 +67,7 @@ def example_circle_model_tabu():
         performance_metric='lcc'
     )
 
-    removed_nodes = selector.select(G, num_nodes=15)
+    removed_nodes = selector.select_lcc(G, seed=42)
 
     # Evaluate
     G_dismantled = G.copy()
@@ -78,7 +79,7 @@ def example_circle_model_tabu():
 
     print(f"Removed: {len(removed_nodes)} nodes")
     print(f"LCC reduction: {reduction:.1f}%")
-    print("Uses global optimization for optimal circle placement")
+    print("Tabu search is a heuristic. Other placements may yield a smaller LCC.")
 
 
 def example_ga_sndhc():
@@ -92,7 +93,6 @@ def example_ga_sndhc():
 
     # GA-SNDHC with cost constraints
     selector = GA_SNDHC(
-        num_circles=6,
         radius=0.04,
         grid_size=40,
         cost_parameter_p=1.0,       # Cost = degree^p
@@ -102,7 +102,7 @@ def example_ga_sndhc():
         performance_metric='lcc'
     )
 
-    removed_nodes = selector.select(G, num_nodes=15)
+    cells, removed_nodes = selector.optimize_regions(G, seed=42)
 
     # Evaluate
     G_dismantled = G.copy()
@@ -112,14 +112,22 @@ def example_ga_sndhc():
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
-    # Check cost constraint
-    total_cost = sum(G.degree(n) for n in removed_nodes)
-    max_cost = 0.5 * sum(dict(G.degree()).values())
+    # Overlapping circles each incur the full cost of the nodes they cover.
+    centers = SpatialUtils.create_grid_partition(1, 1, selector.grid_size)
+    total_cost = sum(
+        G.degree[v] ** selector.cost_parameter_p
+        for cell in cells
+        for v in SpatialUtils.get_nodes_in_circle(G, centers[cell], selector.radius)
+    )
+    max_cost = selector.cost_constraint_alpha * sum(
+        G.degree[v] ** selector.cost_parameter_p for v in G
+    )
+    print(f"Selected {len(cells)} circles")
 
     print(f"Removed: {len(removed_nodes)} nodes")
     print(f"LCC reduction: {reduction:.1f}%")
     print(f"Total cost: {total_cost:.0f} (budget: {max_cost:.0f})")
-    print(f"✓ Respects cost constraint: {total_cost <= max_cost}")
+    assert total_cost <= max_cost
 
 
 def example_region_centrality_rse():
@@ -138,16 +146,16 @@ def example_region_centrality_rse():
         grid_size=40
     )
 
-    removed_nodes = selector.select(G, num_nodes=15)
+    removed_edges = selector.select_edges(G, seed=42)
 
     G_dismantled = G.copy()
-    G_dismantled.remove_nodes_from(removed_nodes)
+    G_dismantled.remove_edges_from(removed_edges)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
-    print(f"Removed: {len(removed_nodes)} nodes")
+    print(f"Removed: {len(removed_edges)} edges")
     print(f"LCC reduction: {reduction:.1f}%")
     print("Targets regions with high edge density")
 
