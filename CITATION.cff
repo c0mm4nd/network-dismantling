@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Cite the software version you used and the original papers for the selected methods."
+type: software
+title: Network Dismantling Framework
+authors:
+  - family-names: Mao
+    given-names: Command
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/c0mm4nd/network-dismantling"

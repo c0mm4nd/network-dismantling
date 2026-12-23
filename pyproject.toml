@@ -35,7 +35,8 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/c0mm4nd/network-dismantling"
-Documentation = "https://network-dismantling.readthedocs.io/"
+Documentation = "https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/source/index.rst"
+Changelog = "https://github.com/c0mm4nd/network-dismantling/blob/dev/CHANGELOG.md"
 Repository = "https://github.com/c0mm4nd/network-dismantling"
 Issues = "https://github.com/c0mm4nd/network-dismantling/issues"
 

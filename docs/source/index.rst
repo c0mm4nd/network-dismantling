@@ -36,6 +36,22 @@ node leaves four isolated nodes. The original graph keeps all five nodes.
    >>> len(graph), len(residual), nx.number_connected_components(residual)
    (5, 4, 4)
 
+Compare node removals
+---------------------
+
+When two strategies share a dismantler class, the result keys also identify
+the selector. Repeated selectors get a sequence number starting at 2.
+
+.. doctest::
+
+   >>> from network_dismantling.node_selectors import Betweenness
+   >>> from network_dismantling.evaluators import AbsoluteValueStrategy, DismantlingEvaluator, LCCSizeMetric
+   >>> evaluator = DismantlingEvaluator([LCCSizeMetric()], AbsoluteValueStrategy())
+   >>> bridge = NetworkDismantler(Betweenness(), NodeRemovalOperator())
+   >>> comparison = evaluator.compare_strategies(nx.barbell_graph(4, 3), [model, bridge], 1, evaluator)
+   >>> [result["LCC Size"] for result in comparison.values()]
+   [7, 5]
+
 Choose a method
 ---------------
 

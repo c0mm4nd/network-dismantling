@@ -214,6 +214,8 @@ dismantler = NetworkDismantler(MySelector(), NodeRemovalOperator())
 
 ## Evaluation
 
+Built-in metrics return zero on an empty graph. For a zero baseline, relative change is zero if the value stays zero and NaN otherwise. The [comparison example](https://github.com/c0mm4nd/network-dismantling/blob/dev/ARCHITECTURE.md#strategy-comparison) shows how to retain results from multiple selectors.
+
 ```python
 from network_dismantling.evaluators import GlobalEfficiencyMetric
 from network_dismantling.node_selectors import GND
@@ -261,7 +263,7 @@ python -m benchmarks.check --literature
 
 ## Citation
 
-Cite the software version you used and the original paper for each method.
+Cite the [software version](https://github.com/c0mm4nd/network-dismantling/blob/dev/CITATION.cff) you used and the original paper for each method.
 
 ```bibtex
 @software{network_dismantling_framework,
@@ -317,7 +319,8 @@ The [2017–2026 index](https://github.com/c0mm4nd/network-dismantling/blob/dev/
 
 ## Support
 
-- [API guide for the current branch](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/source/index.rst) · [Read the Docs](https://network-dismantling.readthedocs.io/)
+- [API guide for the current branch](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/source/index.rst)
+- [Changes since 0.0.1](https://github.com/c0mm4nd/network-dismantling/blob/dev/CHANGELOG.md)
 - **Issues**: [GitHub Issues](https://github.com/c0mm4nd/network-dismantling/issues)
 - [Example guide](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md)
 - [Release instructions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/releasing.md)
