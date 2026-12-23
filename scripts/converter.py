@@ -7,7 +7,6 @@ def gt2nx(gt_graph: gt.Graph) -> nx.MultiDiGraph | nx.MultiGraph:
     Convert a graph-tool graph to a networkx graph.
     """
     is_directed = gt_graph.is_directed()
-    is_multi = True
     nx_graph = nx.MultiDiGraph() if is_directed else nx.MultiGraph()
 
     for edge in gt_graph.edges():
