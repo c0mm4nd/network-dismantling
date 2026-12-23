@@ -7,7 +7,6 @@ import networkx as nx
 import pytest
 from benchmarks.email_cores import graph
 from benchmarks.check import read
-from network_dismantling.edge_selectors import BPDH
 
 
 @pytest.mark.parametrize("method", ["BPDH", "BPDH_Accurate"])

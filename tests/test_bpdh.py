@@ -47,7 +47,7 @@ class TestBPDH:
         original_kcore = metrics.compute_kcore_distribution(self.karate)
         dismantled_kcore = metrics.compute_kcore_distribution(dismantled_graph)
 
-        print(f"\nBPDH on Karate Club:")
+        print("\nBPDH on Karate Club:")
         print(f"  Original 2-core size: {original_kcore.get(2, 0)}")
         print(f"  Dismantled 2-core size: {dismantled_kcore.get(2, 0)}")
         print(f"  Is forest: {metrics.is_forest(dismantled_graph)}")
@@ -78,7 +78,7 @@ class TestBPDH:
         metrics = HigherOrderMetrics()
         dismantled_kcore = metrics.compute_kcore_distribution(dismantled_graph)
 
-        print(f"\nBPDH_Accurate on BA graph:")
+        print("\nBPDH_Accurate on BA graph:")
         print(f"  Removed edges: {len(removed_edges)}")
         print(f"  Remaining 2-core fraction: {dismantled_kcore.get(2, 0)}")
         print(f"  Remaining 3-core fraction: {dismantled_kcore.get(3, 0)}")
@@ -104,7 +104,7 @@ class TestBPDH:
 
         dismantled_triangles = metrics.count_triangles(dismantled_graph)
 
-        print(f"\nHigher-Order Structure Elimination:")
+        print("\nHigher-Order Structure Elimination:")
         print(f"  Original triangles: {original_triangles}")
         print(f"  Dismantled triangles: {dismantled_triangles}")
         print(f"  Triangle reduction: {(1 - dismantled_triangles/original_triangles)*100:.2f}%")
@@ -127,7 +127,7 @@ class TestBPDH:
         metrics = HigherOrderMetrics()
         is_forest = metrics.is_forest(dismantled_graph)
 
-        print(f"\nForest Transformation:")
+        print("\nForest Transformation:")
         print(f"  Original edges: {self.er_graph.number_of_edges()}")
         print(f"  Removed edges: {len(removed_edges)}")
         print(f"  Remaining edges: {dismantled_graph.number_of_edges()}")
@@ -189,7 +189,7 @@ class TestBPDH:
         # Remove edges progressively
         removal_fractions = [0.05, 0.10, 0.15, 0.20]
 
-        print(f"\n" + "="*60)
+        print("\n" + "="*60)
         print("Explosive Vulnerability of Higher-Order Structures")
         print("="*60)
         print(f"Original 2-core size: {original_2core_size}")
@@ -284,7 +284,7 @@ class TestBPDH:
         dismantled_connected = nx.is_connected(dismantled_graph)
         dismantled_triangles = metrics.count_triangles(dismantled_graph)
 
-        print(f"\nConnectivity vs Higher-Order Structures:")
+        print("\nConnectivity vs Higher-Order Structures:")
         print(f"  Original: Connected={original_connected}, Triangles={original_triangles}")
         print(f"  Dismantled: Connected={dismantled_connected}, Triangles={dismantled_triangles}")
         print(f"  Triangle reduction: {(1 - dismantled_triangles/original_triangles)*100:.2f}%")

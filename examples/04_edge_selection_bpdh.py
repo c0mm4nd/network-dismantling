@@ -30,7 +30,7 @@ def example_bpdh_fast():
     original_triangles = count_triangles(G)
     original_2core = len(nx.k_core(G, k=2).nodes())
 
-    print(f"\nOriginal:")
+    print("\nOriginal:")
     print(f"  Triangles: {original_triangles}")
     print(f"  2-core size: {original_2core}")
 
@@ -63,7 +63,7 @@ def example_bpdh_accurate():
     original_2core = len(nx.k_core(G, k=2).nodes())
     original_3core = len(nx.k_core(G, k=3).nodes())
 
-    print(f"\nOriginal k-cores:")
+    print("\nOriginal k-cores:")
     print(f"  2-core: {original_2core} nodes")
     print(f"  3-core: {original_3core} nodes")
 
