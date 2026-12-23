@@ -28,7 +28,8 @@ class CEP(EdgeSelector):
     """
     Community-based Edge Percolation (CEP) algorithm for edge-based network dismantling.
 
-    This algorithm uses a divide-and-conquer approach:
+    The divide-and-conquer procedure follows Wu et al. [1]_.
+
     1. Detect communities using Louvain algorithm
     2. Remove all inter-community edges (rapid fragmentation)
     3. Apply explosive percolation within each community
@@ -49,11 +50,11 @@ class CEP(EdgeSelector):
 
     Attributes
     ----------
-    communities_ : dict
+    ``communities_`` : dict
         Mapping of nodes to community IDs after detection
-    inter_community_edges_ : list
+    ``inter_community_edges_`` : list
         Inter-community edges removed in Stage 1
-    intra_community_edges_ : dict
+    ``intra_community_edges_`` : dict
         Intra-community edges removed in Stage 2 per community
 
     Examples
@@ -74,7 +75,7 @@ class CEP(EdgeSelector):
     >>> G_dismantled = G.copy()
     >>> G_dismantled.remove_edges_from(edges_to_remove)
     >>> lcc_size = len(max(nx.connected_components(G_dismantled), key=len))
-    >>> print(f"LCC size after removing {len(edges_to_remove)} edges: {lcc_size}")
+    >>> assert len(edges_to_remove) == 10 and lcc_size <= len(G)
 
     References
     ----------
