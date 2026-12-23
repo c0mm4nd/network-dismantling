@@ -1,7 +1,4 @@
 import networkx as nx
-import numpy as np
-from typing import List, Dict, Callable
-from abc import ABC, abstractmethod
 
 from network_dismantling.evaluators.evaluator import EvaluationMetric
 
