@@ -24,7 +24,7 @@ python -m pip install "network-dismantling>=0.1.0"
 python -c "import network_dismantling as nd; print(nd.__version__)"
 ```
 
-For the optional OpenAI selectors, use `python -m pip install "network-dismantling[llm]>=0.1.0"`. If your package index still lists only 0.0.1, use the source installation below.
+For the optional OpenAI selectors, use `python -m pip install "network-dismantling[llm]>=0.1.0"`. See [PyPI](https://pypi.org/project/network-dismantling/) for available versions and [GitHub Releases](https://github.com/c0mm4nd/network-dismantling/releases) for release notes.
 
 To run the tutorials or reproduce the benchmarks, install from a Git checkout. The wheel and source archive contain the library and its bundled weights. The examples, datasets and benchmark scripts live in the repository.
 

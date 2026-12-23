@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## [0.1.0](https://github.com/c0mm4nd/network-dismantling/releases/tag/v0.1.0) · 2026-12-23
+
+[PyPI distribution](https://pypi.org/project/network-dismantling/0.1.0/) · [Source code](https://github.com/c0mm4nd/network-dismantling/tree/v0.1.0)
 
 ### Upgrading from 0.0.1
 

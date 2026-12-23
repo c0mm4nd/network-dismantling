@@ -21,7 +21,7 @@ The GitHub environment `pypi` allows deployments from tags matching `v*`. No PyP
 
 Open the [source guide](source/index.rst) or download the `api-docs` artifact for the candidate commit. To preview the HTML locally, install `.[docs]` and run `python -m sphinx -W -b html docs/source docs/build/html` from the checkout.
 
-Before linking to the hosted guide, confirm that the [Read the Docs project](https://app.readthedocs.org/projects/network-dismantling/) tracks `https://github.com/c0mm4nd/network-dismantling.git` on `dev`. Check that the latest successful build uses the reviewed commit and that the rendered version matches the package.
+Check that the [PyPI project](https://pypi.org/project/network-dismantling/) points to the [current repository](https://github.com/c0mm4nd/network-dismantling) and its API guide. Verify that the downloaded guide shows the same version as the wheel.
 
 ## Release checklist
 

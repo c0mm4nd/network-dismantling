@@ -38,6 +38,8 @@ Homepage = "https://github.com/c0mm4nd/network-dismantling"
 Documentation = "https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/source/index.rst"
 Changelog = "https://github.com/c0mm4nd/network-dismantling/blob/dev/CHANGELOG.md"
 Repository = "https://github.com/c0mm4nd/network-dismantling"
+Releases = "https://github.com/c0mm4nd/network-dismantling/releases"
+PyPI = "https://pypi.org/project/network-dismantling/"
 Issues = "https://github.com/c0mm4nd/network-dismantling/issues"
 
 [project.optional-dependencies]
