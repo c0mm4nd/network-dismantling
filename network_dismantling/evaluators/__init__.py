@@ -1,121 +1,27 @@
-"""Evaluators Module.
+"""Measure the effect of a removal sequence on a graph.
 
-This module provides a comprehensive network dismantling effectiveness evaluation 
-framework, including multiple network metrics and evaluation strategies. Used for 
-quantitative analysis of the impact of different dismantling strategies on network 
-structure and functionality.
+Pass metrics and a strategy to ``DismantlingEvaluator``. The evaluator returns
+one entry per metric and a ``Removed Nodes`` entry.
 
-Core Components
----------------
+* ``AbsoluteValueStrategy`` reports the values on the residual graph and
+  the number of removed nodes.
+* ``RelativeChangeStrategy`` reports ``(after - before) / before`` and the
+  fraction of nodes removed. Use nonzero baseline values. A negative
+  change in largest component size indicates fragmentation.
 
-1. **Evaluation Metrics**
-   - Each metric inherits from the `EvaluationMetric` base class
-   - Provides `compute(G)` method to calculate specific network property values
-   - Supports chained combination using multiple metrics
+.. code-block:: python
 
-2. **Evaluation Strategies**
-   - Define how to compare metric differences between original and dismantled networks
-   - `RelativeChangeStrategy`: Calculate signed fractional changes
-   - `AbsoluteValueStrategy`: Report post-removal values
+    import networkx as nx
+    from network_dismantling.evaluators import (
+        DismantlingEvaluator, LCCSizeMetric, RelativeChangeStrategy,
+    )
 
-3. **Dismantling Evaluator**
-   - Unified evaluation interface and strategy comparison functionality
-   - Supports batch strategy comparison and performance analysis
-
-Available Metrics
------------------
-
-**Structural Connectivity Metrics:**
-- `LCCSizeMetric`: Largest connected component size - measures main structure integrity
-- `NumComponentsMetric`: Number of connected components - measures network fragmentation
-
-**Path and Efficiency Metrics:**
-- `AvgPathLengthMetric`: Average path length - measures information transmission efficiency
-- `GlobalEfficiencyMetric`: Global efficiency - measures overall network communication capability
-
-**Clustering Metrics:**
-- `AvgClusteringMetric`: Average clustering coefficient - measures local connection density
-
-Evaluation Strategies Detail
----------------------------
-
-**Relative Change Strategy (RelativeChangeStrategy)**
-- Formula: (dismantled_value - original_value) / original_value
-- Suitable for comparing dismantling effects across different network scales
-- A decrease is negative. Use the .2% format specifier for percentages.
-
-**Absolute Value Strategy (AbsoluteValueStrategy)**  
-- Reports the metric on the dismantled graph.
-- Reports the number of removed nodes as a count.
-- Maintains original metric units
-
-Usage Patterns
---------------
-
-**Single Metric Evaluation:**
-```python
-from network_dismantling.evaluators import LCCSizeMetric, RelativeChangeStrategy
-
-metric = LCCSizeMetric()
-strategy = RelativeChangeStrategy()
-
-# Calculate relative change in LCC size
-original_lcc = metric.compute(original_graph)
-dismantled_lcc = metric.compute(dismantled_graph)
-change = strategy.evaluate(original_graph, dismantled_graph, [metric])
-```
-
-**Multi-Metric Comprehensive Evaluation:**
-```python
-from network_dismantling.evaluators import (
-    DismantlingEvaluator, LCCSizeMetric, GlobalEfficiencyMetric, 
-    AvgPathLengthMetric, RelativeChangeStrategy
-)
-
-# Define evaluation metric combination
-metrics = [
-    LCCSizeMetric(),           # Connectivity
-    GlobalEfficiencyMetric(),  # Efficiency  
-    AvgPathLengthMetric()      # Path length
-]
-
-# Create evaluator
-evaluator = DismantlingEvaluator(metrics, RelativeChangeStrategy())
-
-# Execute evaluation
-results = evaluator.evaluate(original_graph, dismantled_graph)
-for metric_name, value in results.items():
-    print(f"{metric_name}: {value:.2%}")
-```
-
-**Strategy Comparison:**
-```python
-# Compare effects of multiple dismantling strategies
-comparison_results = DismantlingEvaluator.compare_strategies(
-    G, dismantlers, num_nodes_to_remove, evaluator
-)
-
-# Analyze results
-for strategy_name, metrics in comparison_results.items():
-    print(f"\n{strategy_name}:")
-    for metric, value in metrics.items():
-        print(f"  {metric}: {value:.4f}")
-```
-
-Performance Considerations
--------------------------
-
-Computational complexity of each metric:
-- `LCCSizeMetric`: O(n + m) - Connected component detection
-- `NumComponentsMetric`: O(n + m) - Connected component counting  
-- `AvgPathLengthMetric`: O(n³) - Shortest path calculation
-- `GlobalEfficiencyMetric`: O(n³) - Global efficiency calculation
-- `AvgClusteringMetric`: O(n·d²) - Clustering coefficient calculation
-
-Recommendations:
-- For large-scale networks, prioritize metrics with lower complexity
-- Use sampling methods to approximate high-complexity metrics
-- Reasonably select evaluation metric combinations to balance accuracy and efficiency
+    graph = nx.path_graph(5)
+    residual = graph.copy()
+    residual.remove_node(2)
+    evaluator = DismantlingEvaluator([LCCSizeMetric()], RelativeChangeStrategy())
+    result = evaluator.evaluate(graph, residual)
+    assert result["LCC Size"] == -0.6
 """
 
 from .avg_clustering import AvgClusteringMetric

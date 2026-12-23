@@ -1,102 +1,23 @@
-"""Network Dismantling Framework.
+"""Select, remove and evaluate nodes or edges in NetworkX graphs.
 
-A comprehensive Python framework for network dismantling tasks, providing multiple 
-network dismantling strategies, evaluation methods, and extensible architecture design.
+A :class:`NetworkDismantler` takes a selector and a compatible operator.
+Its ``dismantle`` method returns the residual graph and the selected elements.
+For example, remove the two highest-degree nodes from the karate club graph.
 
-Core Architecture
------------------
+.. code-block:: python
 
-This framework adopts a modular design with the following core components:
+    import networkx as nx
+    from network_dismantling import NetworkDismantler
+    from network_dismantling.node_selectors import Degree
+    from network_dismantling.operators import NodeRemovalOperator
 
-1. **Selectors**: Select nodes or edges to remove from networks
-   - Centrality-based selectors (degree centrality, betweenness centrality, etc.)
-   - Influence-based selectors (collective influence, explosive immunization, etc.)  
-   - Advanced algorithm selectors (GDM, GND, CoreHD, etc.)
-   - Deep learning selectors (FINDER - reinforcement learning approach)
-   - Min-sum selectors (MinSum - three-stage message passing algorithm)
+    graph = nx.karate_club_graph()
+    model = NetworkDismantler(Degree(), NodeRemovalOperator())
+    residual, removed = model.dismantle(graph, num_elements=2)
 
-2. **Operators**: Execute specific dismantling operations
-   - Node removal operators
-   - Edge removal operators
-   - Extensible custom operators
-
-3. **Evaluators**: Evaluate dismantling effectiveness
-   - Multiple network metrics (LCC size, number of components, global efficiency, etc.)
-   - Flexible evaluation strategies (relative change, absolute values, etc.)
-   - Strategy comparison and performance analysis
-
-4. **Utils**: Provide auxiliary functions
-   - Early stopping mechanisms
-   - Data processing tools
-   - Performance optimization tools
-
-Design Patterns
----------------
-
-The framework employs the following design patterns:
-
-- **Strategy Pattern**: Different selectors and operators can be freely combined
-- **Template Method Pattern**: Abstract base classes define common interfaces
-- **Composite Pattern**: Complex dismantling strategies can be composed from simple components
-- **Observer Pattern**: Evaluators can monitor dismantling processes and collect data
-
-Usage Example
--------------
-
-```python
-import networkx as nx
-from network_dismantling import NetworkDismantler
-from network_dismantling.node_selectors import GND, CoreHD
-from network_dismantling.operators import NodeRemovalOperator
-from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric, RelativeChangeStrategy
-
-# Create test network
-G = nx.karate_club_graph()
-
-# Create dismantler
-dismantler = NetworkDismantler(
-    selector=GND(),  # Use GND algorithm to select nodes
-    operator=NodeRemovalOperator()  # Use node removal operation
-)
-
-# Execute dismantling
-dismantled_graph, removed_nodes = dismantler.dismantle(G, num_elements=5)
-
-# Evaluate dismantling effectiveness
-evaluator = DismantlingEvaluator([LCCSizeMetric()], strategy=RelativeChangeStrategy())
-results = evaluator.evaluate(G, dismantled_graph)
-```
-
-Extensibility
--------------
-
-The framework is designed to be highly extensible:
-
-1. **Custom Selectors**: Inherit from `ElementSelector` to implement new selection algorithms
-2. **Custom Operators**: Inherit from `DismantlingOperator` to implement new dismantling operations
-3. **Custom Evaluation Metrics**: Inherit from `EvaluationMetric` to implement new evaluation methods
-4. **Custom Evaluation Strategies**: Inherit from `EvaluationStrategy` to implement new evaluation logic
-
-Supported Algorithms
---------------------
-
-- **Basic Algorithms**: Random selection, degree centrality, betweenness centrality
-- **Advanced Algorithms**: GND, GDM, CoreHD, CoreGDM  
-- **Influence Algorithms**: Collective influence, explosive immunization
-- **Deep Learning**: FINDER (Deep Q-Network based reinforcement learning)
-- **Message Passing**: MinSum (Three-stage algorithm with min-sum belief propagation)
-- **Machine Learning**: Support for PyTorch-integrated neural network methods
-
-Application Scenarios
----------------------
-
-- Network robustness analysis
-- Critical node identification
-- Network security assessment
-- Social network analysis
-- Infrastructure network optimization
-- Biological network research
-
+See :mod:`network_dismantling.evaluators` for metrics and comparison strategies.
+The base classes ``EvaluationMetric`` and ``EvaluationStrategy`` are also
+available directly from this package.
 """
 
 from .dismantler import DismantlingStrategy, NetworkDismantler
