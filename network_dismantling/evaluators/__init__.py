@@ -6,8 +6,12 @@ one entry per metric and a ``Removed Nodes`` entry.
 * ``AbsoluteValueStrategy`` reports the values on the residual graph and
   the number of removed nodes.
 * ``RelativeChangeStrategy`` reports ``(after - before) / before`` and the
-  fraction of nodes removed. Use nonzero baseline values. A negative
-  change in largest component size indicates fragmentation.
+  fraction of nodes removed. A negative change in largest component size
+  indicates fragmentation. A zero baseline gives zero for no change
+  and NaN for a nonzero result.
+
+All built-in metrics return zero for an empty graph. The fraction removed
+from an initially empty graph is zero.
 
 .. code-block:: python
 

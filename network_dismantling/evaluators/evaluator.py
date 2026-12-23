@@ -1,3 +1,6 @@
+from collections import Counter
+from math import nan
+
 import networkx as nx
 from typing import List, Dict
 from abc import ABC, abstractmethod
@@ -61,8 +64,10 @@ class EvaluationStrategy(ABC):
 
 
 class RelativeChangeStrategy(EvaluationStrategy):
-    """
-    Evaluation strategy that computes the relative change in evaluation metrics between the original and dismantled graphs.
+    """Report fractional changes and the fraction of nodes removed.
+
+    An unchanged zero is reported as 0.0. A change from zero to a nonzero
+    value has no defined relative size and is reported as NaN.
     """
 
     def evaluate(
@@ -84,10 +89,12 @@ class RelativeChangeStrategy(EvaluationStrategy):
         for metric in metrics:
             original_value = metric.compute(original_graph)
             dismantled_value = metric.compute(dismantled_graph)
-            relative_change = (dismantled_value - original_value) / original_value
-            results[metric.name] = relative_change
+            if original_value == 0:
+                results[metric.name] = 0.0 if dismantled_value == 0 else nan
+            else:
+                results[metric.name] = (dismantled_value - original_value) / original_value
         results["Removed Nodes"] = (
-            1 - dismantled_graph.number_of_nodes() / original_graph.number_of_nodes()
+            1 - len(dismantled_graph) / len(original_graph) if original_graph else 0.0
         )
         return results
 
@@ -158,12 +165,25 @@ class DismantlingEvaluator:
         num_nodes_to_remove: int,
         evaluator: "DismantlingEvaluator",
     ) -> Dict[str, Dict[str, float]]:
+        """Compare each strategy in input order.
+
+        Unique dismantler classes keep their original keys. Shared classes
+        include the selector name and a sequence number for repeated selectors.
+        """
+        classes = Counter(type(d).__name__ for d in dismantlers)
+        counts = Counter()
         results = {}
         for dismantler in dismantlers:
+            label = type(dismantler).__name__
+            if classes[label] > 1:
+                label += f"/{type(dismantler.selector).__name__}"
+            counts[label] += 1
+            key = label if counts[label] == 1 else f"{label} #{counts[label]}"
+
             dismantled_graph, _ = dismantler.dismantle(
                 original_graph, num_nodes_to_remove
             )
             evaluation = evaluator.evaluate(original_graph, dismantled_graph)
-            results[dismantler.__class__.__name__] = evaluation
+            results[key] = evaluation
 
         return results

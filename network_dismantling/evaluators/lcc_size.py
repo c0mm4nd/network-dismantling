@@ -17,7 +17,7 @@ class LCCSizeMetric(EvaluationMetric):
         :param G: The graph.
         :return: The size of the largest connected component of the graph.
         """
-        return len(max(nx.connected_components(G), key=len))
+        return max(map(len, nx.connected_components(G)), default=0)
 
     @property
     def name(self) -> str:

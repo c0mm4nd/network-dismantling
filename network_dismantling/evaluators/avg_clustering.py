@@ -19,7 +19,7 @@ class AvgClusteringMetric(EvaluationMetric):
         :param G: The graph.
         :return: The average clustering coefficient of the graph.
         """
-        return nx.average_clustering(G)
+        return nx.average_clustering(G) if G else 0.0
 
     @property
     def name(self) -> str:

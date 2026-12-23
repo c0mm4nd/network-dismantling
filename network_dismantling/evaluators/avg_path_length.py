@@ -19,6 +19,8 @@ class AvgPathLengthMetric(EvaluationMetric):
         :param G: The graph.
         :return: The average path length of the graph.
         """
+        if not G:
+            return 0.0
         lcc = max(nx.connected_components(G), key=len)
         return nx.average_shortest_path_length(G.subgraph(lcc))
 
