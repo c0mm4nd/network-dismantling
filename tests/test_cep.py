@@ -9,7 +9,6 @@ Tests CEP implementation to verify:
 
 import pytest
 import networkx as nx
-import numpy as np
 from network_dismantling.edge_selectors import CEP
 from network_dismantling import NetworkDismantler
 from network_dismantling.operators import EdgeRemovalOperator
@@ -55,7 +54,7 @@ class TestCEP:
         original_lcc = len(max(nx.connected_components(self.karate), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nCEP on Karate Club:")
+        print("\nCEP on Karate Club:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
@@ -68,12 +67,12 @@ class TestCEP:
         selector = CEP(dismantling_threshold=0.01)
 
         # Run selection to trigger community detection
-        removed = selector.select(self.sbm_graph, num_edges=self.num_remove_large)
+        selector.select(self.sbm_graph, num_edges=self.num_remove_large)
 
         # Get community statistics
         stats = selector.get_community_statistics()
 
-        print(f"\nCEP Community Detection on SBM:")
+        print("\nCEP Community Detection on SBM:")
         print(f"  Communities detected: {stats['num_communities']}")
         print(f"  Inter-community edges: {stats['inter_community_edges']}")
 
@@ -97,7 +96,7 @@ class TestCEP:
         G_bet.remove_edges_from([e for e, _ in edges_to_remove])
         lcc_bet = len(max(nx.connected_components(G_bet), key=len))
 
-        print(f"\nCEP vs Edge Betweenness on SBM:")
+        print("\nCEP vs Edge Betweenness on SBM:")
         print(f"  CEP LCC: {lcc_cep}")
         print(f"  Edge Betweenness LCC: {lcc_bet}")
         print(f"  Improvement: {((lcc_bet - lcc_cep)/lcc_bet*100):.2f}%")
@@ -141,7 +140,7 @@ class TestCEP:
         selector_no_reorder = CEP(dismantling_threshold=0.01, use_reordering=False)
         removed_no_reorder = selector_no_reorder.select(self.karate, num_edges=10)
 
-        print(f"\nCEP Reordering Test:")
+        print("\nCEP Reordering Test:")
         print(f"  With reordering: {len(removed_reorder)} edges")
         print(f"  Without reordering: {len(removed_no_reorder)} edges")
 
@@ -174,7 +173,7 @@ class TestCEP:
         selector.select(self.sbm_graph, num_edges=15)
         stats = selector.get_community_statistics()
 
-        print(f"\nCEP Statistics:")
+        print("\nCEP Statistics:")
         print(f"  Communities: {stats['num_communities']}")
         print(f"  Inter-community edges: {stats['inter_community_edges']}")
 
