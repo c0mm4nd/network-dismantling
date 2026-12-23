@@ -3,7 +3,6 @@ import torch.nn as nn
 import numpy as np
 from torch_geometric.nn import MessagePassing
 from torch_geometric.utils import softmax, from_networkx
-import torch.nn.functional as F
 import scipy.sparse as sp
 from sklearn.metrics.pairwise import cosine_similarity
 import networkx as nx
