@@ -49,7 +49,7 @@ class TestMHRL:
         original_lcc = len(max(nx.connected_components(self.karate), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nMHRL on Karate Club:")
+        print("\nMHRL on Karate Club:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
         print(f"  LCC reduction: {(1 - dismantled_lcc/original_lcc)*100:.2f}%")
@@ -73,7 +73,7 @@ class TestMHRL:
         original_lcc = len(max(nx.connected_components(self.karate), key=len))
         dismantled_lcc = len(max(nx.connected_components(dismantled_graph), key=len))
 
-        print(f"\nAMH on Karate Club:")
+        print("\nAMH on Karate Club:")
         print(f"  Original LCC: {original_lcc}")
         print(f"  Dismantled LCC: {dismantled_lcc}")
 
@@ -93,7 +93,7 @@ class TestMHRL:
         G_amh, _ = dismantler_amh.dismantle(self.ba_graph, num_elements=self.num_remove_large)
         lcc_amh = len(max(nx.connected_components(G_amh), key=len))
 
-        print(f"\nMHRL vs AMH on BA graph:")
+        print("\nMHRL vs AMH on BA graph:")
         print(f"  MHRL LCC: {lcc_mhrl}")
         print(f"  AMH LCC: {lcc_amh}")
 
@@ -138,7 +138,7 @@ class TestMHRL:
         removed = selector.select(self.karate, num_nodes=3)
 
         # Q-table should be populated
-        print(f"\nMHRL Q-Learning Test:")
+        print("\nMHRL Q-Learning Test:")
         print(f"  Q-table size: {len(selector.Q_table)}")
         print(f"  Nodes removed: {removed}")
 
@@ -213,7 +213,7 @@ class TestMHRL:
         G_deg, _ = dismantler_deg.dismantle(self.karate, num_elements=self.num_remove_small)
         lcc_deg = len(max(nx.connected_components(G_deg), key=len))
 
-        print(f"\nMHRL vs Degree on Karate Club:")
+        print("\nMHRL vs Degree on Karate Club:")
         print(f"  MHRL LCC: {lcc_mhrl}")
         print(f"  Degree LCC: {lcc_deg}")
 
@@ -227,7 +227,7 @@ class TestMHRL:
         # Run selection
         removed = selector.select(self.karate, num_nodes=3)
 
-        print(f"\nAMH Adaptive Test:")
+        print("\nAMH Adaptive Test:")
         print(f"  Nodes removed: {removed}")
         print(f"  Success counts: {selector.success_counts}")
         print(f"  Failure counts: {selector.failure_counts}")
@@ -272,7 +272,6 @@ class TestMHRL:
     def test_mhrl_deterministic_with_seed(self):
         """Test MHRL can be made deterministic with random seed."""
         import random
-        import numpy as np
 
         # Run 1
         random.seed(42)
@@ -286,7 +285,7 @@ class TestMHRL:
         selector2 = MHRL(max_iterations=500)
         removed2 = selector2.select(self.karate, num_nodes=3)
 
-        print(f"\nDeterminism Test:")
+        print("\nDeterminism Test:")
         print(f"  Run 1: {removed1}")
         print(f"  Run 2: {removed2}")
 
