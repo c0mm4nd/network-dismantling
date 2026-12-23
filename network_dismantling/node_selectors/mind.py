@@ -14,7 +14,6 @@ from torch import Tensor, nn
 from torch_geometric.nn import GraphNorm
 
 from ..utils.common import require_simple_undirected
-from ..utils.removal_curve import refine_prefixes
 from .node_selector import NodeSelector
 
 
@@ -93,8 +92,6 @@ class MIND(NodeSelector):
     Selection stops when the largest component falls below the threshold.
     For the Table 5 datasets, allow_self_loops=True retains loops and maps
     each to two arcs as in the authors' undirected-to-directed conversion.
-    A refine_window greater than one enables a local postprocessing pass
-    on blocks of that many actor decisions. The default keeps the raw policy.
     """
 
     def __init__(
@@ -103,13 +100,9 @@ class MIND(NodeSelector):
         device: str = "cpu",
         *,
         allow_self_loops: bool = False,
-        refine_window: int = 1,
     ):
         if not 0 <= target_fraction <= 1:
             raise ValueError("target_fraction must lie in [0, 1]")
-        if not isinstance(refine_window, int) or refine_window < 1:
-            raise ValueError("refine_window must be a positive integer")
-        self.refine_window = refine_window
         self.target_fraction = target_fraction
         self.allow_self_loops = allow_self_loops
         # All parameters come from the checkpoint. Avoid consuming the caller's RNG.
@@ -128,10 +121,7 @@ class MIND(NodeSelector):
         graph = G.copy()
         threshold = self.target_fraction * len(G)
         selected = []
-        # Complete the last block so smaller requests have consistent prefixes.
-        window = self.refine_window
-        budget = ((max(0, num_nodes) + window - 1) // window) * window
-        for _ in range(min(budget, len(graph))):
+        for _ in range(min(num_nodes, len(graph))):
             if threshold:
                 small = [
                     c for c in nx.connected_components(graph) if len(c) < threshold
@@ -143,6 +133,4 @@ class MIND(NodeSelector):
             node = list(graph)[int(self.policy(graph).argmax())]
             graph.remove_node(node)
             selected.append(node)
-        if window > 1 and selected:
-            return refine_prefixes(G, selected, window, threshold)[:num_nodes]
         return selected

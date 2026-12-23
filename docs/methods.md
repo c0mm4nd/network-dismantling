@@ -28,7 +28,7 @@ Each round sums incident weights at each node, removes a maximum-strength node a
 
 [`MIND`](../network_dismantling/node_selectors/mind.py) runs the pretrained actor with six message-passing layers. Each node starts with an all-ones vector. A virtual node aggregates graph context, and the policy chooses the highest-scoring real node at each step. The default uses a fixed removal budget. With `target_fraction=0.1`, components below 10% of the original size leave the policy's observation. Those nodes remain in the returned graph. The [Table 5 comparison](validation.md#mind) sets `allow_self_loops=True` to retain the original loops. Selection stops when the LCC falls below that threshold or the budget runs out.
 
-Use `MIND(refine_window=8)` for optional postprocessing that advances an actor choice when it reduces the largest connected component at the affected prefix. The default window of one returns the unchanged actor decisions. See [the 14-network comparison](validation.md#mind).
+Inference follows the pretrained actor one action at a time. The [windowed comparison](../benchmarks/mind_refined.py) is a separate diagnostic.
 
 The [upstream checkpoint](https://github.com/HaozheTian/MIND-ND/blob/80d5b3ce0fc1408b678b3684b1c753d3cbbdaf26/saved/mind.ckpt) is distributed under the [MIT license](../network_dismantling/node_selectors/weights/MIND-LICENSE.md). The package stores only the `policy_state_dict` tensors as a compressed NumPy archive. No download or training is required. To reproduce the archive from that checkpoint, run the following in a directory containing `mind.ckpt`.
 

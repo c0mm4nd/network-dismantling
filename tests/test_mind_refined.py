@@ -13,9 +13,10 @@ from network_dismantling.utils.removal_curve import refine_prefixes
 @pytest.mark.parametrize("width", range(3, 17))
 def test_mind_lookahead_on_bottlenecks(width):
     g = nx.barbell_graph(width, 0)
-    model = MIND(refine_window=WINDOW)
-    assert model.select(g, 1)[0] in {width - 1, width}
-    assert model.select(g, 1) == model.select(g, len(g))[:1]
+    model = MIND()
+    order = model.select(g, len(g))
+    assert model.select(g, 1) == order[:1]
+    assert refine_prefixes(g, order, WINDOW)[0] in {width - 1, width}
 
 
 @pytest.mark.parametrize("window", [1, 2, 5, 20])
@@ -37,7 +38,7 @@ def test_refinement_matches_local_exchanges(window, seed):
 
 def test_invalid_prefix():
     with pytest.raises(ValueError):
-        MIND(refine_window=-1)
+        refine_prefixes(nx.path_graph(3), [1], -1)
     for order in ([0, 0], [4]):
         with pytest.raises(ValueError):
             refine_prefixes(nx.path_graph(3), order, 3)
@@ -54,9 +55,9 @@ def test_table5_prefixes(name):
     after = saved["refined"].split()
     assert after == refine_prefixes(g, before, WINDOW, 0.1 * n)
     if n < 300:
-        model = MIND(0.1, allow_self_loops=True, refine_window=WINDOW)
-        assert model.select(g, n) == after
-        assert model.select(g, 3) == after[:3]
+        model = MIND(0.1, allow_self_loops=True)
+        assert model.select(g, n) == before
+        assert model.select(g, 3) == before[:3]
     raw = curve(g, before)
     improved = curve(g, after)
     assert min(improved[:-1]) >= 0.1 * n > improved[-1]
