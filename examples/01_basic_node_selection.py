@@ -15,7 +15,7 @@ from network_dismantling.operators import NodeRemovalOperator
 def example_degree_centrality():
     """Most basic approach: Remove highest degree nodes."""
     print("\n" + "="*60)
-    print("Example 1: Degree Centrality (Simplest & Fastest)")
+    print("Example 1: Degree Centrality (Static Ranking)")
     print("="*60)
 
     # Create test network
