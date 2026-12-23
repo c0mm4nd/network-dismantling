@@ -243,6 +243,8 @@ def test_invalid_trace(recordings, file, field, replacement):
 def test_evidence_not_confused_with_direct_paper_performance():
     from benchmarks.report import evidence
 
+    with pytest.raises(ValueError, match="Unclassified evidence"):
+        evidence("Unverified-ANC")
     assert evidence("DNE-R") == "other method as proxy"
     assert evidence("DNE_MF-R") == "publication or release"
     assert evidence("NetShield-radius") == "independent implementation"
@@ -284,3 +286,25 @@ def test_gdm_ignores_better_scores_from_other_checkpoints(recordings):
             lines[i] = line.rsplit(",", 1)[0] + ",0.00001"
     path.write_text("\n".join(lines))
     assert list(compare_grid(recordings, read, auc)) == expected
+
+
+def test_literature_gate_excludes_diagnostics_and_preserves_misses(monkeypatch, capsys):
+    import sys
+
+    rows = [
+        ("g", "DNE-R", 0.1, 0.2, True),
+        ("g", "DNE_MF-R", 0.1, 0.2, True),
+        ("g", "SPR-reinsertion-cost", 1, 1, True),
+        ("g", "SPR", 25, 15, False),
+        ("g", "SHEARSelector-ANC", 0.1, 0.2, True),
+        ("g", "ShapleyCoreCut-vertices", 16, 6, False),
+        ("g", "TileDamage-curve-cost", 1, 1, True),
+    ]
+    monkeypatch.setattr(sys, "argv", ["check", "--literature"])
+    monkeypatch.setattr(check, "compare", lambda root: iter(rows))
+    assert check.main() == 1
+    out = capsys.readouterr().out
+    assert "Selectors meeting all literature targets 2/4" in out
+    assert "FAIL g SPR " in out
+    assert "FAIL g ShapleyCoreCut-vertices " in out
+    assert "2/4 meet the one-sided or exact target" in out

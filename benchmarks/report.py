@@ -5,6 +5,7 @@ import csv
 from pathlib import Path
 import sys
 from .check import compare, read
+from .evidence import evidence, selector, literature_target
 from .quality import direction, limit as boundary
 
 
@@ -113,71 +114,6 @@ def write_report(stream, root):
         )
 
 
-def selector(metric):
-    if metric == "AD/MIND":
-        return "MIND"
-    if metric == "CI4":
-        return "CollectiveInfluence"
-    for sep in ("-", "/", "@", "("):
-        metric = metric.split(sep, 1)[0]
-    return metric
-
-
-def evidence(metric):
-    if metric == "MultiscaleEntanglementCentrality-replay-ARI":
-        return "independent numerical replay"
-    if metric == "BruteForce-optimum-cost":
-        return "independent optimization"
-    name = selector(metric)
-    if metric == "DNE-R":
-        return "other method as proxy"
-    if metric == "CIDR-R":
-        return "publication or release"
-    if name == "NetShield":
-        return "independent implementation"
-    if name == "StrongPairGreedy" or metric == "BPDH_Accurate-forest-cost":
-        return "certified from published bound"
-    if name == "SHEARSelector":
-        return "inventors' patent"
-    if metric in {"GreedyCoreCut-DN", "GA_SNDHC-loss"}:
-        return "figure estimate"
-    if name == "EntanglementCentrality" or metric.endswith(("-accuracy", "-followers")):
-        return "figure estimate"
-    if name in {
-        "BruteForce",
-        "BPDH_Accurate",
-        "MultiscaleEntanglementCentrality",
-    }:
-        return "other method as proxy"
-    if metric == "CoreGDM-sequence-cost":
-        return "author modules with local driver"
-    if metric == "TileDamage-curve-cost":
-        return "author code"
-    if name in {"CoreGDM", "TileDamage"} or metric == "SPR-reinsertion-cost":
-        return "author code (one stage)"
-    if name in {"CollapsedCore", "CollapsedTruss", "CIDR", "GreedyCoreCut", "GA_SNDHC"}:
-        return "worked example"
-    if metric.endswith("-label-errors"):
-        return "published labels"
-    if name in {
-        "EigenScoreCutSelector",
-        "NaiveEdgeCutSelector",
-        "PathAttackLPSelector",
-        "PathAttackGreedySelector",
-    }:
-        return "author code"
-    if metric.endswith("-ANC") or name in {
-        "APTA",
-        "LaplacianEdgeDismantling",
-        "MultiplexHDA",
-        "ShapleyCoreCut",
-        "AcquaintanceImmunization",
-        "DisintegrationCircleModel",
-    }:
-        return "figure estimate"
-    return "publication or release"
-
-
 def by_selector(root):
     grouped = {}
     for graph, metric, actual, ref, passed in compare(root):
@@ -202,11 +138,14 @@ def write_methods(stream, root):
             "met",
             "missed_points",
             "additional_check",
+            "literature_points",
+            "literature_met",
         )
     )
     for (name,), row in sorted(small.items()):
         cases = comparisons.get(name, [])
         failed = [f"{graph} {metric}" for graph, metric, passed in cases if not passed]
+        external = [ok for _, metric, ok in cases if literature_target(metric)]
         sources = {evidence(metric) for _, metric, _ in cases}
         source = " + ".join(sorted(sources)) or "independent reference"
         writer.writerow(
@@ -220,6 +159,8 @@ def write_methods(stream, root):
                 len(cases) - len(failed) if cases else "",
                 " | ".join(failed),
                 source,
+                len(external),
+                sum(external) if external else "",
             )
         )
 

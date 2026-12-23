@@ -5,7 +5,7 @@
 
 A comprehensive Python framework for network dismantling with state-of-the-art algorithms from basic centrality to deep learning methods.
 
-> **Note**: All implementations are based on published papers and publicly available code. Contributions and corrections are welcome via PR.
+> The [validation report](docs/validation.md#published-results) separates paper and author comparisons from local experiments. Run `python -m benchmarks.check --literature` to see the remaining gaps.
 
 ## Features
 

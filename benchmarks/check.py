@@ -6,6 +6,7 @@ from math import isclose, isfinite
 from pathlib import Path
 from statistics import median
 
+from .evidence import LITERATURE, evidence, literature_target, selector
 from .mind import REFERENCE
 from .quality import meets
 from .tad import BUDGETS, NETWORKS, REFERENCE_COUNTS
@@ -92,13 +93,31 @@ def main():
     parser.add_argument(
         "results", type=Path, nargs="?", default=Path(__file__).parent / "results"
     )
-    rows = list(compare(parser.parse_args().results))
+    parser.add_argument(
+        "--literature",
+        action="store_true",
+        help="Only score whole-method table, release, author-code and figure targets",
+    )
+    args = parser.parse_args()
+    rows = list(compare(args.results))
+    if args.literature:
+        rows = [row for row in rows if literature_target(row[1])]
+        if not rows:
+            raise ValueError("No literature targets")
+        for source in LITERATURE:
+            outcomes = [r[4] for r in rows if evidence(r[1]) == source]
+            print(f"{source} {sum(outcomes)}/{len(outcomes)}")
+        methods = {selector(r[1]) for r in rows}
+        misses = {selector(r[1]) for r in rows if not r[4]}
+        print(
+            f"Selectors meeting all literature targets {len(methods - misses)}/{len(methods)}"
+        )
     failed = 0
     for graph, method, actual, target, passed in rows:
         if not passed:
             failed += 1
             print(
-                f"FAIL {graph} {method} measured {actual:.3f} vs published {target:.3f}"
+                f"FAIL {graph} {method} measured {actual:.3f} vs reference {target:.3f}"
             )
     print(f"{len(rows)-failed}/{len(rows)} meet the one-sided or exact target")
     return int(bool(failed))

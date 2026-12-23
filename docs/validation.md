@@ -24,6 +24,19 @@ Selectors with multiple sources count once under their strongest evidence. For e
 
 ## Published results
 
+Run `python -m benchmarks.check --literature` to check table and release values, whole-method author runs and figure estimates. **324 of 336** points pass the existing tolerances. **41 of 49** selectors meet all their targets in this subset. The [method table](../benchmarks/results/methods.csv) provides `literature_points` and `literature_met`. A blank pass count means no matching reference. The [source classification](../benchmarks/evidence.py) is independent of scores. This filter identifies the source of the target. Differences in data, compute budgets and implementation details can remain.
+
+| Method | Missed literature targets |
+| --- | --- |
+| GDM | C. elegans, London, FilmTrust and Figeys using one fixed checkpoint |
+| ShapleyCoreCut | Karate Club at five and ten cuts |
+| TAD | Language at 10% removal |
+| MHRL | Jazz |
+| AMH | Fat200 |
+| BPDH | Email with largest component limited to 11 vertices |
+| AcquaintanceImmunization | Power-law exponent 2.2 |
+| GirvanNewman | 7.5 external neighbors per vertex |
+
 The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For LCC loss, core loss, follower fraction, accuracy and area over the curve (AOC), larger values pass. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. TAD contributes 71 comparisons across 56 fixed budgets and 15 full curves.
 
 | Experiment | Measure | Tolerance | Met target |
@@ -46,7 +59,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [FitnessCentrality and GirvanNewman](../benchmarks/figures.py) | Vertex labels on a chain and Karate Club | Exact | 2/2 |
 | [LGD-NA](../benchmarks/results/geometry.csv) on College Messages | Normalized area for CND, RA2 and RA2num | 3% relative | 3/3 |
 | [GASC and four controls](../benchmarks/results/transport.csv) | Short-prefix ANC from two figures | 3% relative | 12/12 |
-| [FINDER](../benchmarks/results/finder.csv) | Released step-78,000 checkpoint AUC divided by MIND AUC on four graphs | 3% relative | 4/4 |
+| [FINDER](../benchmarks/results/finder_nd.csv) | Released step-78,000 checkpoint AUC divided by MIND AUC on four graphs | 3% relative | 4/4 |
 | [DNE_MF information flow](../benchmarks/results/blog_absorbing.csv) | Mean normalized received information at three diffusion times | 0.02 absolute | 3/3 |
 | [DNE and DNE_MF](../benchmarks/results/blogs.csv) | Weak-component robustness on BG against the DNE reference | 0.02 absolute | 2/2 |
 | [WeakNeighbor](../benchmarks/results/regular.csv) | Mean fraction to empty each regular graph’s k-core | 0.02 absolute | 15/15 |
@@ -83,6 +96,12 @@ The [comparison table](../benchmarks/results/published.csv) gives the measured v
 **47 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
 
 The [supplementary diagnostics](../benchmarks/results/variants.csv) include local postprocessing, changed budgets and different graph populations. They are excluded from coverage. The diagnostics command checks file reproducibility only. The main check reports every missed target even if a diagnostic run reaches it.
+
+### Changes to selector options
+
+To run the published ranking, omit `beam_width` and `adaptive` from ShapleyCoreCut, `refine` from SPR, MHRL and AMH, and `refine_window` from MIND. The selectors no longer accept those arguments. DNE and DNE_MF rank once by default. Loading a GDM checkpoint uses the released attention direction. Older calls with `release_flow=False` now raise an error.
+
+Local comparisons live in the benchmark scripts for [TAD](../benchmarks/tad_refined.py), [BPDH](../benchmarks/forest_diagnostic.py), [Girvan–Newman](../benchmarks/girvan_refined.py), [SHEAR](../benchmarks/shear_splits.py), [MIND](../benchmarks/mind_refined.py) and [Wu et al.](../benchmarks/wu_refinement.py). They operate on saved orders or predictions independently of selection. Previous best-of-configuration results for FINDER and GDM are not comparable to a single checkpoint. The [FINDER](#finder) and [GDM](#gdm-and-explosive-immunization) sections describe the change.
 
 ### LGD-NA
 
@@ -211,6 +230,8 @@ ND_BENCHMARK_CACHE=.cache/nd python -m pytest -q -rx
 # Recompute all 18 full-budget SHEAR orders from the bundled weights.
 ND_BENCHMARK_CACHE=.cache/nd ND_REPLAY_SHEAR=1 python -m pytest -q tests/test_shear_full.py
 python -m benchmarks.variants benchmarks/results .cache/nd --check
+# Both checks exit 1 while their respective targets are missed.
+python -m benchmarks.check --literature
 python -m benchmarks.check
 ```
 
