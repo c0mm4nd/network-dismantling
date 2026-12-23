@@ -3,6 +3,7 @@
 from pathlib import Path
 import networkx as nx
 import pytest
+import torch
 from scipy.integrate import simpson
 
 from benchmarks.check import read
@@ -44,6 +45,24 @@ def test_invalid_prefix():
             refine_prefixes(nx.path_graph(3), order, 3)
 
 
+@torch.inference_mode()
+def check_policy_order(model, g, order, *, recorded):
+    """Replay each decision on its own observation, including component pruning."""
+    h = g.copy()
+    threshold = model.target_fraction * len(g)
+    for node in order:
+        for component in list(nx.connected_components(h)):
+            if len(component) < threshold:
+                h.remove_nodes_from(component)
+        scores = model.policy(h)
+        if recorded:
+            # Float32 kernels can reverse near ties across CPU architectures.
+            torch.testing.assert_close(scores[list(h).index(node)], scores.max())
+        else:
+            assert node == list(h)[int(scores.argmax())]
+        h.remove_node(node)
+
+
 @pytest.mark.parametrize("name", REFERENCE)
 def test_table5_prefixes(name):
     root = Path(__file__).parents[1] / "benchmarks/results"
@@ -54,12 +73,18 @@ def test_table5_prefixes(name):
     before = saved["original"].split()
     after = saved["refined"].split()
     assert after == refine_prefixes(g, before, WINDOW, 0.1 * n)
-    if n < 300:
-        model = MIND(0.1, allow_self_loops=True)
-        assert model.select(g, n) == before
-        assert model.select(g, 3) == before[:3]
     raw = curve(g, before)
     improved = curve(g, after)
+    if n < 300:
+        model = MIND(0.1, allow_self_loops=True)
+        live = model.select(g, n)
+        assert model.select(g, 3) == live[:3] == before[:3]
+        assert set(live) == set(before)
+        assert curve(g, live) == raw
+        assert curve(g, refine_prefixes(g, live, WINDOW, 0.1 * n)) == improved
+        check_policy_order(model, g, live, recorded=False)
+        if live != before:
+            check_policy_order(model, g, before, recorded=True)
     assert min(improved[:-1]) >= 0.1 * n > improved[-1]
     assert len(improved) <= len(raw)
     assert all(a <= b for a, b in zip(improved, raw))
