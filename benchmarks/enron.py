@@ -7,7 +7,7 @@ import sys
 import networkx as nx
 
 from network_dismantling.edge_selectors import GreedyCoreCut
-from .transport import load
+from .cache import load
 
 
 def graph(cache):

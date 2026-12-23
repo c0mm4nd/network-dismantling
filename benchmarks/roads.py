@@ -7,7 +7,7 @@ from scipy.io import loadmat
 import numpy as np
 import networkx as nx
 from network_dismantling.spatial import RegionCentralityRSD, RegionCentralityRSE
-from .transport import load
+from .cache import load
 
 TARGETS = {RegionCentralityRSD: 1469, RegionCentralityRSE: 1620}
 

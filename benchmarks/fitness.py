@@ -13,7 +13,7 @@ from scipy.sparse.csgraph import shortest_path
 
 from network_dismantling.node_selectors import FitnessCentrality
 from .schneider import graphs
-from .transport import load
+from .cache import load
 
 # n, m, printed areas over the non-isolated fraction, LCC and efficiency.
 REFERENCES = {

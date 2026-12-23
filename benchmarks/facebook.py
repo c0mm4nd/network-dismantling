@@ -6,7 +6,7 @@ from pathlib import Path
 
 import networkx as nx
 from network_dismantling.node_selectors import CollapsedCore, CollapsedTruss
-from .transport import load
+from .cache import load
 
 
 def graph(cache):

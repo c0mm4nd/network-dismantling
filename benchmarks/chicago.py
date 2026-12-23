@@ -5,7 +5,7 @@ import sys
 import networkx as nx
 import numpy as np
 from network_dismantling.spatial import DisintegrationCircleModel
-from .transport import load
+from .cache import load
 
 BASE = "https://raw.githubusercontent.com/bstabler/TransportationNetworks/master/Chicago-Sketch/ChicagoSketch_"
 TARGETS = {0.005: 0.042, 0.01: 0.068, 0.015: 0.098, 0.02: 0.153}

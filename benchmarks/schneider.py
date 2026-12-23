@@ -1,16 +1,15 @@
 """Wu et al., Table 5. Run independently with python -m benchmarks.schneider CACHE."""
 
-from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from statistics import median
-from urllib.request import urlopen
 from zipfile import ZipFile
 import sys
 
 import networkx as nx
 
 from network_dismantling.node_selectors import AMH, MHRL, Betweenness, DomiRank
+from .cache import load as load_bytes
 from .review import graph
 
 REFERENCES = {
@@ -22,16 +21,9 @@ METHODS = (Betweenness, DomiRank, AMH, MHRL)
 
 
 def load(cache, name, url, digest):
-    path = cache / name
-    if not path.exists():
-        with urlopen(url, timeout=60) as stream:
-            data = stream.read()
-    else:
-        data = path.read_bytes()
-    if sha256(data).hexdigest() != digest:
-        raise ValueError(f"Checksum mismatch for {name}")
-    if not path.exists():
-        path.write_bytes(data)
+    data = load_bytes(
+        cache, name, url, digest, timeout=60, error=f"Checksum mismatch for {name}"
+    )
     return ZipFile(BytesIO(data))
 
 

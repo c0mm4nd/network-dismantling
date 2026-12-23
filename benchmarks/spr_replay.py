@@ -13,7 +13,7 @@ import networkx as nx
 from network_dismantling.node_selectors import SPR
 from network_dismantling.utils.removal_curve import reinsert, target_count
 from . import tas
-from .transport import load
+from .cache import load
 
 SEEDS = (0, 1, 2, 40233139)
 REVISION = "104e2b7aed0a787ec426d968deb79d4769f87a4e"

@@ -1,12 +1,10 @@
 """Hong et al., Fig. 3(e,f). Digitized ANC targets at inferred short prefixes."""
 
 from contextlib import redirect_stdout
-from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 import random
 import sys
-from urllib.request import urlopen
 from zipfile import ZipFile
 import networkx as nx
 import numpy as np
@@ -19,6 +17,7 @@ from network_dismantling.node_selectors import (
     GASC_BA,
     GASC_CM,
 )
+from .cache import load
 
 METHODS = (Degree, Betweenness, AdaptiveDegree, AdaptiveBetweenness, GASC_BA, GASC_CM)
 # Inferred from the ticks and cross-checked with four deterministic baselines.
@@ -29,21 +28,6 @@ TARGETS = {
     ),
     "Contiguous-USA": (3, (0.05934, 0.05934, 0.05934, 0.05934, 0.05830, 0.05811)),
 }
-
-
-def load(cache, name, url, digest):
-    cache.mkdir(exist_ok=True, parents=True)
-    path = cache / name
-    if not path.exists():
-        with urlopen(url, timeout=90) as response:
-            data = response.read()
-    else:
-        data = path.read_bytes()
-    if sha256(data).hexdigest() != digest:
-        raise ValueError(f"Invalid file {name}")
-    if not path.exists():
-        path.write_bytes(data)
-    return data
 
 
 def graphs(cache):

@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import networkx as nx
 
 from . import email_cores, review, schneider
-from .transport import load
+from .cache import load
 
 REAL = {
     "Airports-Brazil": (131, 1003, 0.179, 0.170),

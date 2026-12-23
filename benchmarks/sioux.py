@@ -7,7 +7,7 @@ import sys
 import networkx as nx
 import numpy as np
 from network_dismantling.spatial import GA_SNDHC
-from .transport import load
+from .cache import load
 
 BASE = "https://raw.githubusercontent.com/bstabler/TransportationNetworks/master/SiouxFalls/SiouxFalls_"
 

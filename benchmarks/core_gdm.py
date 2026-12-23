@@ -12,7 +12,7 @@ import torch
 from network_dismantling.node_selectors import CoreGDM
 from network_dismantling.node_selectors.grassia import REVISION, DIGEST
 from .baselines import checkpoint
-from .transport import load
+from .cache import load
 
 FILES = {
     "GDM/models/layers/gat_conv.py": "2040d4812c1f068080bafc3b4484a82915ac4511821a48ebb467771120f41521",
