@@ -1,5 +1,6 @@
 """Compare sparse TAD inference with the authors' matrix and ranking rules."""
 
+from benchmarks.tad_refined import refine_order
 import networkx as nx
 import numpy as np
 import pytest
@@ -44,7 +45,7 @@ def test_adjacent_sweep_protects_every_prefix(seed):
     g = nx.relabel_nodes(nx.gnp_random_graph(18, 0.2, seed=seed, directed=True), str)
     order = TAD().select(g, 13)
     before = order.copy()
-    refined = TAD.refine_order(g, order)
+    refined = refine_order(g, order)
     assert before == order
     assert sorted(refined) == sorted(order)
 
@@ -59,8 +60,8 @@ def test_adjacent_sweep_protects_every_prefix(seed):
 
 def test_sweep_rejects_invalid_vertices_and_keeps_ties():
     g = nx.DiGraph([(0, 1), (1, 2)])
-    assert TAD.refine_order(g, [1, 0, 2]) == [1, 0, 2]
-    assert TAD.refine_order(g, []) == []
+    assert refine_order(g, [1, 0, 2]) == [1, 0, 2]
+    assert refine_order(g, []) == []
     for invalid in [[0, 0], [0, 4]]:
         with pytest.raises(ValueError):
-            TAD.refine_order(g, invalid)
+            refine_order(g, invalid)

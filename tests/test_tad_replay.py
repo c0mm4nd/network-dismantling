@@ -1,5 +1,6 @@
 """Compare the sparse path with the dense calculation in Code/TAD_analysis.py."""
 
+from benchmarks.tad_refined import refine_order
 import os
 from pathlib import Path
 
@@ -73,4 +74,4 @@ def test_all_refined_prefixes_replay_on_author_graphs(name):
     assert sizes == list(map(int, row["sizes"].split()))
     assert all(a <= b for a, b in zip(sizes, trajectory(g, before), strict=True))
     if len(g) <= 500:
-        assert tad.TAD.refine_order(g, before) == after
+        assert refine_order(g, before) == after
