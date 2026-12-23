@@ -1,6 +1,7 @@
 name: Publish to PyPI
 
 on:
+  pull_request:
   workflow_dispatch:
   release:
     types: [published]
@@ -46,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ["3.10", "3.12"]
+        python: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,11 +67,47 @@ jobs:
       - name: Test the installed package outside the source tree
         run: |
           python -I scripts/check_wheel.py
-          python -I -m pytest -q --import-mode=importlib tests/test_corehd.py tests/test_domirank.py tests/test_dne.py
+          python -I -m pytest -q --import-mode=importlib tests/test_corehd.py tests/test_domirank.py tests/test_dne.py tests/test_evaluator.py
+
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONHASHSEED: "0"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install test and documentation dependencies
+        run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install ".[llm,docs]" pytest igraph==0.11.9 networkx==3.3 scipy==1.16.0 torch-geometric==2.6.1
+          python -m pip check
+      - name: Check documentation and run API examples
+        run: |
+          python -m sphinx -W --keep-going -b html docs/source docs/build/html
+          python -m sphinx -W --keep-going -b doctest docs/source docs/build/doctest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-docs
+          path: docs/build/html/
+          if-no-files-found: error
+      - name: Check all selector objectives with verified author checkpoints
+        env:
+          ND_BENCHMARK_CACHE: ${{ runner.temp }}/nd
+        run: python -m pytest -q tests/test_coverage_report.py
+      - name: Run the rest of the offline suite including README and optional selectors
+        run: python -m pytest -q -rx --ignore=tests/test_coverage_report.py
+      - name: Check recorded literature targets and reviewed gaps
+        run: python -m benchmarks.check --literature
 
   publish:
     if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'c0mm4nd/network-dismantling'
-    needs: test
+    needs: [test, quality]
     runs-on: ubuntu-latest
     environment:
       name: pypi
