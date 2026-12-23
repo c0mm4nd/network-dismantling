@@ -2,12 +2,11 @@
 
 from pathlib import Path
 import sys
-from urllib.request import urlopen
-import hashlib
 import torch
 from network_dismantling.node_selectors import GDM
 from network_dismantling.node_selectors.grassia import GrassiaGAT, WEIGHTS
 from .baselines import TARGETS, order_auc
+from .cache import load
 from .review import graph
 
 
@@ -20,17 +19,16 @@ def manifest():
 
 
 def load_models(cache, *, release_flow=False):
-    cache.mkdir(exist_ok=True, parents=True)
+    base = WEIGHTS.rsplit("/", 1)[0]
     for digest, name in manifest().items():
         path = cache / name
-        if not path.exists():
-            with urlopen(
-                WEIGHTS.rsplit("/", 1)[0] + "/" + name, timeout=90
-            ) as response:
-                data = response.read()
-            if hashlib.sha256(data).hexdigest() != digest:
-                raise ValueError("GDM checkpoint checksum mismatch")
-            path.write_bytes(data)
+        load(
+            cache,
+            name,
+            f"{base}/{name}",
+            digest,
+            error="GDM checkpoint checksum mismatch",
+        )
         yield digest, GrassiaGAT.load(path, digest=digest, release_flow=release_flow)
 
 

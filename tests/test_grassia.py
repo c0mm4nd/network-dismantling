@@ -118,3 +118,15 @@ def test_release_flow_fixed_checkpoint():
         assert baselines.order_auc(g, order) == pytest.approx(
             float(rows[name, baselines.DIGEST]["auc"])
         )
+
+
+def test_reject_corrupt_cached_gdm_weights(tmp_path):
+    from benchmarks import baselines, grid
+
+    name = next(iter(grid.manifest().values()))
+    for filename in ("gdm.h5", name):
+        (tmp_path / filename).write_bytes(b"wrong model")
+    with pytest.raises(ValueError, match="GDM checkpoint checksum mismatch"):
+        baselines.checkpoint(tmp_path)
+    with pytest.raises(ValueError, match="GDM checkpoint checksum mismatch"):
+        next(grid.load_models(tmp_path))

@@ -13,6 +13,7 @@ from network_dismantling.node_selectors import (
     MIND,
 )
 from network_dismantling.node_selectors.grassia import WEIGHTS, DIGEST
+from .cache import load
 from .review import graph
 from .mind import REFERENCE
 
@@ -46,17 +47,15 @@ def order_auc(g, order):
 
 
 def checkpoint(cache):
-    from urllib.request import urlopen
-    from hashlib import sha256
-
-    cache.mkdir(exist_ok=True, parents=True)
     path = cache / "gdm.h5"
-    if not path.exists():
-        with urlopen(WEIGHTS, timeout=60) as response:
-            data = response.read()
-        if sha256(data).hexdigest() != DIGEST:
-            raise ValueError("GDM checkpoint checksum mismatch")
-        path.write_bytes(data)
+    load(
+        cache,
+        path.name,
+        WEIGHTS,
+        DIGEST,
+        timeout=60,
+        error="GDM checkpoint checksum mismatch",
+    )
     return path
 
 
