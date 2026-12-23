@@ -8,7 +8,7 @@ from a copy of the graph, and the evaluator measures how the graph changed.
 Installation
 ------------
 
-The examples use version 0.1.0 or later and require Python 3.10 or newer.
+The examples use version 0.1.0 or later and require Python 3.10–3.13.
 Install the package from `PyPI <https://pypi.org/project/network-dismantling/>`_
 in a virtual environment.
 

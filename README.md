@@ -1,7 +1,7 @@
 # Network Dismantling Framework
 
 [![PyPI](https://img.shields.io/pypi/v/network-dismantling.svg)](https://pypi.org/project/network-dismantling/)
-[![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
+[![Python Version](https://img.shields.io/badge/python-3.10–3.13-blue.svg)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Choose nodes, edges or spatial regions to remove from a NetworkX graph, then measure the effect on connectivity, information flow or higher-order structure.
@@ -17,7 +17,7 @@ Choose nodes, edges or spatial regions to remove from a NetworkX graph, then mea
 
 ## Installation
 
-The examples below use `network-dismantling` 0.1.0 or later. The package requires Python 3.10 or newer. Release checks run on Python 3.10 and 3.12.
+The examples below use `network-dismantling` 0.1.0 or later. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
 
 ```bash
 python -m pip install "network-dismantling>=0.1.0"

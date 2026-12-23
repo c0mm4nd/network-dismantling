@@ -4,7 +4,7 @@ These 14 tutorials use the API in version 0.1.0 and later. The scripts live in t
 
 ## Quick Start
 
-Use Python 3.10 or newer. Run the scripts from the repository root.
+Use Python 3.10–3.13. Run the scripts from the repository root.
 
 ```bash
 git clone https://github.com/c0mm4nd/network-dismantling.git
