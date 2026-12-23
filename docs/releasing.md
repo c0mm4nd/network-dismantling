@@ -17,9 +17,15 @@ In the [PyPI project publishing settings](https://pypi.org/manage/project/networ
 
 The GitHub environment `pypi` allows deployments from tags matching `v*`. No PyPI token belongs in GitHub secrets.
 
+## API documentation
+
+Open the [source guide](source/index.rst) or download the `api-docs` artifact for the candidate commit. To preview the HTML locally, install `.[docs]` and run `python -m sphinx -W -b html docs/source docs/build/html` from the checkout.
+
+Before linking to the hosted guide, confirm that the [Read the Docs project](https://app.readthedocs.org/projects/network-dismantling/) tracks `https://github.com/c0mm4nd/network-dismantling.git` on `dev`. Check that the latest successful build uses the reviewed commit and that the rendered version matches the package.
+
 ## Release checklist
 
-1. Choose a version that has never been uploaded to [PyPI](https://pypi.org/project/network-dismantling/#history). Update `project.version` in `pyproject.toml`, `__version__` in `network_dismantling/__init__.py` both version strings in `docs/source/conf.py`, and the version in `CITATION.cff` and the README citation. Update `CHANGELOG.md`. Run `uv lock` and commit the changes.
+1. Choose a version that has never been uploaded to [PyPI](https://pypi.org/project/network-dismantling/#history). Update `project.version` in `pyproject.toml`, `__version__` in `network_dismantling/__init__.py`, both version strings in `docs/source/conf.py`, and the version in `CITATION.cff` and the README citation. Update `CHANGELOG.md`. Run `uv lock` and commit the changes.
 2. On GitHub, select **Actions → Publish to PyPI → Run workflow** on the intended ref. Confirm all four wheel tests and the quality job pass. Inspect `distributions` and open `index.html` in the extracted `api-docs` artifact. Manual runs never publish.
 3. [Create a GitHub Release](https://github.com/c0mm4nd/network-dismantling/releases/new) at the reviewed commit. Use a tag of the form `vX.Y.Z` matching the package version, for example `v0.1.0`. Publishing a stable release triggers a fresh build and uploads those tested artifacts. Pushing a tag alone, saving a draft or publishing a prerelease does not upload to PyPI.
 4. Confirm both files appear on PyPI and install the exact version in a clean virtual environment. If an upload fails, check the files already on PyPI before retrying. Published filenames cannot be reused.
