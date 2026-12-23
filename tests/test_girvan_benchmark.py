@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from benchmarks.girvan_refined import refine_partition
 import networkx as nx
 import pytest
 
@@ -36,12 +37,12 @@ def test_assignment_and_direction():
 def test_refinement_uses_topology_and_preserves_group_count():
     g = nx.barbell_graph(5, 0)
     parts = [set(range(4)), set(range(4, 10))]
-    refined = GirvanNewman.refine_partition(g, parts)
+    refined = refine_partition(g, parts)
     assert parts[0] == set(range(4))
     assert refined == [set(range(5)), set(range(5, 10))]
     assert nx.community.modularity(g, refined) > nx.community.modularity(g, parts)
     with pytest.raises(ValueError):
-        GirvanNewman.refine_partition(g, [{1}, set(g)])
+        refine_partition(g, [{1}, set(g)])
 
 
 def test_optional_backend():
