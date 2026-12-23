@@ -96,7 +96,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 
 For networks with geographic coordinates (`pos` attribute):
 
-- **GA_SNDHC** (2026) uses a genetic algorithm to place circles under a node removal cost constraint.
+- **GA_SNDHC** (2026) uses `optimize_regions` to choose a variable number of circles under a cost budget. Each circle incurs the cost of every node it covers.
 - **RegionCentralityRSD** and **RegionCentralityRSE** (2021) score regions by degree or intersecting edges. Use `select_circles` for RSD and `select_edges` for RSE.
 - **DisintegrationCircleModel** (2019) places circles by tabu search. Use `select_lcc` to minimize the largest component with a fixed circle budget.
 
@@ -185,14 +185,16 @@ spatial_graph = nx.random_geometric_graph(200, 0.125, seed=42)
 
 # Genetic algorithm with cost constraints
 selector = GA_SNDHC(
-    num_circles=10,
     radius=0.02,
     grid_size=20, num_generations=10,
     cost_parameter_p=1.0,      # c_i = degree^p
     cost_constraint_alpha=0.5   # Budget: 50% of total cost
 )
 
-nodes_to_remove = selector.select(spatial_graph, num_nodes=50)
+cells, nodes_to_remove = selector.optimize_regions(spatial_graph, seed=42)
+residual = spatial_graph.copy()
+residual.remove_nodes_from(nodes_to_remove)
+print(f"{len(cells)} circles cover {len(nodes_to_remove)} distinct nodes")
 ```
 
 ## Custom Algorithms

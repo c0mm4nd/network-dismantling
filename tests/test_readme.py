@@ -72,3 +72,16 @@ def test_architecture_examples_run_independently():
     assert len(snippets) >= 2
     for snippet in snippets:
         exec(compile(snippet, str(path), "exec"), {})
+
+
+def test_readme_examples_run_in_order():
+    namespace = {}
+    snippets = re.findall(r"```python\n(.*?)```", README, re.DOTALL)
+    assert len(snippets) >= 4
+    for snippet in snippets:
+        exec(compile(snippet, "README.md", "exec"), namespace)
+    assert namespace["results"]["LCC Size"] == (8 - 34) / 34
+    assert namespace["cells"]
+    assert set(namespace["residual"]) == set(namespace["spatial_graph"]) - set(
+        namespace["nodes_to_remove"]
+    )
