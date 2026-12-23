@@ -18,18 +18,13 @@ def test_alternates_keep_the_same_targets_and_separate_costs():
     alternatives = read(ROOT / "variants.csv", columns)
     assert len(alternatives) == 13 + 56 + 5 + 6 + 15 + 5 + 8
     assert alternatives.keys() <= baseline.keys()
-    assert all(
-        base["meets_target"] == "True" or key in alternatives
-        for key, base in baseline.items()
-    )
     for key, row in alternatives.items():
         base = baseline[key]
         assert row["unit"] == base["unit"]
         assert row["main"] == base["measured"]
         assert row["reference"] == base["published"]
         score = float(row["alternate"])
-        assert row["meets_target"] == "True"
-        assert meets(key[1], score, float(base["published"]))
+        assert row["meets_target"] == str(meets(key[1], score, float(base["published"])))
         # A single checkpoint and a different graph population are separate
         # protocols. Same-input postprocessing must never worsen a result.
         if key[1] == "GirvanNewman-accuracy":
@@ -47,24 +42,17 @@ def test_regenerate_variant_report():
     assert stream.getvalue() == (ROOT / "variants.csv").read_text()
 
 
-def test_combined_check_requires_the_same_operating_point(monkeypatch, capsys):
+def test_diagnostics_cannot_hide_a_failed_paper_target(monkeypatch, tmp_path):
     from benchmarks import variants
+    from benchmarks.check import compare
 
-    monkeypatch.setattr(
-        variants,
-        "compare",
-        lambda root: [
-            ("a", "MHRL-R", 0.4, 0.3, False),
-            ("b", "MHRL-R", 0.3, 0.3, True),
-        ],
-    )
-    monkeypatch.setattr(
-        variants, "alternatives", lambda root, cache: [("b", "MHRL-R", "extra", 0.1)]
-    )
-    assert not variants.check_configurations(None, None)
-    assert "MISS a MHRL-R" in capsys.readouterr().out
-    monkeypatch.setattr(
-        variants, "alternatives", lambda root, cache: [("a", "MHRL-R", "extra", 0.3)]
-    )
-    assert variants.check_configurations(None, None)
-    assert "Main configurations 1/2" in capsys.readouterr().out
+    (tmp_path / "published.csv").write_bytes((ROOT / "published.csv").read_bytes())
+    before = list(compare(ROOT))
+    assert any(not passed for *_, passed in before)
+    monkeypatch.setattr(variants, "alternatives", lambda *_: [])
+    (tmp_path / "variants.csv").write_text("stale")
+    assert not variants.check_configurations(tmp_path, None)
+    with (tmp_path / "variants.csv").open("w") as output:
+        variants.write_report(output, tmp_path, None)
+    assert variants.check_configurations(tmp_path, None)
+    assert list(compare(ROOT)) == before

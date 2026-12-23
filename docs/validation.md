@@ -80,20 +80,9 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 
 The [comparison table](../benchmarks/results/published.csv) gives the measured value, reference, unit, signed difference, direction and acceptance bound for each case. **477/489** meet the selected targets, including **427/438** performance points. This subtotal excludes stage-only checks, worked examples, labels and targets borrowed from other methods. Each row includes an `evidence` field. The `published` column is the comparison value, which can also come from code, a bound, an independent calculation, an illustration or a proxy. See [experiment settings, discrepancies and author replay instructions](experiments.md). These results include reduced training budgets and graphs used to refine implementations. They do not estimate generalization to unseen networks.
 
-**47 of 57** selectors meet every main target assigned to them. The [alternate report](../benchmarks/results/variants.csv) covers 108 of the same points under additional configurations. The union reaches **489/489**, including all twelve misses in the main table. This is coverage across configurations, including indirect comparisons. It does not demonstrate that every default selector matches the original paper.
+**47 of 57** selectors meet every main target assigned to them. These are numerical comparisons across different kinds of evidence. A passing score alone cannot establish that a selector follows the paper. Read the [method-specific limitations](experiments.md) before interpreting a result.
 
-| Main misses | Additional configuration | Newly covered |
-| --- | --- | ---: |
-| GirvanNewman | [Improve modularity at fixed group count](experiments.md#girvannewman) | 1 |
-| SPR, BPDH, BPDH_Accurate | Reinsert vertices or restore redundant edges | 3 |
-| MHRL | Double the iteration budget | 1 |
-| AMH | [Adjacent exchanges after 4,000 proposals](experiments.md#wu-empirical-networks) | 1 |
-| ShapleyCoreCut | Resample after each cut on seeds 0–2. See [30-seed sensitivity and exact optima](experiments.md#shapleycorecut-on-karate-club). | 2 |
-| TAD | One adjacent-swap pass over the first 25% | 1 |
-| AcquaintanceImmunization | [One million vertices without the additional degree cutoff](experiments.md#acquaintance-immunization) | 1 |
-| SHEAR | [Group cuts by component split](experiments.md#step-based-training-and-split-grouping) | 2 |
-
-The alternate table also records the standalone FINDER checkpoint. All same-input refinements preserve or improve the main score. The FINDER checkpoint on London and two acquaintance settings on larger graphs have higher values than the main runs.
+The [supplementary diagnostics](../benchmarks/results/variants.csv) include local postprocessing, changed budgets and different graph populations. They are excluded from coverage. The diagnostics command checks file reproducibility only. The main check reports every missed target even if a diagnostic run reaches it.
 
 ### LGD-NA
 

@@ -1,4 +1,4 @@
-"""Compare fixed alternate configurations without replacing the main measurements."""
+"""Supplementary diagnostics only. These never count toward paper targets."""
 
 import argparse
 import csv
@@ -10,7 +10,7 @@ from network_dismantling.edge_selectors import BPDH
 
 from . import email_cores, finder_nd, schneider, shapley, tas
 from . import acquaintance_full, girvan, tad_refined, shear_splits, wu_refinement
-from .check import compare, read
+from .check import read
 from .extended import expect
 from .quality import meets
 
@@ -95,25 +95,12 @@ def write_report(stream, root, cache):
 
 
 def check_configurations(root, cache):
-    """Recompute target coverage without promoting alternate scores to main."""
-    main = {
-        (name, metric): (target, passed)
-        for name, metric, _, target, passed in compare(root)
-    }
-    covered = {key for key, (_, passed) in main.items() if passed}
-    print(f"Main configurations {len(covered)}/{len(main)}")
-    seen = set()
-    for name, metric, _, actual in alternatives(root, cache):
-        key = (name, metric)
-        if key in seen or key not in main or actual <= 0:
-            raise ValueError(f"Invalid alternate measurement for {key}")
-        seen.add(key)
-        if meets(metric, actual, main[key][0]):
-            covered.add(key)
-    for name, metric in sorted(main.keys() - covered):
-        print(f"MISS {name} {metric}")
-    print(f"Main or alternate configurations {len(covered)}/{len(main)}")
-    return len(covered) == len(main)
+    """Check reproducibility of the diagnostic file without scoring coverage."""
+    from io import StringIO
+
+    stream = StringIO()
+    write_report(stream, root, cache)
+    return stream.getvalue() == (root / "variants.csv").read_text()
 
 
 if __name__ == "__main__":
@@ -123,7 +110,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Check main and alternate coverage together",
+        help="Check the saved diagnostics against a fresh replay",
     )
     args = parser.parse_args()
     if args.check:
