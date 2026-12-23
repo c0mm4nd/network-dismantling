@@ -52,9 +52,9 @@ def example_bpdh_fast():
 
 
 def example_bpdh_accurate():
-    """Accurate BPDH for complete k-core elimination."""
+    """Measure progress toward an empty 2-core with a limited edge budget."""
     print("\n" + "="*60)
-    print("Example 2: BPDH_Accurate (Complete Elimination)")
+    print("Example 2: BPDH_Accurate (50-edge budget)")
     print("="*60)
 
     G = nx.barabasi_albert_graph(80, 4, seed=42)
@@ -67,7 +67,7 @@ def example_bpdh_accurate():
     print(f"  2-core: {original_2core} nodes")
     print(f"  3-core: {original_3core} nodes")
 
-    # BPDH_Accurate: Eliminate ALL 2-cores
+    # This local variant stops at the forest target or the edge budget.
     dismantler = NetworkDismantler(
         selector=BPDH_Accurate(
             target_k=2,
@@ -86,13 +86,15 @@ def example_bpdh_accurate():
     print(f"  3-core: {original_3core} → {dismantled_3core} nodes")
 
     if dismantled_2core == 0:
-        print("  ✓ Successfully eliminated all 2-cores!")
+        print("  The residual graph is a forest.")
+    else:
+        print("  Budget exhausted with a nonempty 2-core.")
 
 
 def example_bpdh_triangle_elimination():
-    """Focus on triangle elimination."""
+    """Measure triangle reduction."""
     print("\n" + "="*60)
-    print("Example 3: Triangle Elimination with BPDH")
+    print("Example 3: Triangle Reduction with BPDH")
     print("="*60)
 
     G = nx.barabasi_albert_graph(100, 4, seed=42)
@@ -100,7 +102,6 @@ def example_bpdh_triangle_elimination():
     original_triangles = count_triangles(G)
     print(f"Original triangles: {original_triangles}")
 
-    # Use BPDH to eliminate triangles
     dismantler = NetworkDismantler(
         selector=BPDH(target_k=2),
         operator=EdgeRemovalOperator()
