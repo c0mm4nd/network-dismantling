@@ -224,10 +224,10 @@ The [adjacent-swap experiment](../benchmarks/results/tad_refined.csv) uses a sin
 
 ## Running the checks
 
-From the repository root, use Python 3.12 with the locked dependencies. Ordinary tests run offline. They recompute all 14 MIND ratios and check that Degree, Betweenness, DomiRank, DCRS and GND require at most two percentage points more removals than published on both graphs. The comparison command reads the recorded CSVs, reruns exact and label comparisons and rejects missing measurements. The method checks linked above run under pytest.
+Start with a [Git checkout](../README.md#installation). The PyPI distributions omit the benchmark scripts, tests and datasets. From the repository root, use Python 3.12 with the locked dependencies. Ordinary tests run offline. They recompute all 14 MIND ratios and check that Degree, Betweenness, DomiRank, DCRS and GND require at most two percentage points more removals than published on both graphs. The comparison command reads the recorded CSVs, reruns exact and label comparisons and rejects missing measurements. The method checks linked above run under pytest.
 
 ```sh
-uv sync --frozen
+uv sync --frozen --python 3.12
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx

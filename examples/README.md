@@ -1,16 +1,20 @@
 # Network Dismantling Examples
 
-This directory contains practical examples demonstrating various network dismantling algorithms. Each example is self-contained and can be run after installing the package from the repository root with `pip install -e .`.
+These 14 tutorials use the API in version 0.1.0 and later. The scripts live in the Git repository. For a short example that runs with the PyPI package alone, see the [Quick Start](../README.md#quick-start).
 
 ## Quick Start
 
-```bash
-# Install the package
-pip install -e .
+Use Python 3.10 or newer. Run the scripts from the repository root.
 
-# Run any example
+```bash
+git clone https://github.com/c0mm4nd/network-dismantling.git
+cd network-dismantling
+python -m pip install -e .
 python examples/01_basic_node_selection.py
+python examples/13_recent_selectors.py
 ```
+
+Example 13 loads the bundled MIND policy without downloading weights. See the [method guide](../docs/methods.md) for selectors that use external checkpoints.
 
 ## Example Files
 
@@ -165,7 +169,7 @@ Compare DomiRank, FitnessCentrality and SPR by largest component size. Then coun
 
 ## Testing Examples
 
-All examples are designed to work immediately after package installation:
+After installing from the checkout, try these examples.
 
 ```bash
 # Test basic examples
@@ -199,7 +203,7 @@ Most algorithms work with any NetworkX graph. Special requirements:
 
 ## References
 
-Each example file includes references to the original papers. For comprehensive documentation, see the [main package documentation](https://network-dismantling.readthedocs.io/).
+See the [paper index](../docs/coverage.md) for original publications and the [validation report](../docs/validation.md) for comparisons with published results.
 
 ## Contributing Examples
 
