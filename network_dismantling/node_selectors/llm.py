@@ -1,24 +1,28 @@
-
-import time
 import networkx as nx
 from typing import List
 from openai import OpenAI
 import os
-import json
-from pydantic import BaseModel, Field
+import warnings
+from pydantic import BaseModel, Field, StrictInt
 
 from ..selector import ElementSelector
+
 
 class SelectionResponse(BaseModel):
     """
     Model to represent the response from the LLM.
     """
-    nodes: List[int] = Field(..., description="List of node IDs selected by the LLM.")
+
+    nodes: List[StrictInt] = Field(
+        ..., description="List of node IDs selected by the LLM."
+    )
+
 
 class LLMNodeSelector(ElementSelector):
     """
     Selects nodes using a Large Language Model (LLM) from OpenAI.
     """
+
     def __init__(self, api_key: str | None = None, model: str = "gpt-4o-mini"):
         """
         Initializes the LLMNodeSelector.
@@ -28,7 +32,9 @@ class LLMNodeSelector(ElementSelector):
         """
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         if not self.api_key:
-            raise ValueError("OpenAI API key not provided. Please set the OPENAI_API_KEY environment variable or pass it as an argument.")
+            raise ValueError(
+                "OpenAI API key not provided. Please set the OPENAI_API_KEY environment variable or pass it as an argument."
+            )
         self.client = OpenAI(api_key=self.api_key)
         self.model = model
 
@@ -41,18 +47,22 @@ class LLMNodeSelector(ElementSelector):
         edges = list(G.edges(data=True))
         for i, (node, attrs) in enumerate(nodes):
             if attrs:
-                nodes[i] = f"{node} ({', '.join(f'{k}: {v}' for k, v in attrs.items())})"
+                nodes[i] = (
+                    f"{node} ({', '.join(f'{k}: {v}' for k, v in attrs.items())})"
+                )
             else:
                 nodes[i] = str(node)
         for i, (u, v, attrs) in enumerate(edges):
             if attrs:
-                edges[i] = f"({u})->({v}) {{ {', '.join(f'{k}: {v}' for k, v in attrs.items())} }}"
+                edges[i] = (
+                    f"({u})->({v}) {{ {', '.join(f'{k}: {v}' for k, v in attrs.items())} }}"
+                )
             else:
                 edges[i] = f"({u})->({v})"
-        nodes = ', '.join(nodes)
-        edges = ', '.join(edges)
+        nodes = ", ".join(nodes)
+        edges = ", ".join(edges)
 
-        return f"The network has {len(nodes)} nodes and {len(edges)} edges.\nNodes: {nodes}\nEdges: {edges}"
+        return f"The network has {G.number_of_nodes()} nodes and {G.number_of_edges()} edges.\nNodes: {nodes}\nEdges: {edges}"
 
     def select(self, G: nx.Graph, num_elements: int) -> List[int]:
         """
@@ -62,50 +72,36 @@ class LLMNodeSelector(ElementSelector):
         :param num_elements: The number of nodes to select.
         :return: A list of nodes to be removed.
         """
-        graph_representation = self._format_graph(G)
-        
-
-
-        prompt = f"""
-        You are an expert in network science. Your task is to identify the most critical nodes in a network for the purpose of dismantling it. 
-        Dismantling a network means removing a set of nodes to break it into the largest number of disconnected components.
-        
-        Here is the network structure:
-        {graph_representation}
-
-        Please identify the **{num_elements}** most critical nodes to remove. 
-        """
-
-        print(f"Sending prompt to LLM: {prompt}")
-
+        budget = min(num_elements, G.number_of_nodes())
+        if budget <= 0:
+            return []
+        prompt = (
+            f"Select {budget} distinct nodes to maximize the number of connected "
+            "components after removal. Return a JSON object with a nodes array "
+            "of integer node IDs.\n" + self._format_graph(G)
+        )
         response = self.client.chat.completions.create(
             model=self.model,
-            messages=[
-                {"role": "system", "content": "You are a network science expert."},
-                {"role": "user", "content": prompt}
-            ],
+            messages=[{"role": "user", "content": prompt}],
             response_format={
                 "type": "json_schema",
                 "json_schema": {
                     "name": "selection_response",
-                    "schema": SelectionResponse.model_json_schema()
-                }
-            }
+                    "schema": SelectionResponse.model_json_schema(),
+                },
+            },
         )
-
+        content = response.choices[0].message.content
         try:
-            content = response.choices[0].message.content
-            if content is None:
-                raise ValueError("LLM response content is None")
-            selected_nodes = SelectionResponse.model_validate_json(content).nodes
-            if isinstance(selected_nodes, list) and all(isinstance(n, int) for n in selected_nodes):
-                print(f"Selected nodes: {selected_nodes}")
-                return selected_nodes[:num_elements]
-            else:
-                raise ValueError("LLM did not return a valid list of node IDs: " + str(content))
-        except (json.JSONDecodeError, ValueError) as e:
-            print(f"Error parsing LLM response: {e}")
-            # Fallback to a simple heuristic if LLM fails
-            time.sleep(10)  # Wait a bit before fallback
-            return list(nx.degree_centrality(G).keys())[:num_elements]
+            nodes = SelectionResponse.model_validate_json(content or "").nodes[:budget]
+            if len(set(nodes)) == budget and all(v in G for v in nodes):
+                return nodes
+        except ValueError:
+            pass
 
+        warnings.warn(
+            "Invalid node selection. Using degree ranking.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return sorted(G, key=G.degree.__getitem__, reverse=True)[:budget]
