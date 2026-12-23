@@ -61,3 +61,26 @@ def test_released_finder_isolates_labels_and_budget(model):
     assert graph.size() == 2
     with pytest.raises(ValueError, match="inference-only"):
         model.load_model("unused")
+
+
+def test_training_environment_features_and_reward():
+    from network_dismantling.node_selectors.finder import NetworkEnvironment
+
+    env = NetworkEnvironment(nx.path_graph(3), target_lcc_ratio=0.5)
+    initial = env.get_state()
+    assert initial["node_features"][:, 0].tolist() == pytest.approx([1 / 3, 2 / 3, 1 / 3])
+    state, reward, done = env.step(1)
+    assert state["node_list"] == [0, 2]
+    assert state["lcc_size"] == 1
+    assert reward == pytest.approx(1 + 2 / 3)
+    assert done
+
+
+def test_training_environment_terminal_state():
+    from network_dismantling.node_selectors.finder import NetworkEnvironment
+
+    env = NetworkEnvironment(nx.path_graph(1))
+    state, reward, done = env.step(0)
+    assert done and reward == 2
+    assert state["node_features"].size == 0
+    assert state["node_list"] == [] and state["lcc_size"] == 0

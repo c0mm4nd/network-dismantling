@@ -99,7 +99,7 @@ class NetworkEnvironment:
         self.removed_nodes = set()
         
         # Cache original metrics
-        self.original_lcc_size = len(max(nx.connected_components(self.original_graph), key=len))
+        self.original_lcc_size = max(map(len, nx.connected_components(self.original_graph)))
         self.target_lcc_size = int(self.original_lcc_size * target_lcc_ratio)
         
     def reset(self) -> Dict:
@@ -114,39 +114,31 @@ class NetworkEnvironment:
         
         :return: Dictionary containing state information
         """
-        if self.current_graph.number_of_nodes() == 0:
-            return {"node_features": np.array([]), "adjacency": np.array([]),
-                    "node_list": [], "lcc_size": 0, "done": True}
-        
-        # Node features: [degree, betweenness, closeness, clustering]
-        node_features = []
-        nodes = list(self.current_graph.nodes())
-        
-        if len(nodes) == 0:
-            return {"node_features": np.array([]), "adjacency": np.array([]),
-                    "node_list": [], "lcc_size": 0, "done": True}
-        
+        nodes = list(self.current_graph)
+        if not nodes:
+            return {
+                "node_features": np.array([]),
+                "adjacency": np.array([]),
+                "node_list": [],
+                "lcc_size": 0,
+                "done": True,
+            }
+
         # Compute centrality measures
         try:
             betweenness = nx.betweenness_centrality(self.current_graph)
             closeness = nx.closeness_centrality(self.current_graph)
             clustering = nx.clustering(self.current_graph)
-        except:
-            # Handle edge cases (empty graph, etc.)
+        except (nx.NetworkXException, ZeroDivisionError):
             betweenness = {node: 0.0 for node in nodes}
             closeness = {node: 0.0 for node in nodes}
             clustering = {node: 0.0 for node in nodes}
         
-        # Compute node degrees correctly
-        try:
-            degrees = {node: len(list(self.current_graph.neighbors(node))) for node in nodes}
-        except:
-            degrees = {node: 0 for node in nodes}
-        
+        node_features = []
         for node in nodes:
-            degree_val = degrees.get(node, 0)  # Get degree value correctly
+            # Count distinct neighbors, including a self-loop only once.
             features = [
-                degree_val / max(1, self.current_graph.number_of_nodes()),  # Normalized degree
+                len(self.current_graph[node]) / len(nodes),
                 betweenness.get(node, 0.0),
                 closeness.get(node, 0.0),
                 clustering.get(node, 0.0) if isinstance(clustering, dict) else 0.0
@@ -173,7 +165,7 @@ class NetworkEnvironment:
         """
         state = self.get_state()
         
-        if state["done"] or len(state["node_list"]) == 0:
+        if state["done"]:
             return state, 0.0, True
         
         if action >= len(state["node_list"]):
@@ -184,7 +176,7 @@ class NetworkEnvironment:
         node_to_remove = state["node_list"][action]
         
         # Record LCC size before removal
-        lcc_before = self._get_lcc_size()
+        lcc_before = state["lcc_size"]
         
         # Remove the node
         self.current_graph.remove_node(node_to_remove)
@@ -206,16 +198,7 @@ class NetworkEnvironment:
     
     def _get_lcc_size(self) -> int:
         """Get size of largest connected component."""
-        if self.current_graph.number_of_nodes() == 0:
-            return 0
-        
-        try:
-            components = list(nx.connected_components(self.current_graph))
-            if components:
-                return len(max(components, key=len))
-            return 0
-        except:
-            return 0
+        return max(map(len, nx.connected_components(self.current_graph)), default=0)
 
 
 class ReplayBuffer:
@@ -539,7 +522,7 @@ class FINDER(NodeSelector):
                     # Ensure connectivity
                     if nx.is_connected(G):
                         graphs.append(G)
-            except:
+            except (nx.NetworkXException, ValueError):
                 # Skip invalid graphs
                 continue
         
