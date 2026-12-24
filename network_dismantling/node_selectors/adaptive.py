@@ -1,7 +1,6 @@
 """Recalculated centralities from Holme et al. (2002), doi:10.1103/PhysRevE.65.056109."""
 
 from collections.abc import Hashable
-from typing import Any
 
 import networkx as nx
 
@@ -32,11 +31,16 @@ class AdaptiveDegree(NodeSelector):
 class AdaptiveBetweenness(NodeSelector):
     """Recompute unweighted shortest-path betweenness after every removal (RB)."""
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Recompute betweenness after each removal from a simple undirected graph.
+        """
         require_simple_undirected(G)
         graph = G.copy()
         selected = []
-        for _ in range(min(num_nodes, len(graph))):
+        for _ in range(min(budget, len(graph))):
             scores = nx.betweenness_centrality(graph, normalized=False)
             node = max(scores, key=scores.__getitem__)
             selected.append(node)
