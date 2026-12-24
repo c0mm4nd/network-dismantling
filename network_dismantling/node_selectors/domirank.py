@@ -1,12 +1,13 @@
 """Static DomiRank, Engsig et al. (Nature Communications, 2024)."""
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 import numpy as np
 from scipy.sparse import eye
 from scipy.sparse.linalg import eigsh, spsolve
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -19,7 +20,7 @@ class DomiRank(NodeSelector):
             raise ValueError("competition must lie strictly between 0 and 1")
         self.competition = competition
 
-    def scores(self, G: nx.Graph) -> dict[Any, float]:
+    def scores(self, G: nx.Graph) -> dict[Hashable, float]:
         require_simple_undirected(G)
         if not G.number_of_edges():
             return dict.fromkeys(G, 0.0)
@@ -36,8 +37,11 @@ class DomiRank(NodeSelector):
         values = spsolve(eye(len(G), format="csr") + sigma * a, sigma * a.sum(axis=1))
         return dict(zip(G, values.tolist()))
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
-        if num_nodes <= 0:
-            return []
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Rank vertices once by decreasing dominance score.
+        """
         scores = self.scores(G)
-        return sorted(G, key=lambda n: round(scores[n], 12), reverse=True)[:num_nodes]
+        return sorted(G, key=lambda n: round(scores[n], 12), reverse=True)[:budget]
