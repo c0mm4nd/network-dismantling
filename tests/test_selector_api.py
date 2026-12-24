@@ -68,6 +68,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "SPR", None, "num_nodes"),
         (node_selectors, "WeakNeighbor", None, "num_nodes"),
         (spatial, "DisintegrationCircleModel", None, "num_nodes"),
+        (spatial, "GA_SNDHC", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

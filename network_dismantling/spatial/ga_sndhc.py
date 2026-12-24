@@ -9,18 +9,16 @@ Reliability Engineering and System Safety, 266, 111612.
 DOI: 10.1016/j.ress.2025.111612
 """
 
+from collections.abc import Callable, Hashable
+from typing import Optional
+
 import networkx as nx
 import numpy as np
-from typing import List, Callable, Optional
 from tqdm import tqdm
 
-from network_dismantling.selector import ElementSelector
+from .._api import selection
+from ..node_selectors.node_selector import NodeSelector
 from .utils import SpatialUtils
-
-
-class NodeSelector(ElementSelector):
-    """Base class for node selectors - compatibility wrapper."""
-    pass
 
 
 class GA_SNDHC(NodeSelector):
@@ -88,7 +86,7 @@ class GA_SNDHC(NodeSelector):
         self.pos_attr = pos_attr
         self.node_cost_function = node_cost_function
 
-    def optimize_regions(self, G, *, seed=None, draws=20):
+    def optimize_regions(self, G: nx.Graph, *, seed=None, draws=20) -> tuple[list[int], list[Hashable]]:
         """Return grid indices and covered vertices under the cost budget.
 
         Algorithms 1–5 use a variable number of circles. This explicit mode
@@ -98,18 +96,13 @@ class GA_SNDHC(NodeSelector):
 
         return optimize(self, G, seed, draws)
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List:
-        """
-        Select nodes using genetic algorithm.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs from the selected set.
 
-        Args:
-            G: Spatial graph
-            num_nodes: Target number of nodes (approximation)
-
-        Returns:
-            List of nodes to remove
+        Optimize circles over 2D positions and return covered vertices in graph order.
         """
-        if not G or num_nodes <= 0 or self.num_circles == 0:
+        if not G or self.num_circles == 0:
             return []
 
         # Compute node costs
@@ -125,7 +118,7 @@ class GA_SNDHC(NodeSelector):
         best_solution = self._genetic_algorithm(G, grid_centers, node_costs, max_cost)
 
         selected = self._covered_nodes(G, grid_centers, best_solution)
-        return [v for v in G if v in selected][:num_nodes]
+        return [v for v in G if v in selected][:budget]
 
     def _covered_nodes(self, G, centers, individual):
         """Decode every active locus and count overlapping circles only once."""
@@ -156,7 +149,7 @@ class GA_SNDHC(NodeSelector):
     def _genetic_algorithm(
         self,
         G: nx.Graph,
-        grid_centers: List,
+        grid_centers: list,
         node_costs: dict,
         max_cost: float
     ) -> np.ndarray:
@@ -244,7 +237,7 @@ class GA_SNDHC(NodeSelector):
     def _evaluate_fitness(
         self,
         G: nx.Graph,
-        grid_centers: List,
+        grid_centers: list,
         individual: np.ndarray,
         node_costs: dict,
         max_cost: float
@@ -266,7 +259,7 @@ class GA_SNDHC(NodeSelector):
         """
         nodes_to_remove = self._covered_nodes(G, grid_centers, individual)
         total_cost = sum(node_costs[v] for v in nodes_to_remove)
-        G_dismantled = G.copy()
+        residual = G.copy()
 
         # Check cost constraint
         if total_cost > max_cost:
@@ -274,12 +267,12 @@ class GA_SNDHC(NodeSelector):
             return -1.0 * total_cost
 
         # Remove nodes
-        G_dismantled.remove_nodes_from(nodes_to_remove)
+        residual.remove_nodes_from(nodes_to_remove)
 
         # Compute performance reduction
         original_performance = SpatialUtils.compute_network_performance(G, self.performance_metric)
         dismantled_performance = SpatialUtils.compute_network_performance(
-            G_dismantled, self.performance_metric
+            residual, self.performance_metric
         )
 
         if original_performance == 0:
