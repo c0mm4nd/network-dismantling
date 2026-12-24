@@ -1,11 +1,13 @@
 """Check the full curve, before and after optional adjacent exchanges."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 from statistics import median
 
 import networkx as nx
+
 from network_dismantling.utils.removal_curve import refine_prefixes
+
 from . import schneider, wu
 from .check import read
 
@@ -48,7 +50,7 @@ def generate(cache, method):
     for name, g in graphs(cache):
         _, initial, _ = baseline(root, name, method)
         for seed in wu.SEEDS:
-            model = getattr(schneider, method)(max_iterations=4000, random_state=seed)
+            model = getattr(schneider, method)(max_iterations=4000, seed=seed)
             order = model.select(g, len(g))
             before = wu.curve(g, order)
             if sum(before) / len(g) ** 2 != initial[seed]:

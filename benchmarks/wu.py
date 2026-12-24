@@ -1,6 +1,5 @@
 """Wu et al., Tables 2 and 5. Replay complete removal orders on empirical networks."""
 
-from network_dismantling.selector import selector_id
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 from io import BytesIO
@@ -9,6 +8,8 @@ from statistics import median
 from zipfile import ZipFile
 
 import networkx as nx
+
+from network_dismantling.selector import selector_id
 
 from . import email_cores, review, schneider
 from .cache import load
@@ -104,7 +105,7 @@ def score(row, n):
 
 def record(job, cls, iterations):
     name, seed, g = job
-    order = cls(max_iterations=iterations, random_state=seed).select(g, len(g))
+    order = cls(max_iterations=iterations, seed=seed).select(g, len(g))
     return (
         name,
         seed,

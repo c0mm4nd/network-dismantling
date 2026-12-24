@@ -1,15 +1,16 @@
 """Wu et al., Table 5. Run independently with python -m benchmarks.schneider CACHE."""
 
-from network_dismantling.selector import selector_id
+import sys
 from io import BytesIO
 from pathlib import Path
 from statistics import median
 from zipfile import ZipFile
-import sys
 
 import networkx as nx
 
 from network_dismantling.node_selectors import AMH, MHRL, Betweenness, DomiRank
+from network_dismantling.selector import selector_id
+
 from .cache import load as load_bytes
 from .review import graph
 
@@ -80,7 +81,7 @@ if __name__ == "__main__":
             search = cls in (AMH, MHRL)
             values = []
             for seed in range(3 if search else 1):
-                model = cls(max_iterations=4000, random_state=seed) if search else cls()
+                model = cls(max_iterations=4000, seed=seed) if search else cls()
                 values.append(robustness(g, model.select(g, len(g))))
             print(
                 name,

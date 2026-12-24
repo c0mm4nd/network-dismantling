@@ -2,10 +2,10 @@
 
 import argparse
 import csv
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from statistics import median
-import sys
 
 from . import schneider, wu
 from .check import read
@@ -43,7 +43,7 @@ def jobs(cache):
 
 def run(job):
     name, rule, operators, seed, g = job
-    model = schneider.MHRL(random_state=seed, operators=operators)
+    model = schneider.MHRL(seed=seed, operators=operators)
     order = model.select(g, len(g))
     index = {v: i for i, v in enumerate(g)}
     return (

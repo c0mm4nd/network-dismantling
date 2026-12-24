@@ -1,12 +1,13 @@
 """Wu et al. (2025), Algorithms 1 and 2, doi:10.1088/2632-072X/adfff1."""
 
-from collections.abc import Hashable
 import random
+from collections.abc import Hashable
+
 import networkx as nx
 
 from .._api import legacy_attribute, renamed_keywords, selection
-from .node_selector import NodeSelector
 from ..utils.common import require_simple_undirected
+from .node_selector import NodeSelector
 
 
 def _objective(graph):
@@ -98,6 +99,8 @@ class MHRL(_Search):
     "reverse") as operators. Action IDs are stable across all subsets.
     """
 
+    Q_table = legacy_attribute("q_table")
+
     @renamed_keywords(random_state="seed")
     def __init__(
         self,
@@ -127,10 +130,10 @@ class MHRL(_Search):
 
     def _reset(self):
         self.state = 2
-        self.Q_table = {s: dict.fromkeys(self._actions, 0.0) for s in range(3)}
+        self.q_table = {s: dict.fromkeys(self._actions, 0.0) for s in range(3)}
 
     def _choose(self):
-        values = self.Q_table[self.state]
+        values = self.q_table[self.state]
         if self._rng.random() < self.epsilon:
             return self._rng.choice(self._actions)
         best = max(values.values())
@@ -139,10 +142,10 @@ class MHRL(_Search):
     def _observe(self, action, value, score):
         ratio = value / score if score else 1.0
         following = 0 if ratio < self.sigma else 1 if ratio < 1 else 2
-        old = self.Q_table[self.state][action]
+        old = self.q_table[self.state][action]
         reward = value - score
-        future = max(self.Q_table[following].values())
-        self.Q_table[self.state][action] += self.alpha * (
+        future = max(self.q_table[following].values())
+        self.q_table[self.state][action] += self.alpha * (
             reward + self.gamma * future - old
         )
         self.state = following
@@ -151,8 +154,9 @@ class MHRL(_Search):
 class AMH(_Search):
     """Select moves by relative success frequency (Algorithm 1)."""
 
-    def __init__(self, max_iterations=2000, random_state=None):
-        super().__init__(max_iterations, random_state)
+    @renamed_keywords(random_state="seed")
+    def __init__(self, max_iterations=2000, seed=None):
+        super().__init__(max_iterations, seed)
         self._reset()
 
     def _reset(self):
