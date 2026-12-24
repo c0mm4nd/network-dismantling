@@ -1,9 +1,10 @@
 """Greedy k-core minimization by edge removal, Zhu et al., CIKM 2018."""
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from ..utils.core import lost_vertices
 from .edge_selector import EdgeSelector
@@ -17,11 +18,17 @@ class GreedyCoreCut(EdgeSelector):
             raise ValueError("k must be positive")
         self.k = k
 
-    def select(self, G: nx.Graph, num_edges: int) -> list[tuple[Any, Any]]:
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
+
+        Greedily collapse the k-core, stopping when it disappears. Requires a simple
+        undirected graph.
+        """
         require_simple_undirected(G)
         core = nx.k_core(G, k=self.k) if G else G
         selected = []
-        for _ in range(num_edges):
+        for _ in range(budget):
             if not core:
                 break
             # Cutting an edge can only trigger peeling at a degree-k
