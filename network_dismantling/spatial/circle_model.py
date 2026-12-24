@@ -7,18 +7,15 @@ Optimal disintegration strategy in spatial networks with disintegration circle m
 Chaos, 29(6), 063106. DOI: 10.1063/1.5093201
 """
 
+from collections.abc import Hashable
+
 import networkx as nx
 import numpy as np
-from typing import List, Tuple
 from tqdm import tqdm
 
-from network_dismantling.selector import ElementSelector
-from .utils import SpatialUtils, Circle
-
-
-class NodeSelector(ElementSelector):
-    """Base class for node selectors - compatibility wrapper."""
-    pass
+from .._api import selection
+from ..node_selectors.node_selector import NodeSelector
+from .utils import Circle, SpatialUtils
 
 
 class DisintegrationCircleModel(NodeSelector):
@@ -73,16 +70,12 @@ class DisintegrationCircleModel(NodeSelector):
         self.performance_metric = performance_metric
         self.pos_attr = pos_attr
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List:
-        """
-        Select nodes using Tabu Search for optimal circle placement.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs from the selected set.
 
-        Args:
-            G: Spatial graph with node coordinates in 'pos' attribute
-            num_nodes: Target number of nodes to remove (approximation)
-
-        Returns:
-            List of nodes to remove
+        Run tabu search on 2D positions and truncate the covered set in set iteration
+        order.
         """
         if G.number_of_nodes() == 0:
             return []
@@ -102,9 +95,9 @@ class DisintegrationCircleModel(NodeSelector):
             )
             selected_nodes.update(nodes_in_circle)
 
-        return list(selected_nodes)[:num_nodes]
+        return list(selected_nodes)[:budget]
 
-    def select_lcc(self, G: nx.Graph, *, seed=0) -> List:
+    def select_lcc(self, G: nx.Graph, *, seed=0) -> list[Hashable]:
         """Tabu search on the intersection grid, with the full circle budget.
 
         Score sampled centers lazily, so the grid need not be materialized.
@@ -112,6 +105,7 @@ class DisintegrationCircleModel(NodeSelector):
         """
         from collections import deque
         from functools import lru_cache
+
         from scipy.spatial import cKDTree
 
         if self.performance_metric != "lcc":
@@ -175,7 +169,7 @@ class DisintegrationCircleModel(NodeSelector):
                     stale = 0
         return [v for v in vertices if v in best]
 
-    def _tabu_search(self, G: nx.Graph, grid_centers: List[Tuple[float, float]]) -> List[Circle]:
+    def _tabu_search(self, G: nx.Graph, grid_centers: list[tuple[float, float]]) -> list[Circle]:
         """
         Tabu Search for optimal circle placement.
 
@@ -263,7 +257,7 @@ class DisintegrationCircleModel(NodeSelector):
 
         return best_solution
 
-    def _evaluate_fitness(self, G: nx.Graph, circles: List[Circle]) -> float:
+    def _evaluate_fitness(self, G: nx.Graph, circles: list[Circle]) -> float:
         """
         Evaluate fitness of circle placement.
 
@@ -277,21 +271,21 @@ class DisintegrationCircleModel(NodeSelector):
             Fitness value (higher is better)
         """
         # Create dismantled graph
-        G_dismantled = G.copy()
+        residual = G.copy()
 
         # Remove nodes in circles
         nodes_to_remove = set()
         for circle in circles:
             nodes_in_circle = SpatialUtils.get_nodes_in_circle(
-                G_dismantled, circle.center, circle.radius, self.pos_attr
+                residual, circle.center, circle.radius, self.pos_attr
             )
             nodes_to_remove.update(nodes_in_circle)
 
-        G_dismantled.remove_nodes_from(nodes_to_remove)
+        residual.remove_nodes_from(nodes_to_remove)
 
         # Compute performance reduction
         original_performance = SpatialUtils.compute_network_performance(G, self.performance_metric)
-        dismantled_performance = SpatialUtils.compute_network_performance(G_dismantled, self.performance_metric)
+        dismantled_performance = SpatialUtils.compute_network_performance(residual, self.performance_metric)
 
         fitness = original_performance - dismantled_performance
 
