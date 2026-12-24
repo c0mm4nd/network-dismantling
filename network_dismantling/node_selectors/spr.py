@@ -1,7 +1,7 @@
 """CPU adaptation of structural and processual role ranking, Zhou et al. (2026)."""
 
+from collections.abc import Hashable
 from heapq import heapify, heappop, heappush
-from typing import Any
 
 import networkx as nx
 import numpy as np
@@ -9,9 +9,10 @@ import torch
 from sklearn.decomposition import NMF
 from torch import Tensor, nn
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
-from .node_selector import NodeSelector
 from ..utils.removal_curve import target_count
+from .node_selector import NodeSelector
 
 
 def _description_length(data, left, right):
@@ -296,13 +297,17 @@ class SPR(NodeSelector):
         self.role_filter = role_filter
         self.simplex_filter = simplex_filter
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Train on the input graph and return the best learned order. Requires a simple
+        undirected graph.
+        """
         require_simple_undirected(G)
-        if num_nodes <= 0:
-            return []
         nodes = list(G)
         if not G.number_of_edges():
-            return nodes[:num_nodes]
+            return nodes[:budget]
         graph = nx.convert_node_labels_to_integers(G)
         inputs = _inputs(graph, self.roles, self.seed)
         edges = inputs[-1][1]
@@ -348,4 +353,4 @@ class SPR(NodeSelector):
                     break
                 loss.backward()
                 optimizer.step()
-        return [nodes[i] for i in best_order[:num_nodes]]
+        return [nodes[i] for i in best_order[:budget]]
