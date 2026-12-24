@@ -1,21 +1,22 @@
 from collections.abc import Hashable
+from typing import Optional
+
 import networkx as nx
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch_geometric.nn import GATConv, GCNConv
 from torch_geometric.data import Data
+from torch_geometric.nn import GATConv, GCNConv
 from torch_geometric.utils import from_networkx
-import numpy as np
-from typing import List, Optional
 from tqdm import tqdm
 
-from .._api import selection
 from network_dismantling.utils.early_stopper import EarlyStopper
 
-from .node_selector import NodeSelector
-from .grassia import GrassiaGAT
+from .._api import selection
 from ..utils.trees import split_forest, split_rooted_forest
+from .grassia import GrassiaGAT
+from .node_selector import NodeSelector
 
 
 class GATLayer(nn.Module):
@@ -181,7 +182,7 @@ class GDM(NodeSelector):
             remaining.remove_node(cut)
         return order
 
-    def compute_omega(self, G: nx.Graph, removed_nodes: List[int]) -> float:
+    def compute_omega(self, G: nx.Graph, removed_nodes: list[Hashable]) -> float:
         """
         Compute the GDM dismantling efficiency of the removed nodes.
 
@@ -302,8 +303,13 @@ class CoreGDM(NodeSelector):
         self.early_stopper = early_stopper
         self.train_model()
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        if num_nodes <= 0 or not G:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Dismantle the 2-core using learned scores, then split the remaining forest.
+        """
+        if not G:
             return []
         graph = G.copy()
         removed = []
@@ -311,7 +317,7 @@ class CoreGDM(NodeSelector):
         static = isinstance(self.model, GrassiaGAT)
         if static:
             scores = self.model.scores(core)
-        while core and len(removed) < num_nodes:
+        while core and len(removed) < budget:
             largest = max(nx.connected_components(core), key=len)
             if not static:
                 data = self.prepare_data(core)
@@ -325,7 +331,7 @@ class CoreGDM(NodeSelector):
             core.remove_node(cut)
             core = nx.k_core(core, k=2)
         split = split_rooted_forest if static else split_forest
-        removed.extend(split(graph, num_nodes - len(removed)))
+        removed.extend(split(graph, budget - len(removed)))
         return removed
 
     def train_model(self):
