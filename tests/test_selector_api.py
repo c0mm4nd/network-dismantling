@@ -61,6 +61,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "MHRL", None, "num_nodes"),
         (node_selectors, "AMH", None, "num_nodes"),
         (node_selectors, "MinSum", None, "num_nodes"),
+        (node_selectors, "MIND", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

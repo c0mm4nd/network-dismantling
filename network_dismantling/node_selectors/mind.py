@@ -4,8 +4,8 @@ Adapted from HaozheTian/MIND-ND (MIT). See weights/MIND-LICENSE.md.
 The bundled actor uses six message iterations, four heads and 16 features.
 """
 
+from collections.abc import Hashable
 from pathlib import Path
-from typing import Any
 
 import networkx as nx
 import numpy as np
@@ -13,6 +13,7 @@ import torch
 from torch import Tensor, nn
 from torch_geometric.nn import GraphNorm
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -115,13 +116,19 @@ class MIND(NodeSelector):
         self.policy = policy.to(device).eval()
 
     @torch.inference_mode()
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Use the bundled policy until the largest component reaches the configured
+        cutoff. Requires a simple undirected graph.
+        """
         if not self.allow_self_loops or G.is_directed() or G.is_multigraph():
             require_simple_undirected(G)
         graph = G.copy()
         threshold = self.target_fraction * len(G)
         selected = []
-        for _ in range(min(num_nodes, len(graph))):
+        for _ in range(min(budget, len(graph))):
             if threshold:
                 small = [
                     c for c in nx.connected_components(graph) if len(c) < threshold
