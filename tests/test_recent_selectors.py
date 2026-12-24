@@ -19,7 +19,8 @@ def test_selector_contract(selector):
         graph = graph.to_directed()
     original = graph.copy()
     assert selector.select(graph, 0) == []
-    assert selector.select(graph, -1) == []
+    with pytest.raises(ValueError):
+        selector.select(graph, -1)
     assert selector.select(type(graph)(), 1) == []
     after, selected = NetworkDismantler(selector, NodeRemovalOperator()).dismantle(
         graph, num_elements=20

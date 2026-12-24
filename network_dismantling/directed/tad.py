@@ -3,13 +3,14 @@
 https://doi.org/10.1038/s41467-026-74467-1
 """
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 import numpy as np
 from scipy.sparse import diags
 from scipy.sparse.linalg import lsmr, spsolve
 
+from .._api import selection
 from ..node_selectors.node_selector import NodeSelector
 
 
@@ -27,7 +28,7 @@ class TAD(NodeSelector):
         self.reference_solver = reference_solver
 
     @staticmethod
-    def scores(G: nx.DiGraph, *, reference_solver: bool = False) -> dict[Any, float]:
+    def scores(G: nx.DiGraph, *, reference_solver: bool = False) -> dict[Hashable, float]:
         if not G.is_directed() or G.is_multigraph() or nx.number_of_selfloops(G):
             raise nx.NetworkXNotImplemented("TAD requires a loop-free simple DiGraph")
         nodes = list(G)
@@ -68,12 +69,16 @@ class TAD(NodeSelector):
         np.add.at(scores, dst[backward], weight)
         return dict(zip(nodes, scores.tolist()))
 
-    def select(self, G: nx.DiGraph, num_nodes: int) -> list[Any]:
-        if num_nodes <= 0:
-            return []
+    @selection("num_nodes", directed=True)
+    def select(self, G: nx.DiGraph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Rank directed vertices by their TAD scores to fragment the strongly connected
+        core.
+        """
         scores = self.scores(G, reference_solver=self.reference_solver)
         if self.reference_solver:
             nodes = list(scores)
             order = np.argsort(list(scores.values()))[::-1]
-            return [nodes[i] for i in order[:num_nodes]]
-        return sorted(scores, key=lambda v: -round(scores[v], 10))[:num_nodes]
+            return [nodes[i] for i in order[:budget]]
+        return sorted(scores, key=lambda v: -round(scores[v], 10))[:budget]
