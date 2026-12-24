@@ -45,6 +45,19 @@ def test_budget_and_legacy_comparison():
         compare(graph, models, 1, evaluator, original_graph=graph)
 
 
+def test_efficiency_module_compatibility():
+    from network_dismantling.evaluators import GlobalEfficiencyMetric
+    from network_dismantling.evaluators.global_efficiency import (
+        GlobalEfficiencyMetric as new,
+    )
+    from network_dismantling.evaluators.global_effiency import (
+        GlobalEfficiencyMetric as old,
+    )
+
+    assert old is new is GlobalEfficiencyMetric
+    assert old().compute(nx.complete_graph(4)) == 1
+
+
 def test_component_fraction_aliases():
     from network_dismantling.utils.removal_curve import reinsert, target_count
 

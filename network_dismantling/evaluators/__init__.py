@@ -30,14 +30,14 @@ from an initially empty graph is zero.
 
 from .avg_clustering import AvgClusteringMetric
 from .avg_path_length import AvgPathLengthMetric
-from .global_effiency import GlobalEfficiencyMetric
 from .evaluator import (
+    AbsoluteValueStrategy,
+    DismantlingEvaluator,
     EvaluationMetric,
     EvaluationStrategy,
     RelativeChangeStrategy,
-    AbsoluteValueStrategy,
-    DismantlingEvaluator,
 )
+from .global_efficiency import GlobalEfficiencyMetric
 from .lcc_size import LCCSizeMetric
 from .num_components import NumComponentsMetric
 
