@@ -3,27 +3,29 @@
 These are diagnostic objectives, separate from literature comparisons.
 """
 
-from network_dismantling.selector import selector_id
 import argparse
 import csv
+import inspect
+import random
+import sys
 from contextlib import redirect_stdout
 from hashlib import sha256
-import inspect
 from itertools import combinations
 from math import comb, isclose, isfinite
 from pathlib import Path
-import random
-import sys
 
 import networkx as nx
 import numpy as np
 import torch
+
 from network_dismantling import (
-    node_selectors as node,
-    edge_selectors as edge,
     directed,
     spatial,
 )
+from network_dismantling import edge_selectors as edge
+from network_dismantling import node_selectors as node
+from network_dismantling.selector import selector_id
+
 from .baselines import checkpoint
 from .cache import load
 from .tas import NIRM_HASH
@@ -65,8 +67,11 @@ def residual(g, cut, edges=False):
 
 
 def fixed(g, label, model, budget, metric, score, edges=False):
-    chosen = model.select(g.copy(), budget)
-    if not 0 < len(chosen) <= budget:
+    original = g.copy()
+    chosen = model.select(g, budget=budget)
+    if not nx.utils.graphs_equal(g, original):
+        raise ValueError(f"Input graph modified by {model}")
+    if not isinstance(chosen, list) or not 0 < len(chosen) <= budget:
         raise ValueError(f"Unexpected number of actions from {model}")
     actual = score(residual(g, chosen, edges))
     candidates = combinations(g.edges if edges else g, len(chosen))
@@ -87,7 +92,11 @@ def target(model):
     def feasible(c):
         return largest(residual(g, c)) <= 5
 
-    cut = model.dismantling_set(g.copy()) if isinstance(model, node.MinSum) else model.select(g.copy(), budget=len(g))
+    cut = (
+        model.dismantling_set(g.copy())
+        if isinstance(model, node.MinSum)
+        else model.select(g.copy(), budget=len(g))
+    )
     if not feasible(cut):
         raise ValueError("Missed target size")
     return "Florentine", "cuts for LCC<=5", "", len(cut), first_feasible(g, feasible)
@@ -103,7 +112,7 @@ def route(cls):
     def feasible(c):
         return list(nx.all_shortest_paths(residual(g, c, True), 0, 3)) == [path]
 
-    order = cls(0, 3, path).select(g.copy(), len(allowed))
+    order = cls(0, 3, path).select(g.copy(), budget=len(allowed))
     if not feasible(order):
         raise ValueError("Non-unique shortest path")
     return (
@@ -134,7 +143,7 @@ def region(cls):
     if cls is spatial.GA_SNDHC:
         options.update(num_generations=20, population_size=20)
     model = cls(num_circles=1, grid_size=3, radius=0.15, **options)
-    cut = model.select(g.copy(), len(g))
+    cut = model.select(g.copy(), budget=len(g))
     if set(cut) not in cells:
         raise ValueError("Invalid region")
     return (
@@ -214,7 +223,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
         return fixed(h, "Florentine (asymmetric)", model, 2, metric, score)
     if cls in (edge.BPDH, edge.BPDHAccurate):
         h = nx.convert_node_labels_to_integers(nx.florentine_families_graph())
-        order = cls().select(h.copy(), h.size())
+        order = cls().select(h.copy(), budget=h.size())
         if not nx.is_forest(residual(h, order, True)):
             raise ValueError("Residual cycles")
         return (
@@ -297,7 +306,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
     elif cls is node.DCRS:
         model = cls(device="cpu")
     elif cls in (node.MHRL, node.AMH, edge.CEP):
-        model = cls(random_state=42)
+        model = cls(seed=42)
     elif cls is node.ExplosiveImmunization:
         model = cls(strategy="reverse")
     elif cls is node.AcquaintanceImmunization:
