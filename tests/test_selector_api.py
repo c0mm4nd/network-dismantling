@@ -39,6 +39,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "Betweenness", None, "num_nodes"),
         (node_selectors, "Degree", None, "num_nodes"),
         (node_selectors, "CIDR", None, "num_nodes"),
+        (node_selectors, "CollapsedCore", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

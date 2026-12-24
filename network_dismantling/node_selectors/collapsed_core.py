@@ -1,10 +1,11 @@
 """GreedyCKC, Algorithm 1 of Zhang et al. (AAAI 2017)."""
 
 from collections import Counter
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from ..utils.core import lost_vertices
 from .node_selector import NodeSelector
@@ -25,12 +26,18 @@ class CollapsedCore(NodeSelector):
         self.k = k
         self.paper_order = paper_order
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Reduce the k-core until no eligible vertex remains. Requires a simple
+        undirected graph.
+        """
         require_simple_undirected(G)
         core = nx.k_core(G, self.k) if G else G
         adj = {v: set(core[v]) for v in core}
         selected = []
-        for _ in range(num_nodes):
+        for _ in range(budget):
             if not adj:
                 break
             candidates = Counter(
