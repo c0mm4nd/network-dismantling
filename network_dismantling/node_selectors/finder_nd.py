@@ -1,10 +1,13 @@
 """CPU inference for Fan et al.'s published FINDER_ND online Q-network."""
 
+from collections.abc import Hashable
 from pathlib import Path
 from hashlib import sha256
 
 import networkx as nx
 import numpy as np
+
+from .._api import renamed_keywords, validate_budget
 from ..utils.common import require_simple_undirected
 
 REVISION = "dde6f724abca765a2b8eba418cb7f40ccefb4629"
@@ -62,12 +65,17 @@ class ReleasedPolicy:
         )
         return (hidden @ out[:-4] + aux @ out[-4:]).ravel()
 
-    def select(self, g, budget, step=1):
-        require_simple_undirected(g)
-        h = g.copy()
-        labels = list(g)
+    @renamed_keywords(g="G")
+    def select(self, G: nx.Graph, budget: int, step: int = 1) -> list[Hashable]:
+        """Rank up to budget vertices in batches and fill isolates in graph order."""
+        budget = validate_budget(budget)
+        if step < 1:
+            raise ValueError("step must be positive")
+        require_simple_undirected(G)
+        h = G.copy()
+        labels = list(G)
         order = []
-        n, m = len(g), g.size()
+        n, m = len(G), G.size()
         while h.size() and len(order) < budget:
             active = [v for v, d in h.degree if d]
             scores = self.predict(h, active, n, m)

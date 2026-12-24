@@ -79,6 +79,21 @@ def test_temporal_operator_spelling_and_binding():
     assert nx.utils.graphs_equal(graph, original)
 
 
+def test_finder_environment_fraction():
+    from network_dismantling.node_selectors.finder import NetworkEnvironment
+
+    graph = nx.path_graph(4)
+    graph.add_node(7)
+    env = NetworkEnvironment(graph, target_fraction=0.4)
+    assert (
+        env.target_lcc_size
+        == NetworkEnvironment(graph, target_lcc_ratio=0.4).target_lcc_size
+        == 1
+    )
+    with pytest.raises(TypeError):
+        NetworkEnvironment(graph, target_lcc_ratio=0.4, target_fraction=0.4)
+
+
 def test_tile_budget_counts_tiles():
     from network_dismantling.edge_selectors import TileDamage
 
@@ -108,3 +123,17 @@ def test_component_fraction_aliases():
         )
         with pytest.raises(TypeError):
             function(graph, list(graph), target_fraction=0.4, fraction=0.4)
+
+
+def test_finder_checkpoint_policy_arguments():
+    from network_dismantling.node_selectors.finder_nd import ReleasedPolicy
+
+    policy = object.__new__(ReleasedPolicy)
+    graph = nx.empty_graph(["x", "y"])
+    assert policy.select(G=graph, budget=1) == policy.select(g=graph, budget=1) == ["x"]
+    with pytest.raises(ValueError):
+        policy.select(graph, -1)
+    with pytest.raises(ValueError):
+        policy.select(graph, 1, step=0)
+    with pytest.raises(TypeError):
+        policy.select(graph, 1, g=graph)

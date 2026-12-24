@@ -22,15 +22,18 @@ References:
 - Based on Deep Q-Network (DQN) framework for network dismantling
 """
 
+import random
+from collections import deque
+from collections.abc import Hashable
+from typing import Optional
+
+import networkx as nx
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import networkx as nx
-from typing import List, Dict, Optional, Tuple
-from collections import deque
-import random
 
+from .._api import legacy_attribute, renamed_keywords, selection
 from .node_selector import NodeSelector
 
 
@@ -86,29 +89,32 @@ class NetworkEnvironment:
     - Reward: Improvement in dismantling effectiveness
     """
     
-    def __init__(self, graph: nx.Graph, target_lcc_ratio: float = 0.1):
+    target_lcc_ratio = legacy_attribute("target_fraction")
+
+    @renamed_keywords(target_lcc_ratio="target_fraction")
+    def __init__(self, graph: nx.Graph, target_fraction: float = 0.1):
         """
         Initialize the environment.
         
         :param graph: Input graph to dismantle
-        :param target_lcc_ratio: Target ratio of largest connected component
+        :param target_fraction: Stop at or below this fraction of the original LCC size.
         """
         self.original_graph = graph.copy()
         self.current_graph = graph.copy()
-        self.target_lcc_ratio = target_lcc_ratio
+        self.target_fraction = target_fraction
         self.removed_nodes = set()
         
         # Cache original metrics
         self.original_lcc_size = max(map(len, nx.connected_components(self.original_graph)))
-        self.target_lcc_size = int(self.original_lcc_size * target_lcc_ratio)
+        self.target_lcc_size = int(self.original_lcc_size * target_fraction)
         
-    def reset(self) -> Dict:
+    def reset(self) -> dict:
         """Reset environment to initial state."""
         self.current_graph = self.original_graph.copy()
         self.removed_nodes = set()
         return self.get_state()
     
-    def get_state(self) -> Dict:
+    def get_state(self) -> dict:
         """
         Get current state representation.
         
@@ -156,7 +162,7 @@ class NetworkEnvironment:
             "lcc_size": current_lcc_size
         }
     
-    def step(self, action: int) -> Tuple[Dict, float, bool]:
+    def step(self, action: int) -> tuple[dict, float, bool]:
         """
         Take an action in the environment.
         
@@ -212,11 +218,11 @@ class ReplayBuffer:
         """
         self.buffer = deque(maxlen=capacity)
     
-    def push(self, experience: Tuple):
+    def push(self, experience: tuple):
         """Add experience to buffer."""
         self.buffer.append(experience)
     
-    def sample(self, batch_size: int) -> List[Tuple]:
+    def sample(self, batch_size: int) -> list[tuple]:
         """Sample batch of experiences."""
         return random.sample(self.buffer, min(batch_size, len(self.buffer)))
     
@@ -307,23 +313,21 @@ class FINDER(NodeSelector):
             self.load_model(model_path)
             self.is_trained = True
     
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        The released TensorFlow checkpoint ranks batches on a simple undirected
+        graph. The local DQN trains on first use unless weights were loaded.
+        It stops at 10% of the initial LCC, filling full orders in graph order.
         """
-        Select nodes using trained FINDER policy.
-        
-        :param G: Input graph
-        :param num_nodes: Number of nodes to select
-        :return: List of selected node IDs
-        """
-        if num_nodes <= 0:
-            return []
         
         if not G:
             return []
         
         if self._released is not None:
             # testReal.py uses a batch size of 1% of the original graph.
-            return self._released.select(G, num_nodes, step=max(1, len(G) // 100))
+            return self._released.select(G, budget, step=max(1, len(G) // 100))
 
         # Train the model if not already trained
         if not self.is_trained:
@@ -332,10 +336,10 @@ class FINDER(NodeSelector):
         # Dropout is only used while training, including for full-budget requests.
         self.q_network.eval()
         selected_nodes = []
-        env = NetworkEnvironment(G, target_lcc_ratio=0.1)
+        env = NetworkEnvironment(G, target_fraction=0.1)
         state = env.reset()
         
-        while len(selected_nodes) < num_nodes and not state["done"]:
+        while len(selected_nodes) < budget and not state["done"]:
             if len(state["node_list"]) == 0:
                 break
                 
@@ -359,7 +363,7 @@ class FINDER(NodeSelector):
             selected_nodes.append(best_node)
             state, _, _ = env.step(best_action)
         
-        if num_nodes >= len(G):
+        if budget >= len(G):
             # Preserve a full permutation after the policy reaches its target.
             selected_nodes.extend(env.current_graph)
         return selected_nodes
@@ -380,7 +384,7 @@ class FINDER(NodeSelector):
             G = random.choice(training_graphs)
             
             # Initialize environment
-            env = NetworkEnvironment(G, target_lcc_ratio=0.1)
+            env = NetworkEnvironment(G, target_fraction=0.1)
             state = env.reset()
             
             total_reward = 0
@@ -424,7 +428,7 @@ class FINDER(NodeSelector):
         self.is_trained = True
         print("Training completed!")
     
-    def _select_action(self, state: Dict) -> int:
+    def _select_action(self, state: dict) -> int:
         """Select action using current Q-network."""
         node_features = state["node_features"]
         if len(node_features) == 0:
@@ -495,7 +499,7 @@ class FINDER(NodeSelector):
             
             self.training_step += 1
     
-    def _generate_training_graphs(self, num_graphs: int) -> List[nx.Graph]:
+    def _generate_training_graphs(self, num_graphs: int) -> list[nx.Graph]:
         """Generate diverse synthetic graphs for training."""
         graphs = []
         
