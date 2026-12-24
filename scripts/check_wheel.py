@@ -6,7 +6,7 @@ from pathlib import Path
 import networkx as nx
 
 import network_dismantling as nd
-from network_dismantling.edge_selectors import SHEARSelector
+from network_dismantling.edge_selectors import SHEAR, SHEARSelector
 from network_dismantling.node_selectors import MIND, Degree
 from network_dismantling.operators import NodeRemovalOperator
 
@@ -28,12 +28,13 @@ def main() -> None:
 
     graph = nx.star_graph(4)
     dismantler = nd.NetworkDismantler(Degree(), NodeRemovalOperator())
-    residual, removed = dismantler.dismantle(graph, num_elements=1)
+    residual, removed = dismantler.dismantle(graph, budget=1)
     assert removed == [0] and residual.number_of_edges() == 0
     assert len(MIND().select(graph, 1)) == 1
+    assert SHEAR is SHEARSelector
     for seed in range(3):
         for checkpoint in ("best", "latest"):
-            SHEARSelector.from_pretrained(seed, checkpoint=checkpoint)
+            SHEAR.from_pretrained(seed, checkpoint=checkpoint)
     print(f"Verified network-dismantling {package.version} and its bundled models")
 
 

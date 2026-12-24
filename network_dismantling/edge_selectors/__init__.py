@@ -1,6 +1,6 @@
 """Choose edges to cut while retaining the vertices.
 
-Call ``select(graph, budget)`` for a sequence of endpoint pairs. Use
+Call ``select(graph, budget=k)`` for a sequence of endpoint pairs. Use
 ``EdgeRemovalOperator`` to apply the cuts to a copy of the input graph.
 
 * ``GirvanNewman`` recomputes edge betweenness after each cut.
@@ -9,7 +9,7 @@ Call ``select(graph, budget)`` for a sequence of endpoint pairs. Use
   rank edges by the resulting loss of core vertices.
 * ``PathAttackLP`` and ``PathAttackGreedy`` protect a given
   path and cut competing routes. A short budget can leave competing paths.
-* ``SHEARSelector.from_pretrained(seed=0)`` loads a bundled model. Seeds
+* ``SHEAR.from_pretrained(seed=0)`` loads a bundled model. Seeds
   0, 1 and 2 each have a validation-selected and a final checkpoint.
 
 .. code-block:: python
@@ -25,28 +25,26 @@ Call ``select(graph, budget)`` for a sequence of endpoint pairs. Use
     assert nx.number_connected_components(residual) == 2
 """
 
-from .edge_selector import EdgeSelector
-from .girvan_newman import GirvanNewman
-from .shear import SHEARSelector
-from .pathattack import PathAttackLP, PathAttackGreedy
-from .eigen_score import EigenScoreCut
-from .naive import NaiveEdgeCut
 from .bpdh import BPDH, BPDHAccurate, HigherOrderMetrics
 from .cep import CEP
-from .laplacian_edge import LaplacianEdgeDismantling
-from .tile_damage import TileDamage
+from .edge_selector import EdgeSelector
+from .eigen_score import EigenScoreCut
+from .girvan_newman import GirvanNewman
 from .greedy_core_cut import GreedyCoreCut
+from .laplacian_edge import LaplacianEdgeDismantling
+from .naive import NaiveEdgeCut
+from .pathattack import PathAttackGreedy, PathAttackLP
 from .shapley_core_cut import ShapleyCoreCut
+from .shear import SHEAR
+from .tile_damage import TileDamage
 
-from .bpdh import BPDH_Accurate as BPDH_Accurate
-
-from .eigen_score import EigenScoreCutSelector as EigenScoreCutSelector
-
-from .naive import NaiveEdgeCutSelector as NaiveEdgeCutSelector
-
-from .pathattack import PathAttackLPSelector as PathAttackLPSelector
-
-from .pathattack import PathAttackGreedySelector as PathAttackGreedySelector
+# v0.1.0 aliases stay importable without duplicating catalog entries.
+BPDH_Accurate = BPDHAccurate
+EigenScoreCutSelector = EigenScoreCut
+NaiveEdgeCutSelector = NaiveEdgeCut
+PathAttackLPSelector = PathAttackLP
+PathAttackGreedySelector = PathAttackGreedy
+SHEARSelector = SHEAR
 
 __all__ = [
     "ShapleyCoreCut",
@@ -55,7 +53,7 @@ __all__ = [
     "LaplacianEdgeDismantling",
     "EdgeSelector",
     "GirvanNewman",
-    "SHEARSelector",
+    "SHEAR",
     "PathAttackLP",
     "PathAttackGreedy",
     "NaiveEdgeCut",

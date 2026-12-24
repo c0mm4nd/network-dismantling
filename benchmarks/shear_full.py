@@ -1,15 +1,15 @@
 """Full update budget for the cost-minimizing SHEAR model, one seed per run."""
 
 import argparse
-from pathlib import Path
 import random
-from statistics import mean
 import sys
+from pathlib import Path
+from statistics import mean
 
 import numpy as np
 import torch
 
-from .shear import SHEARSelector, run, validate
+from .shear import SHEAR, run, validate
 
 STEPS = 250_000
 INTERVAL = 5_000
@@ -20,7 +20,7 @@ def train(seed, directory):
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
-    model = SHEARSelector(paper=True)
+    model = SHEAR(paper=True)
     directory.mkdir(parents=True, exist_ok=True)
     best = float("inf")
 

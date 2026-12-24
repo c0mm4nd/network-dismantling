@@ -28,7 +28,7 @@ GROUPS = {
     "pathattack": "PathAttackGreedy PathAttackLP EigenScoreCut NaiveEdgeCut",
     "gasc": "GASC_BA GASC_CM",
     "classical_selectors": "NetShield AcquaintanceImmunization",
-    "trained": "SHEARSelector FINDER",
+    "trained": "SHEAR FINDER",
     "single_method": "MinSum DistanceCriticalNodes BruteForce NIRM SPR GDM CoreGDM MultiplexHDA DCRSSelector TileDamage FitnessCentrality",
 }
 
@@ -183,7 +183,7 @@ def test_min_sum_target(length):
 
 
 def test_shear_trained_action_and_connectivity_reward():
-    model = edge.SHEARSelector(hidden_dim=8, batch_size=2)
+    model = edge.SHEAR(hidden_dim=8, batch_size=2)
     params = [v.detach().clone() for v in model.q_network.parameters()]
     model.train(num_episodes=1)
     assert any(

@@ -10,23 +10,24 @@ Edges Attack sequence through deep Reinforcement learning. Knowledge-Based
 Systems, 272, 110562.
 """
 
+import os
+import random
+from collections import deque
+from collections.abc import Hashable
 from pathlib import Path
+from typing import Optional
 
+import networkx as nx
 import numpy as np
 import torch
 import torch.nn as nn
-import torch.optim as optim
 import torch.nn.functional as F
-from collections import deque
-import random
-import networkx as nx
-from typing import List, Tuple, Any, Optional
-import os
-
-from .edge_selector import EdgeSelector
-
-from torch_geometric.nn import SAGEConv
+import torch.optim as optim
 from torch_geometric.data import Data
+from torch_geometric.nn import SAGEConv
+
+from .._api import renamed_keywords, selection
+from .edge_selector import EdgeSelector
 
 
 class GraphEncoder(nn.Module):
@@ -95,7 +96,7 @@ class QNetwork(nn.Module):
         self.W4 = nn.Linear(edge_dim * 2, hidden_dim)
         self.W5 = nn.Linear(hidden_dim, 1)
         
-    def forward(self, edge_embeddings: List[torch.Tensor], graph_embedding: torch.Tensor) -> torch.Tensor:
+    def forward(self, edge_embeddings: list[torch.Tensor], graph_embedding: torch.Tensor) -> torch.Tensor:
         """Forward pass through the Q-network."""
         # Stack edge embeddings into a single tensor
         if not edge_embeddings:
@@ -117,12 +118,14 @@ class QNetwork(nn.Module):
         return q_values
 
 
-class SHEARSelector(EdgeSelector):
+class SHEAR(EdgeSelector):
     """SHEAR edge selector implementation.
     
     This class implements the SHEAR algorithm for selecting high-value edges
     in network dismantling tasks using deep reinforcement learning.
     """
+
+    _selector_id = "SHEARSelector"
     
     def __init__(self, 
                  node_feature_dim: int = 32,
@@ -157,7 +160,7 @@ class SHEARSelector(EdgeSelector):
         # Initialize networks
         self.paper = paper
         if paper:
-            from .shear_dqn import SumEncoder, CostNetwork
+            from .shear_dqn import CostNetwork, SumEncoder
             self.encoder = SumEncoder(node_feature_dim, hidden_dim)
             self.q_network = CostNetwork(hidden_dim)
             self.target_q_network = CostNetwork(hidden_dim)
@@ -240,7 +243,7 @@ class SHEARSelector(EdgeSelector):
         
         return Data(x=x, edge_index=edge_index)
     
-    def get_state(self, G: nx.Graph) -> Tuple[List[torch.Tensor], torch.Tensor, List[Tuple[Any, Any]]]:
+    def get_state(self, G: nx.Graph) -> tuple[list[torch.Tensor], torch.Tensor, list[tuple[Hashable, Hashable]]]:
         """Get current graph state representation."""
         # Convert graph data
         data = self.graph_to_torch(G)
@@ -264,7 +267,7 @@ class SHEARSelector(EdgeSelector):
         return edge_embeddings, graph_embedding, edges
     
     @torch.no_grad()
-    def select_action(self, G: nx.Graph, training: bool = True) -> Optional[Tuple[Any, Any]]:
+    def select_action(self, G: nx.Graph, training: bool = True) -> Optional[tuple[Hashable, Hashable]]:
         """Select edge to remove using epsilon-greedy policy."""
         if len(G.edges()) == 0:
             return None
@@ -287,7 +290,8 @@ class SHEARSelector(EdgeSelector):
         
         return edges[best_edge_idx]
     
-    def calculate_reward(self, G_before: nx.Graph, G_after: nx.Graph) -> float:
+    @renamed_keywords(G_before="original_graph", G_after="dismantled_graph")
+    def calculate_reward(self, original_graph: nx.Graph, dismantled_graph: nx.Graph) -> float:
         """Calculate reward based on connectivity reduction."""
         def pairwise_connectivity(G):
             if len(G.nodes()) == 0:
@@ -298,8 +302,8 @@ class SHEARSelector(EdgeSelector):
                 total += size * (size - 1) / 2
             return total
         
-        conn_before = pairwise_connectivity(G_before)
-        conn_after = pairwise_connectivity(G_after)
+        conn_before = pairwise_connectivity(original_graph)
+        conn_after = pairwise_connectivity(dismantled_graph)
         
         # Normalized reward
         if conn_before > 0:
@@ -309,7 +313,7 @@ class SHEARSelector(EdgeSelector):
         
         return reward
     
-    def remember(self, graph: nx.Graph, action: Tuple[Any, Any], reward: float, next_graph: Optional[nx.Graph]):
+    def remember(self, graph: nx.Graph, action: tuple[Hashable, Hashable], reward: float, next_graph: Optional[nx.Graph]):
         """Store experience in replay buffer."""
         if self.paper:
             raise ValueError("Use train_steps for batched cost replay")
@@ -399,23 +403,23 @@ class SHEARSelector(EdgeSelector):
                     break
                 
                 # Execute action on a copy to avoid modifying the original
-                G_next = G.copy()
-                if G_next.has_edge(*edge):
-                    G_next.remove_edge(*edge)
+                residual = G.copy()
+                if residual.has_edge(*edge):
+                    residual.remove_edge(*edge)
                 
                 # Calculate reward
                 if anc_reward:
-                    reward = -self._calculate_connectivity(G_next) / normalizer
+                    reward = -self._calculate_connectivity(residual) / normalizer
                 else:
-                    reward = self.calculate_reward(G, G_next)
+                    reward = self.calculate_reward(G, residual)
                 episode_reward += reward
                 
                 # Store experience with graph objects
-                next_graph = G_next if len(G_next.edges()) > 0 else None
+                next_graph = residual if len(residual.edges()) > 0 else None
                 self.remember(G, edge, reward, next_graph)
                 
                 # Update graph
-                G = G_next
+                G = residual
                 
                 # Experience replay
                 if len(self.memory) >= self.batch_size:
@@ -426,46 +430,42 @@ class SHEARSelector(EdgeSelector):
                 self.update_target_network()
                 print(f"Episode {episode}, Average Reward: {episode_reward:.4f}")
     
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """Select edges for removal using trained SHEAR model.
-        
-        Args:
-            G: Input graph
-            num_edges: Number of edges to select
-            
-        Returns:
-            List of selected edges
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
+
+        Use the current policy for greedy inference until no action remains.
         """
-        G_copy = G.copy()
+        working_graph = G.copy()
         selected_edges = []
         
-        for _ in range(min(num_edges, len(G_copy.edges()))):
-            edge = self.select_action(G_copy, training=False)
+        for _ in range(min(budget, len(working_graph.edges()))):
+            edge = self.select_action(working_graph, training=False)
             if edge is None:
                 break
             
             selected_edges.append(edge)
-            G_copy.remove_edge(*edge)
+            working_graph.remove_edge(*edge)
         
         return selected_edges
     
-    def get_attack_sequence(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
+    def get_attack_sequence(self, G: nx.Graph) -> list[tuple[Hashable, Hashable]]:
         """Get complete attack sequence for the graph."""
         return self.select(G, len(G.edges()))
 
-    def evaluate_attack_sequence(self, G: nx.Graph, sequence: List[Tuple[Any, Any]]) -> float:
+    def evaluate_attack_sequence(self, G: nx.Graph, sequence: list[tuple[Hashable, Hashable]]) -> float:
         """Evaluate attack sequence using ANC (Average Normalized Connectivity) metric."""
-        G_copy = G.copy()
-        initial_conn = self._calculate_connectivity(G_copy)
+        working_graph = G.copy()
+        initial_conn = self._calculate_connectivity(working_graph)
         
         if initial_conn == 0:
             return 0
         
         anc_sum = 0
         for i, edge in enumerate(sequence):
-            if G_copy.has_edge(*edge):
-                G_copy.remove_edge(*edge)
-            conn = self._calculate_connectivity(G_copy)
+            if working_graph.has_edge(*edge):
+                working_graph.remove_edge(*edge)
+            conn = self._calculate_connectivity(working_graph)
             anc_sum += conn / initial_conn
         
         return anc_sum / len(sequence) if sequence else 0
@@ -513,3 +513,6 @@ class SHEARSelector(EdgeSelector):
             self.gamma = config.get('gamma', self.gamma)
             self.epsilon = config.get('epsilon', self.epsilon)
             self.batch_size = config.get('batch_size', self.batch_size)
+
+
+SHEARSelector = SHEAR

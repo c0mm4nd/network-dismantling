@@ -1,17 +1,17 @@
 """Supplementary SHEAR experiment with per-edge ANC rewards and short training blocks."""
 
-from contextlib import redirect_stdout
-from copy import deepcopy
-from statistics import mean
-from pathlib import Path
 import random
 import sys
+from contextlib import redirect_stdout
+from copy import deepcopy
+from pathlib import Path
+from statistics import mean
 
 import networkx as nx
 import numpy as np
 import torch
 
-from .shear import SHEARSelector, run
+from .shear import SHEAR, run
 
 
 def train(seed):
@@ -19,7 +19,7 @@ def train(seed):
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
-    model = SHEARSelector()
+    model = SHEAR()
     validation = [
         nx.barabasi_albert_graph(n, 2, seed=100 + i)
         for i, n in enumerate((30, 35, 40, 45, 50))

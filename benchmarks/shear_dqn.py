@@ -1,14 +1,15 @@
 """A reduced training run with the step-based SHEAR cost network."""
 
+import random
+import sys
 from copy import deepcopy
 from pathlib import Path
-import random
 from statistics import mean
-import sys
 
 import numpy as np
 import torch
-from .shear import SHEARSelector, run, validate
+
+from .shear import SHEAR, run, validate
 
 CHECKS = (1000, 2000, 3000, 4000, 5000)
 
@@ -18,7 +19,7 @@ def fit(seed):
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
-    model = SHEARSelector(paper=True)
+    model = SHEAR(paper=True)
     history = {}
     params = None
 

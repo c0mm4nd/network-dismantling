@@ -203,7 +203,7 @@ The [full run](../benchmarks/shear_full.py) performs 250,000 optimizer updates f
 
 Lower is better. At 3% relative tolerance, the raw final medians pass on Jazz alone. Using synthetic validation for each seed also passes on FWFB. C. elegans deteriorates from .48263 in the reduced run. Selecting one seed by the same synthetic criterion picks seed 2 for both protocols. Its raw scores miss all three targets. The [replay](../tests/test_shear_full.py) verifies every recorded ANC independently. After offline grouping both the median and the selected seed pass on all three graphs. This extra computation needs the full sequence. These training results are reported separately from the original six main comparisons.
 
-Use `SHEARSelector.from_pretrained(seed=0, checkpoint="best")` for inference or choose `"latest"` for the final step. The [six local weight files](../network_dismantling/edge_selectors/weights) store the online encoder and decoder as numeric arrays. They omit the optimizer, target history and replay buffer. Run `python -m benchmarks.shear_archive --summary benchmarks/results .cache/nd` to compare both rules with and without grouping.
+Use `SHEAR.from_pretrained(seed=0, checkpoint="best")` for inference or choose `"latest"` for the final step. The [six local weight files](../network_dismantling/edge_selectors/weights) store the online encoder and decoder as numeric arrays. They omit the optimizer, target history and replay buffer. Run `python -m benchmarks.shear_archive --summary benchmarks/results .cache/nd` to compare both rules with and without grouping.
 
 ### Entanglement
 

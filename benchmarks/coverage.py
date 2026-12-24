@@ -288,7 +288,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
         model = cls(nirm)
     elif cls in (node.GDM, node.CoreGDM):
         model = cls(checkpoint=weights)
-    elif cls is edge.SHEARSelector:
+    elif cls is edge.SHEAR:
         from . import shear_fixture
 
         model = shear_fixture.load() if replay_shear else shear_fixture.train()

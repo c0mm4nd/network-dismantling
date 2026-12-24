@@ -1,18 +1,23 @@
 """SHEAR, CN115169555A Table 4. Full normalized pair-connectivity curves."""
 
-from contextlib import redirect_stdout
-from pathlib import Path
+import random
 import sys
+from contextlib import redirect_stdout
 from hashlib import sha256
 from math import comb, isclose
+from pathlib import Path
 from statistics import mean, median
-import random
+
 import networkx as nx
 import numpy as np
 import torch
-from network_dismantling.edge_selectors import SHEARSelector
+
+from network_dismantling.edge_selectors import SHEAR
+
 from .review import graph
 from .schneider import graphs
+
+SHEARSelector = SHEAR  # v0.1.0 benchmark import
 
 TARGETS = {
     "Jazz": (198, 2742, 0.575),
@@ -40,7 +45,7 @@ def trained(seed):
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
-    model = SHEARSelector()
+    model = SHEAR()
     with redirect_stdout(sys.stderr):
         model.train(num_episodes=50)
     return model

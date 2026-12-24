@@ -108,7 +108,7 @@ For networks with geographic coordinates (`pos` attribute):
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core. ShapleyCoreCut takes the [top edges from one sampled ranking](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#shapleycorecut-on-karate-club).
 - **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH** (2024) uses belief propagation to remove edges. The local [BPDHAccurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdh_accurate-forest-target) (formerly `BPDH_Accurate`) variant removes the minimum number of edges needed to leave a forest.
-- **SHEARSelector** (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
+- **SHEAR** (formerly `SHEARSelector`) (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEAR.from_pretrained(seed=0)`.
 - **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLP` (formerly `PathAttackLPSelector`) or `PathAttackGreedy` (formerly `PathAttackGreedySelector`). **EigenScoreCut** (formerly `EigenScoreCutSelector`) and **NaiveEdgeCut** (formerly `NaiveEdgeCutSelector`) provide alternative rankings.
 
 ### Directed Network Algorithms
@@ -330,4 +330,4 @@ The [2017–2026 index](https://github.com/c0mm4nd/network-dismantling/blob/dev/
 - [Changes since 0.0.1](https://github.com/c0mm4nd/network-dismantling/blob/dev/CHANGELOG.md)
 - **Issues**: [GitHub Issues](https://github.com/c0mm4nd/network-dismantling/issues)
 - [Example guide](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md)
-- [Release instructions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/releasing.md)
+- [Release instructions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/releasing.md)\n

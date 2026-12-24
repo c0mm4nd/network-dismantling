@@ -6,8 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from network_dismantling.edge_selectors import SHEARSelector
-
+from network_dismantling.edge_selectors import SHEAR
 
 FIXTURE = Path(__file__).parent / "results" / "shear-10-episodes.npz"
 
@@ -16,13 +15,13 @@ def train():
     random.seed(42)
     np.random.seed(42)
     torch.manual_seed(42)
-    model = SHEARSelector()
+    model = SHEAR()
     model.train(num_episodes=10)
     return model
 
 
 def load():
-    model = SHEARSelector()
+    model = SHEAR()
     with np.load(FIXTURE, allow_pickle=False) as weights:
         for name in ("encoder", "q_network"):
             module = getattr(model, name)
