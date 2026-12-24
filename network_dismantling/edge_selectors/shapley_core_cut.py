@@ -1,11 +1,11 @@
 """Sampled Shapley values for k-core minimization, Medya et al., AAMAS 2020."""
 
 import random
-from collections.abc import Iterable
-from typing import Any
+from collections.abc import Hashable, Iterable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .edge_selector import EdgeSelector
 
@@ -19,7 +19,7 @@ class ShapleyCoreCut(EdgeSelector):
         samples: int = 100,
         seed: int = 0,
         *,
-        candidates: Iterable[tuple[Any, Any]] | None = None,
+        candidates: Iterable[tuple[Hashable, Hashable]] | None = None,
     ):
         if k < 1 or samples < 1:
             raise ValueError("k and samples must be positive")
@@ -28,7 +28,7 @@ class ShapleyCoreCut(EdgeSelector):
         self.samples = samples
         self.seed = seed
 
-    def scores(self, G: nx.Graph) -> dict[tuple[Any, Any], float]:
+    def scores(self, G: nx.Graph) -> dict[tuple[Hashable, Hashable], float]:
         require_simple_undirected(G)
         core = nx.k_core(G, k=self.k) if G else G
         # Gamma limits which edges participate in the game. Other edges
@@ -70,13 +70,11 @@ class ShapleyCoreCut(EdgeSelector):
                     trial[w].remove(x)
                     pending.append(w)
 
-    def select(self, G: nx.Graph, num_edges: int) -> list[tuple[Any, Any]]:
-        """Algorithm 2 returns the top b edges of one sampled ranking.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        By default Gamma contains all initial core edges. Pass candidates to
-        restrict the game as in Table 3. Ties retain candidate order.
+        Rank eligible k-core edges by sampled Shapley value.
         """
-        if num_edges <= 0:
-            return []
         scores = self.scores(G)
-        return sorted(scores, key=scores.get, reverse=True)[:num_edges]
+        return sorted(scores, key=scores.get, reverse=True)[:budget]
