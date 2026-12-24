@@ -1,3 +1,4 @@
+from collections.abc import Hashable
 import networkx as nx
 import torch
 import torch.nn as nn
@@ -9,6 +10,7 @@ import numpy as np
 from typing import List, Optional
 from tqdm import tqdm
 
+from .._api import selection
 from network_dismantling.utils.early_stopper import EarlyStopper
 
 from .node_selector import NodeSelector
@@ -137,19 +139,18 @@ class GDM(NodeSelector):
             if self.early_stopper is not None and self.early_stopper.should_stop(loss):
                 break
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Dismantle the graph by removing nodes based on their GDM score.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        :param G: The graph to dismantle.
-        :param num_nodes: The number of nodes to remove.
-        :return: A list of node indices to remove.
+        Rank vertices with the supplied checkpoint or the model trained at
+        initialization.
         """
-        if not G or num_nodes <= 0:
+        if not G:
             return []
         if isinstance(self.model, GrassiaGAT):
             scores = self.model.scores(G)
-            return self._lcc_order(G, scores, num_nodes)
+            return self._lcc_order(G, scores, budget)
         self.model.eval()
         data = Data(x=self.extract_features(G), edge_index=from_networkx(G).edge_index)
         if torch.cuda.is_available():
@@ -159,7 +160,7 @@ class GDM(NodeSelector):
             importance = self.model(data)
         nodes_to_remove = sorted(
             zip(G, importance), key=lambda x: x[1], reverse=True
-        )[:num_nodes]
+        )[:budget]
         return [node for node, _ in nodes_to_remove]
 
     @staticmethod
