@@ -250,7 +250,8 @@ See [ARCHITECTURE.md](https://github.com/c0mm4nd/network-dismantling/blob/dev/AR
 
 ## Contributing
 
-Contributions welcome! Please:
+Follow the [naming and public API conventions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md) when adding or updating a method.
+
 1. Fork the repository
 2. Create a feature branch
 3. Add tests for new algorithms
