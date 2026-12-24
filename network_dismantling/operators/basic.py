@@ -1,7 +1,8 @@
 from collections import deque
+from collections.abc import Hashable
+
 import networkx as nx
 
-from collections.abc import Hashable
 from network_dismantling.operators.operator import DismantlingOperator
 
 
@@ -20,24 +21,26 @@ class NodeRemovalOperator(DismantlingOperator):
         :param elements: Nodes to remove
         :return: A modified copy of the graph
         """
-        H = G.copy()
-        H.remove_nodes_from(elements)
-        return H
+        residual = G.copy()
+        residual.remove_nodes_from(elements)
+        return residual
 
-class TemporalNodeNeighborEgdesRemovalOperator(DismantlingOperator):
+
+class TemporalNodeNeighborEdgesRemovalOperator(DismantlingOperator):
+    """Remove outgoing interactions of the specified vertices on a MultiDiGraph."""
+
     def operate(self, G: nx.Graph, elements: list[Hashable]) -> nx.Graph:
         """
-        Remove nodes from the graph.
+        Remove the selected vertices’ outgoing interactions from a copy.
 
         :param G: The input graph
         :param elements: Nodes to remove
         :return: A modified copy of the graph
         """
-        H = G.copy()
-        H = self.dismantling_from_nodes(H, elements)
-        return H
+        return self.dismantling_from_nodes(G, elements)
 
     # cannot use the original data, because the original data does not have the message, time, and message_type attributes
+    @staticmethod
     def dismantling_from_nodes(
         G,
         nodes,
@@ -45,7 +48,7 @@ class TemporalNodeNeighborEgdesRemovalOperator(DismantlingOperator):
         time_label="time",
         message_label="message",
     ):
-        G_dismantled = G.copy()
+        residual = G.copy()
 
         queue = deque(nodes)
         processed_nodes = set()
@@ -59,14 +62,14 @@ class TemporalNodeNeighborEgdesRemovalOperator(DismantlingOperator):
 
         peripheral_nodes = [
             node
-            for node in G_dismantled.nodes()
-            if G_dismantled.in_degree(node) == 0 or G_dismantled.out_degree(node) == 0
+            for node in residual.nodes()
+            if residual.in_degree(node) == 0 or residual.out_degree(node) == 0
         ]
 
         # remove the edges of the role nodes
-        edges_to_remove = list(G_dismantled.edges(nodes))
+        edges_to_remove = list(residual.edges(nodes))
         # check whether the first in edge is removed, if removed, remove the all edges of the node
-        G_dismantled.remove_edges_from(edges_to_remove)
+        residual.remove_edges_from(edges_to_remove)
 
         while queue:
             node = queue.popleft()
@@ -78,14 +81,14 @@ class TemporalNodeNeighborEgdesRemovalOperator(DismantlingOperator):
                 continue
 
             # get all out edges and in edges of the node
-            out_edges = list(G_dismantled.out_edges(node, data=True, keys=True))
-            in_edges = list(G_dismantled.in_edges(node, data=True, keys=True))
+            out_edges = list(residual.out_edges(node, data=True, keys=True))
+            in_edges = list(residual.in_edges(node, data=True, keys=True))
 
             # check whether the first in edge is removed, if removed, remove the all edges of the node
             for u, v, k, out_data in out_edges:
-                message_type = out_data["message_type"]
-                out_time = out_data["time"]
-                out_val = out_data["message"]
+                message_type = out_data[message_type_label]
+                out_time = out_data[time_label]
+                out_val = out_data[message_label]
                 # check whether prev in_edges sum message is greater than the out_val
                 is_valid = (
                     sum(
@@ -102,14 +105,14 @@ class TemporalNodeNeighborEgdesRemovalOperator(DismantlingOperator):
                 # if there is no enough balance, remove the out edge
                 if not is_valid:
                     # additional_edges_to_remove.append((u, v, k))
-                    G_dismantled.remove_edge(u, v, k)
+                    residual.remove_edge(u, v, k)
 
                     # add the destination node to the queue
                     if v not in processed_nodes:
                         queue.append(v)
                         processed_nodes.add(v)
 
-        return G_dismantled
+        return residual
 
 
 class EdgeRemovalOperator(DismantlingOperator):
@@ -127,9 +130,10 @@ class EdgeRemovalOperator(DismantlingOperator):
         :param elements: Edges to remove
         :return: A modified copy of the graph
         """
-        H = G.copy()
-        H.remove_edges_from(elements)
-        return H
+        residual = G.copy()
+        residual.remove_edges_from(elements)
+        return residual
+
 
 class TemporalEdgeRemovalOperator(DismantlingOperator):
     """
@@ -146,10 +150,9 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
         :param elements: Edges to remove
         :return: A modified copy of the graph
         """
-        H = G.copy()
-        H = self.dismantling_from_edges(H, elements)
-        return H
+        return self.dismantling_from_edges(G, elements)
 
+    @staticmethod
     def dismantling_from_edges(
         G,
         edges,
@@ -157,8 +160,9 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
         time_label="time",
         message_label="message",
     ):
-        G_dismantled = G.copy()
+        residual = G.copy()
 
+        residual.remove_edges_from(edges)
         queue = deque(edges)
         processed_edges = set()
 
@@ -171,8 +175,8 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
 
         peripheral_nodes = [
             node
-            for node in G_dismantled.nodes()
-            if G_dismantled.in_degree(node) == 0 or G_dismantled.out_degree(node) == 0
+            for node in residual.nodes()
+            if residual.in_degree(node) == 0 or residual.out_degree(node) == 0
         ]
 
         while queue:
@@ -185,14 +189,14 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
                 continue
 
             # get all out edges and in edges of the node
-            out_edges = list(G_dismantled.out_edges(edge[0], data=True, keys=True))
-            in_edges = list(G_dismantled.in_edges(edge[0], data=True, keys=True))
+            out_edges = list(residual.out_edges(edge[0], data=True, keys=True))
+            in_edges = list(residual.in_edges(edge[0], data=True, keys=True))
 
             # check whether the first in edge is removed, if removed, remove the all edges of the node
             for u, v, k, out_data in out_edges:
-                message_type = out_data["message_type"]
-                out_time = out_data["time"]
-                out_val = out_data["message"]
+                message_type = out_data[message_type_label]
+                out_time = out_data[time_label]
+                out_val = out_data[message_label]
                 # check whether prev in_edges sum message is greater than the out_val
                 is_valid = (
                     sum(
@@ -209,11 +213,14 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
                 # if there is no enough balance, remove the out edge
                 if not is_valid:
                     # additional_edges_to_remove.append((u, v, k))
-                    G_dismantled.remove_edge(u, v, k)
+                    residual.remove_edge(u, v, k)
 
                     # add the destination node to the queue
                     if v not in processed_edges:
                         queue.append(v)
                         processed_edges.add(v)
 
-        return G_dismantled
+        return residual
+
+
+TemporalNodeNeighborEgdesRemovalOperator = TemporalNodeNeighborEdgesRemovalOperator

@@ -58,6 +58,27 @@ def test_efficiency_module_compatibility():
     assert old().compute(nx.complete_graph(4)) == 1
 
 
+def test_temporal_operator_spelling_and_binding():
+    from network_dismantling.operators.basic import (
+        TemporalEdgeRemovalOperator,
+        TemporalNodeNeighborEdgesRemovalOperator,
+        TemporalNodeNeighborEgdesRemovalOperator,
+    )
+
+    assert (
+        TemporalNodeNeighborEgdesRemovalOperator
+        is TemporalNodeNeighborEdgesRemovalOperator
+    )
+    graph = nx.MultiDiGraph()
+    graph.add_edge("a", "b", time=0, message_type="data", message=1)
+    original = graph.copy()
+    residual = TemporalNodeNeighborEdgesRemovalOperator().operate(graph, ["a"])
+    assert not residual.has_edge("a", "b")
+    assert TemporalEdgeRemovalOperator().operate(graph, []) is not graph
+    assert not TemporalEdgeRemovalOperator().operate(graph, [("a", "b")]).has_edge("a", "b")
+    assert nx.utils.graphs_equal(graph, original)
+
+
 def test_component_fraction_aliases():
     from network_dismantling.utils.removal_curve import reinsert, target_count
 
