@@ -1,6 +1,6 @@
 """Choose nodes to remove from a graph.
 
-Call ``select(graph, num_nodes)`` to get node identifiers. For a residual
+Call ``select(graph, budget)`` to get node identifiers. For a residual
 graph as well, pair the selector with a ``NodeRemovalOperator``.
 
 * ``Degree`` and ``Betweenness`` rank once. Their adaptive variants recompute
@@ -19,7 +19,7 @@ Compare static and adaptive rankings on the same graph.
 
     graph = nx.karate_club_graph()
     for selector in (Degree(), AdaptiveDegree()):
-        print(selector.select(graph, num_nodes=5))
+        print(selector.select(graph, budget=5))
 """
 
 from .node_selector import NodeSelector
