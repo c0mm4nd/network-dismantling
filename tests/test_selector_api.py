@@ -35,6 +35,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "AdaptiveDegree", None, "num_nodes"),
         (node_selectors, "AdaptiveBetweenness", None, "num_nodes"),
         (node_selectors, "APTA", None, "num_nodes"),
+        (node_selectors, "BruteForce", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -98,3 +99,13 @@ def test_dismantling_threshold_for_cep():
     assert model.target_fraction == 0.25 / 2
     with pytest.raises(TypeError):
         cls(dismantling_threshold=0.25, target_fraction=0.25)
+
+
+def test_target_size_ratio_for_bruteforce():
+    cls = node_selectors.BruteForce
+    model = cls(target_size_ratio=0.25)
+    assert model.target_fraction == cls(target_fraction=0.25).target_size_ratio == 0.25
+    model.target_size_ratio = 0.25 / 2
+    assert model.target_fraction == 0.25 / 2
+    with pytest.raises(TypeError):
+        cls(target_size_ratio=0.25, target_fraction=0.25)

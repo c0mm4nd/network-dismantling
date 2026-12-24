@@ -183,7 +183,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
         return target(
             node.MinSum(T=8, tree_break_threshold_C=5, rg_target_C=5)
             if cls is node.MinSum
-            else cls(target_size_ratio=5 / 15)
+            else cls(target_fraction=5 / 15)
         )
     if cls is node.MultiplexHDA:
         return duplex()

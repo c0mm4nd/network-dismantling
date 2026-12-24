@@ -1,10 +1,12 @@
 """CoreGDM release tree stage on trees where the 2-core is empty."""
 
-from hashlib import sha256
 import sys
+from hashlib import sha256
 from pathlib import Path
+
 import networkx as nx
-from network_dismantling.node_selectors import CoreGDM, BruteForce
+
+from network_dismantling.node_selectors import BruteForce, CoreGDM
 
 
 def cases():
@@ -56,5 +58,5 @@ def comparisons(root, read, expect):
         yield name, "CoreGDM-cost", prefix(g, model.select(g, len(g)), limit), ref
         if len(g) == 18:
             # Cross-method comparison only. No separate paper for exhaustive search.
-            exact = BruteForce(target_size_ratio=limit / len(g)).select(g, ref)
+            exact = BruteForce(target_fraction=limit / len(g)).select(g, ref)
             yield name, "BruteForce-cost", prefix(g, exact, limit), ref

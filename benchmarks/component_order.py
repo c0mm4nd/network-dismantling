@@ -64,6 +64,6 @@ def optimum(g, limit):
 
 def compare():
     for name, g, limit in cases():
-        model = BruteForce(target_size_ratio=(limit + 0.25) / len(g))
+        model = BruteForce(target_fraction=(limit + 0.25) / len(g))
         cost = verify(g, model.select(g, len(g)), limit)
         yield f"{name}-LCC{limit}", "BruteForce-optimum-cost", cost, optimum(g, limit)
