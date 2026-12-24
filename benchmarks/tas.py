@@ -1,26 +1,28 @@
 """TAS at a 1% LCC, Zhou et al. Table 1 and Zhang et al. Table 2."""
 
-from network_dismantling.selector import selector_id
 import argparse
-from pathlib import Path
 import hashlib
-import statistics
 import random
+import statistics
+from pathlib import Path
 
 import numpy as np
 import torch
+
 from network_dismantling.node_selectors import (
-    Degree,
-    Betweenness,
-    DomiRank,
-    NIRM,
-    DCRSSelector,
-    SPR,
+    DCRS,
     GND,
+    NIRM,
+    SPR,
+    Betweenness,
+    Degree,
+    DomiRank,
 )
+from network_dismantling.selector import selector_id
 from network_dismantling.utils.removal_curve import reinsert, target_count
-from .review import graph
+
 from .quality import meets
+from .review import graph
 
 REFERENCES = {
     "librec-filmtrust-trust": (22.77, 33.75, 22.08, 44.39, 19.11, 14.30, 13.42),
@@ -67,7 +69,7 @@ def measure(g, method):
     return count * 100 / len(g), 100 * len(reinsert(g, order)) / len(g)
 
 
-METHODS = (Degree, Betweenness, DomiRank, NIRM, DCRSSelector, SPR, GND)
+METHODS = (Degree, Betweenness, DomiRank, NIRM, DCRS, SPR, GND)
 NIRM_HASH = "7e51454bd1bd7cece898186065b7c280480a687384054ded66e07198c1502b37"
 
 
@@ -89,7 +91,7 @@ def run(checkpoint=None):
                 continue
             runs = []
             refined = []
-            for seed in range(3) if cls in (DCRSSelector, SPR) else [0]:
+            for seed in range(3) if cls in (DCRS, SPR) else [0]:
                 random.seed(seed)
                 torch.manual_seed(seed)
                 np.random.seed(seed)
@@ -97,7 +99,7 @@ def run(checkpoint=None):
                     model = cls(seed=seed, **CONFIG[name])
                 elif cls is NIRM:
                     model = cls(checkpoint)
-                elif cls is DCRSSelector:
+                elif cls is DCRS:
                     model = cls(device="cpu")
                 else:
                     model = cls()

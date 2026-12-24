@@ -294,7 +294,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
         model = shear_fixture.load() if replay_shear else shear_fixture.train()
     elif cls is node.FINDER:
         model = cls(training_episodes=10, batch_size=8)
-    elif cls is node.DCRSSelector:
+    elif cls is node.DCRS:
         model = cls(device="cpu")
     elif cls in (node.MHRL, node.AMH, edge.CEP):
         model = cls(random_state=42)

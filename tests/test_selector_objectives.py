@@ -29,7 +29,7 @@ GROUPS = {
     "gasc": "GASC_BA GASC_CM",
     "classical_selectors": "NetShield AcquaintanceImmunization",
     "trained": "SHEAR FINDER",
-    "single_method": "MinSum DistanceCriticalNodes BruteForce NIRM SPR GDM CoreGDM MultiplexHDA DCRSSelector TileDamage FitnessCentrality",
+    "single_method": "MinSum DistanceCriticalNodes BruteForce NIRM SPR GDM CoreGDM MultiplexHDA DCRS TileDamage FitnessCentrality",
 }
 
 

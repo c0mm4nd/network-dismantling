@@ -72,7 +72,7 @@ The selection includes major AI, data mining and web conferences, multidisciplin
 | Venue | Paper | Local selector or scope |
 |---|---|---|
 | Complex Networks XIV | [CoreGDM: Geometric Deep Learning Network Decycling and Dismantling](https://doi.org/10.1007/978-3-031-28276-8_8) | Adaptation · [`CoreGDM`](../network_dismantling/node_selectors/gdm.py) |
-| WWW | [Encoding Node Diffusion Competence and Role Significance for Network Dismantling](https://doi.org/10.1145/3543507.3583233) | [`DCRSSelector`](methods.md#dcrsselector) |
+| WWW | [Encoding Node Diffusion Competence and Role Significance for Network Dismantling](https://doi.org/10.1145/3543507.3583233) | [`DCRS`](methods.md#dcrs) |
 | ACM TKDD | [Attacking Shortest Paths by Cutting Edges](https://doi.org/10.1145/3622941) | Path objective · [`PATHATTACK`](../network_dismantling/edge_selectors/pathattack.py) |
 | EJOR | [A fast tri-individual memetic search approach for the distance-based critical node problem](https://doi.org/10.1016/j.ejor.2022.11.039) | Reference |
 | EJOR | [Mathematical programming formulations for the Collapsed k-Core Problem](https://doi.org/10.1016/j.ejor.2023.04.038) | Reference |

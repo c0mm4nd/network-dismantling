@@ -52,6 +52,8 @@ from .community_bridge import CommunityBridge
 from .distance_critical import DistanceCriticalNodes
 from .spr import SPR
 
+DCRS = DCRSSelector
+
 __all__ = [
     "SPR",
     "DistanceCriticalNodes",
@@ -83,7 +85,7 @@ __all__ = [
     "ExplosiveImmunization",
     "FINDER",
     "MinSum",
-    "DCRSSelector",
+    "DCRS",
     "GASC_BA",
     "GASC_CM",
     "EntanglementCentrality",

@@ -1,13 +1,16 @@
+from collections.abc import Hashable
+
+import networkx as nx
+import numpy as np
+import scipy.sparse as sp
 import torch
 import torch.nn as nn
-import numpy as np
-from torch_geometric.nn import MessagePassing
-from torch_geometric.utils import softmax, from_networkx
-import scipy.sparse as sp
 from sklearn.metrics.pairwise import cosine_similarity
-import networkx as nx
-from ..utils.removal_curve import target_count
+from torch_geometric.nn import MessagePassing
+from torch_geometric.utils import from_networkx, softmax
 
+from .._api import selection
+from ..utils.removal_curve import target_count
 from .node_selector import NodeSelector
 
 
@@ -49,7 +52,7 @@ class GCN(nn.Module):
         self.reset_parameters()
 
     def reset_parameters(self):
-        # 修正：使用与原始代码相同的初始化方法
+
         stdv = 1.0 / (self.weight.size(1) ** 0.5)
         self.weight.data.uniform_(-stdv, stdv)
         if self.bias is not None:
@@ -82,24 +85,23 @@ class DCRS(nn.Module):
     def forward(self, data, role_adj):
         x, edge_index = data.x, data.edge_index
 
-        # 修正：使用 torch.relu 而不是 F.relu，与原始代码保持一致
-        DiffEmb = torch.relu(self.GDN1(x, edge_index))
-        DiffEmb = torch.relu(self.GDN2(DiffEmb, edge_index))
-        DiffEmb = torch.relu(self.GDN3(DiffEmb, edge_index))
-        DiffScore = self.GDN4(DiffEmb, edge_index)
+        diffusion_embedding = torch.relu(self.GDN1(x, edge_index))
+        diffusion_embedding = torch.relu(self.GDN2(diffusion_embedding, edge_index))
+        diffusion_embedding = torch.relu(self.GDN3(diffusion_embedding, edge_index))
+        diffusion_score = self.GDN4(diffusion_embedding, edge_index)
 
-        RoleEmb = torch.relu(self.GCN1(x, role_adj))
-        RoleEmb = torch.relu(self.GCN2(RoleEmb, role_adj))
-        RoleEmb = torch.relu(self.GCN3(RoleEmb, role_adj))
-        RoleScore = self.GCN4(RoleEmb, role_adj)
+        role_embedding = torch.relu(self.GCN1(x, role_adj))
+        role_embedding = torch.relu(self.GCN2(role_embedding, role_adj))
+        role_embedding = torch.relu(self.GCN3(role_embedding, role_adj))
+        role_score = self.GCN4(role_embedding, role_adj)
 
-        DismanScore = torch.sigmoid(
-            torch.add((1 - self.a) * DiffScore, self.a * RoleScore)
+        dismantling_score = torch.sigmoid(
+            torch.add((1 - self.a) * diffusion_score, self.a * role_score)
         )
-        return DismanScore
+        return dismantling_score
 
     def loss(self, score, adj, gamma: float = 1, mean: bool = True):
-        # 确保张量在正确的设备上
+
         if adj.device != score.device:
             adj = adj.to(score.device)
 
@@ -134,6 +136,12 @@ def _sparse_mx_to_torch_sparse_tensor(sparse_mx):
 
 
 class DCRSSelector(NodeSelector):
+    """WWW 2023 DCRS ranking by diffusion and role similarity.
+
+    The package exposes this selector as DCRS. This module reserves DCRS
+    for the PyTorch model so that existing checkpoints can still load.
+    """
+
     def __init__(
         self,
         fuse=0.4,
@@ -171,7 +179,6 @@ class DCRSSelector(NodeSelector):
         """Constructs the role graph adjacency matrix using cosine similarity."""
         num_nodes = G.number_of_nodes()
 
-        # 使用余弦相似度，与原始实现保持一致
         dist = cosine_similarity(features.cpu().numpy())
 
         # Exclude self before selecting neighbors, even when features tie.
@@ -182,62 +189,50 @@ class DCRSSelector(NodeSelector):
         rows, cols = [], []
         for i, neighbors in enumerate(inds):
             for neighbor in neighbors:
-                if neighbor != i:  # 排除自连接
+                if neighbor != i:
                     rows.append(i)
                     cols.append(neighbor)
 
-        # 构建稀疏邻接矩阵
         adj = sp.coo_matrix(
             (np.ones(len(rows)), (rows, cols)),
             shape=(num_nodes, num_nodes),
             dtype=np.float32,
         )
 
-        # 使其对称：adj = adj + adj.T - adj ∩ adj.T
         adj = adj + adj.T.multiply(adj.T > adj) - adj.multiply(adj.T > adj)
 
-        # 添加自连接并标准化
         normalized_adj = _scipy_normalize(adj + sp.eye(adj.shape[0]))
         role_adj = _sparse_mx_to_torch_sparse_tensor(normalized_adj)
         return role_adj.to(self.device)
 
     def _get_degree_features(self, G):
-        """生成基于度的one-hot特征，与原始论文方法一致."""
+        """Encode each degree as a one-hot feature vector."""
         num_nodes = G.number_of_nodes()
         degrees = [d for n, d in G.degree()]
         max_degree = max(degrees) if degrees else 0
 
-        # 确保特征维度至少为 nfeat
         feat_dim = max(max_degree + 1, self.nfeat)
 
-        # 创建 one-hot 度特征
         features = torch.zeros(num_nodes, feat_dim)
         features[torch.arange(num_nodes), torch.tensor(degrees)] = 1
 
-        # 如果需要，截断到指定维度
         if feat_dim > self.nfeat:
             return features[:, : self.nfeat]
         return features
 
-    def select(self, G, num_elements):
-        """
-        训练 DCRS 模型并选择节点
+    @selection("num_elements")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        Args:
-            G: NetworkX 图
-            num_elements: 要选择的节点数量
-
-        Returns:
-            selected_nodes: 选中的节点列表
+        Train DCRS on this graph and return the best ranking found across epochs.
         """
 
-        if num_elements <= 0 or not G:
+        if not G:
             return []
-        num_elements = min(num_elements, len(G))
+        budget = min(budget, len(G))
         if len(G) == 1:
             return list(G)
 
-        # 1. 数据准备
         data = from_networkx(G)
 
         # Keep the signal propagated on edges separate from role similarity.
@@ -247,13 +242,11 @@ class DCRSSelector(NodeSelector):
         data.x = data.x.float().to(self.device)
         data.edge_index = data.edge_index.to(self.device)
 
-        # 为损失函数创建邻接矩阵
         adj_raw = nx.to_scipy_sparse_array(G, weight=None, format="coo")
         adj = _sparse_mx_to_torch_sparse_tensor(adj_raw + sp.eye(adj_raw.shape[0])).to(
             self.device
         )
 
-        # 创建角色邻接矩阵
         degree = np.array([G.degree[v] for v in G], dtype=float)
         triangles = np.array(list(nx.triangles(G).values()))
         base = np.column_stack((degree, degree + triangles))
@@ -263,7 +256,6 @@ class DCRSSelector(NodeSelector):
         )
         role_adj = self._create_role_adj(G, torch.tensor(role_features))
 
-        # 2. 模型初始化
         self.model = DCRS(self.fuse, data.x.size(1), self.nhid).to(self.device)
         optimizer = torch.optim.Adam(
             self.model.parameters(), lr=self.lr, weight_decay=self.weight_decay
@@ -295,4 +287,4 @@ class DCRSSelector(NodeSelector):
             loss.backward()
             optimizer.step()
         self.model.eval()
-        return best_order[:num_elements]
+        return best_order[:budget]

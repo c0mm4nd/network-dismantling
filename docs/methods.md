@@ -188,11 +188,11 @@ GreedyCoreCut computes the cascade from each degree-k endpoint. All edges incide
 
 The AAMAS extended abstract proposes a game-theoretic ranking. This implementation samples permutations of all edges in the initial k-core. An edge receives the number of vertices peeled when it is removed in each permutation. The ranking uses the mean over samples. It can select redundant edges. [Algorithm 2](https://arxiv.org/pdf/1901.02166#page=4) selects a single top-b set. For a restricted candidate game as in Table 3, pass the edges in `candidates`. Edges outside that set still contribute to degrees. See the [30-seed comparison](experiments.md#shapleycorecut-on-karate-club).
 
-### DCRSSelector
+### DCRS
 
 [Zhang et al. (2023)](https://doi.org/10.1145/3543507.3583233) · [Implementation](../network_dismantling/node_selectors/dcrs.py) · [Tests](../tests/test_dcrs.py)
 
-The WWW 2023 selector combines diffusion on the original graph with a second graph linking nodes with similar features. Diffusion starts with ones by default and normalizes attention over outgoing edges. Degree, egonet edges and their neighborhood aggregates define the role graph. The loss uses sparse edges, but the cosine similarity matrix is dense. The best observed ranking minimizes the removal count for a 1% largest-component target. Use `DCRSSelector(epochs=1, device="cpu")` for a smoke test.
+The WWW 2023 selector combines diffusion on the original graph with a second graph linking nodes with similar features. Diffusion starts with ones by default and normalizes attention over outgoing edges. Degree, egonet edges and their neighborhood aggregates define the role graph. The loss uses sparse edges, but the cosine similarity matrix is dense. The best observed ranking minimizes the removal count for a 1% largest-component target. Use `DCRS(epochs=1, device="cpu")` for a smoke test.
 
 ### SPR
 

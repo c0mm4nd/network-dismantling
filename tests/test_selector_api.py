@@ -42,6 +42,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "CollapsedCore", None, "num_nodes"),
         (node_selectors, "CollapsedTruss", None, "num_nodes"),
         (node_selectors, "CommunityBridge", None, "num_nodes"),
+        (node_selectors, "DCRS", "DCRSSelector", "num_elements"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -115,3 +116,12 @@ def test_target_size_ratio_for_bruteforce():
     assert model.target_fraction == 0.25 / 2
     with pytest.raises(TypeError):
         cls(target_size_ratio=0.25, target_fraction=0.25)
+
+
+def test_dcrs_model_is_separate():
+    from torch import nn
+
+    from network_dismantling.node_selectors.dcrs import DCRS
+
+    assert issubclass(DCRS, nn.Module)
+    assert DCRS is not node_selectors.DCRS
