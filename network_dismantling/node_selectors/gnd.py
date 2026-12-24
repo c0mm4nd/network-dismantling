@@ -1,7 +1,9 @@
+from collections.abc import Hashable
 import networkx as nx
 import numpy as np
 from scipy.sparse import diags
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from typing import List
 from ..utils.trees import split_forest
@@ -52,16 +54,12 @@ class GND(NodeSelector):
         self.max_iterations = max_iterations
         self.use_reinsertion = use_reinsertion
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Select nodes using GND algorithm.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        Args:
-            G: Graph to dismantle
-            num_nodes: Number of nodes to select
-
-        Returns:
-            List of node indices to remove
+        Split components by weighted spectral cuts. Reinsertion can shorten the
+        result. Requires a simple undirected graph.
         """
         require_simple_undirected(G)
         costs = {v: float((self.node_costs or {}).get(v, 1.0)) for v in G}
@@ -69,7 +67,7 @@ class GND(NodeSelector):
             raise ValueError("Node costs must be finite and nonnegative")
         graph = G.copy()
         removed = []
-        while graph and len(removed) < num_nodes:
+        while graph and len(removed) < budget:
             component = max(nx.connected_components(graph), key=len)
             if len(component) == 1:
                 break
@@ -85,7 +83,7 @@ class GND(NodeSelector):
             )
             side = {v for v, x in zip(nodes, vector) if x >= 0}
             cut = self._weighted_vertex_cover(
-                part, side, component - side, costs, num_nodes - len(removed), nodes
+                part, side, component - side, costs, budget - len(removed), nodes
             )
             if not cut:
                 raise nx.NetworkXError("Empty cut on a connected component")
