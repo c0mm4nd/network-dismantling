@@ -1,10 +1,11 @@
 """Embedding-aided network dismantling (2023), Laplacian bond variant."""
 
 import random
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .edge_selector import EdgeSelector
 
@@ -15,12 +16,18 @@ class LaplacianEdgeDismantling(EdgeSelector):
     def __init__(self, seed: int = 0):
         self.seed = seed
 
-    def select(self, G: nx.Graph, num_edges: int) -> list[tuple[Any, Any]]:
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
+
+        Split the largest component with Laplacian edge cuts. Requires a simple
+        undirected graph.
+        """
         require_simple_undirected(G)
         graph = G.copy()
         rng = random.Random(self.seed)
         result = []
-        while len(result) < num_edges and graph.number_of_edges():
+        while len(result) < budget and graph.number_of_edges():
             largest = max(nx.connected_components(graph), key=len)
             component = graph.subgraph(largest)
             vector = nx.fiedler_vector(
@@ -33,6 +40,6 @@ class LaplacianEdgeDismantling(EdgeSelector):
             if not cuts:
                 raise nx.NetworkXError("Fiedler vector failed to bisect the component")
             rng.shuffle(cuts)
-            result.extend(cuts[: num_edges - len(result)])
+            result.extend(cuts[: budget - len(result)])
             graph.remove_edges_from(cuts)
         return result
