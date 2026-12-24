@@ -1,12 +1,13 @@
 """Unit-cost distance-based critical nodes, Salemi and Buchanan (2022)."""
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -23,19 +24,23 @@ class DistanceCriticalNodes(NodeSelector):
             raise ValueError("cutoff must be a positive integer")
         self.cutoff = cutoff
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs from the selected set.
+
+        Minimize pairs within the distance cutoff. Return the cut set in input order.
+        Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
         n = len(G)
-        if num_nodes <= 0:
-            return []
-        if num_nodes >= n or not G.number_of_edges():
-            return list(G)[:num_nodes]
+        if budget >= n or not G.number_of_edges():
+            return list(G)[:budget]
         ids = {v: i for i, v in enumerate(G)}
         # Binary x_v deletes v. Continuous y_uv pays for a surviving pair.
         pairs = {}
         rows = [0] * n
         columns = list(range(n))
-        lower = [num_nodes]
+        lower = [budget]
         residual = G.copy()
         solution = None
         while True:
@@ -59,7 +64,7 @@ class DistanceCriticalNodes(NodeSelector):
                 (np.ones(len(rows)), (rows, columns)), shape=(len(lower), n + m)
             )
             constraints = LinearConstraint(
-                matrix, lower, [num_nodes] + [np.inf] * (len(lower) - 1)
+                matrix, lower, [budget] + [np.inf] * (len(lower) - 1)
             )
             result = milp(
                 c=[0] * n + [1] * m,

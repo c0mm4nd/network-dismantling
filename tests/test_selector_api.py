@@ -43,6 +43,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "CollapsedTruss", None, "num_nodes"),
         (node_selectors, "CommunityBridge", None, "num_nodes"),
         (node_selectors, "DCRS", "DCRSSelector", "num_elements"),
+        (node_selectors, "DistanceCriticalNodes", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
