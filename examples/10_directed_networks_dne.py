@@ -212,7 +212,7 @@ def example_nri_metric():
     print(f"\nNRI before dismantling: {nri_before:.4f}")
 
     # Remove nodes
-    removed = selector.select(G, num_nodes=1)
+    removed = selector.select(G, budget=1)
     G_after = G.copy()
     G_after.remove_nodes_from(removed)
 

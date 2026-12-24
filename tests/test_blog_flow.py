@@ -21,7 +21,8 @@ def test_paper_ranking_matches_static_scores(model):
         g, key=lambda v: model._compute_dne_score(g, v, initial), reverse=True
     )
     assert model.select(g, len(g)) == expected
-    assert model.select(g, -1) == []
+    with pytest.raises(ValueError):
+        model.select(g, -1)
     assert len(g) == 19
 
 

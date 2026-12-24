@@ -1,0 +1,58 @@
+"""The exported name, historical result ID and old keyword are separate contracts."""
+
+import inspect
+from importlib import import_module
+from typing import get_type_hints
+
+import networkx as nx
+import pytest
+
+from network_dismantling import directed, edge_selectors, node_selectors, spatial
+from network_dismantling.selector import selector_id
+
+
+@pytest.mark.parametrize(
+    "package,name,old_name,keyword",
+    [
+        (directed, "DNE", None, "num_nodes"),
+    ],
+)
+def test_selector_api(package, name, old_name, keyword):
+    cls = getattr(package, name)
+    original = old_name or name
+    assert getattr(package, original) is cls
+    assert getattr(import_module(cls.__module__), original) is cls
+    assert selector_id(cls) == original
+    assert package.__all__.count(name) == 1
+    if old_name:
+        assert old_name not in package.__all__
+    edge = package is edge_selectors
+    base = edge_selectors.EdgeSelector if edge else node_selectors.NodeSelector
+    assert issubclass(cls, base)
+    assert list(inspect.signature(cls.select).parameters) == ["self", "G", "budget"]
+    assert get_type_hints(cls.select)["return"] == get_type_hints(base.select)["return"]
+
+    # The boundary checks must finish before training or checkpoint access.
+    model = object.__new__(cls)
+    graph = nx.path_graph(3)
+    if package is directed:
+        graph = graph.to_directed()
+    original_graph = graph.copy()
+    assert model.select(G=graph, budget=0) == []
+    assert model.select(type(graph)(), budget=2) == []
+    if edge:
+        assert model.select(nx.empty_graph(3), budget=2) == []
+    if name != "MinSum":
+        assert model.select(graph, 0) == model.select(graph, **{keyword: 0}) == []
+    for invalid in (None, 1.0, True, "2"):
+        with pytest.raises(TypeError):
+            model.select(graph, budget=invalid)
+    with pytest.raises(ValueError):
+        model.select(graph, -1)
+    with pytest.raises(ValueError):
+        model.select(graph, **{keyword: -1})
+    with pytest.raises(TypeError):
+        model.select(graph, budget=1, **{keyword: 1})
+    with pytest.raises(TypeError):
+        model.select(graph, 1, **{keyword: 1})
+    assert nx.utils.graphs_equal(graph, original_graph)

@@ -19,13 +19,16 @@ Key Features:
 - Dismantles both information flow and connectivity
 """
 
+from collections.abc import Hashable
+
 import networkx as nx
 import numpy as np
 from scipy import linalg
-from typing import List
 from tqdm import tqdm
 
 from network_dismantling.node_selectors.node_selector import NodeSelector
+
+from .._api import renamed_keywords, selection
 
 
 class DNE(NodeSelector):
@@ -70,7 +73,7 @@ class DNE(NodeSelector):
     >>> selector = DNE(tau=0.001, use_mean_field=True)
     >>>
     >>> # Select critical nodes
-    >>> nodes_to_remove = selector.select(G, num_nodes=2)
+    >>> nodes_to_remove = selector.select(G, budget=2)
     >>> assert len(nodes_to_remove) == 2 and set(nodes_to_remove) <= set(G)
 
     References
@@ -94,56 +97,42 @@ class DNE(NodeSelector):
         self.normalize_entropy = normalize_entropy
         self.adaptive = adaptive
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Select nodes based on directed entanglement centrality.
+    @selection("num_nodes", directed=True)
+    def select(self, G: nx.DiGraph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        Parameters
-        ----------
-        G : nx.DiGraph
-            Directed graph to dismantle
-        num_nodes : int
-            Number of nodes to select
-
-        Returns
-        -------
-        List[int]
-            List of node IDs to remove
-
-        Raises
-        ------
-        ValueError
-            If G is not a directed graph
+        Rank directed vertices by entropy change, recomputing after each cut in
+        adaptive mode.
         """
         if not G.is_directed():
             raise ValueError("DNE algorithm only supports directed graphs. Use nx.DiGraph.")
 
-        if num_nodes <= 0 or not G:
+        if not G:
             return []
         if not self.adaptive:
             initial = self._compute_directed_entropy(G)
             scores = {v: self._compute_dne_score(G, v, initial) for v in G}
-            return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
+            return sorted(scores, key=scores.get, reverse=True)[:budget]
 
-        G_work = G.copy()
+        working_graph = G.copy()
         nodes_to_remove = []
 
         # Initial entropy
-        S_current = self._compute_directed_entropy(G_work)
+        current_entropy = self._compute_directed_entropy(working_graph)
 
-        for step in tqdm(range(num_nodes), desc=f"DNE (tau={self.tau})"):
-            if G_work.number_of_nodes() == 0:
+        for step in tqdm(range(budget), desc=f"DNE (tau={self.tau})"):
+            if working_graph.number_of_nodes() == 0:
                 break
 
             # Compute DNE for all remaining nodes
             max_dne = -np.inf
             best_node = None
 
-            remaining_nodes = list(G_work.nodes())
+            remaining_nodes = list(working_graph.nodes())
 
             for node in remaining_nodes:
                 # Compute DNE(tau, node)
-                dne_score = self._compute_dne_score(G_work, node, S_current)
+                dne_score = self._compute_dne_score(working_graph, node, current_entropy)
 
                 if dne_score > max_dne:
                     max_dne = dne_score
@@ -154,19 +143,20 @@ class DNE(NodeSelector):
 
             # Remove the node with maximum DNE
             nodes_to_remove.append(best_node)
-            G_work.remove_node(best_node)
+            working_graph.remove_node(best_node)
 
             # Update current entropy
-            if G_work.number_of_nodes() > 0:
-                S_current = self._compute_directed_entropy(G_work)
+            if working_graph.number_of_nodes() > 0:
+                current_entropy = self._compute_directed_entropy(working_graph)
 
         return nodes_to_remove
 
+    @renamed_keywords(S_current="current_entropy")
     def _compute_dne_score(
         self,
         G: nx.DiGraph,
         node: int,
-        S_current: float
+        current_entropy: float
     ) -> float:
         """
         Compute DNE score for a node.
@@ -184,7 +174,7 @@ class DNE(NodeSelector):
             Directed graph
         node : int
             Node to evaluate
-        S_current : float
+        current_entropy : float
             Current entropy S_D^τ(G)
 
         Returns
@@ -193,20 +183,20 @@ class DNE(NodeSelector):
             DNE score
         """
         # G': network without node
-        G_prime = G.copy()
-        G_prime.remove_node(node)
+        residual = G.copy()
+        residual.remove_node(node)
 
-        if G_prime.number_of_nodes() == 0:
-            S_prime = 0.0
+        if residual.number_of_nodes() == 0:
+            residual_entropy = 0.0
         else:
-            S_prime = self._compute_directed_entropy(G_prime)
+            residual_entropy = self._compute_directed_entropy(residual)
 
         # Eq. 8 retains only the edges incident to v, including both directions.
         star=nx.DiGraph()
         star.add_node(node)
         star.add_edges_from(G.in_edges(node,data=True))
         star.add_edges_from(G.out_edges(node,data=True))
-        return S_prime + self._compute_directed_entropy(star) - S_current
+        return residual_entropy + self._compute_directed_entropy(star) - current_entropy
 
     def _compute_directed_entropy(self, G: nx.DiGraph) -> float:
         """
@@ -254,36 +244,36 @@ class DNE(NodeSelector):
         float
             Entropy value
         """
-        N = G.number_of_nodes()
-        if N == 0:
+        node_count = G.number_of_nodes()
+        if node_count == 0:
             return 0.0
 
         # Get transition matrix P
-        P = self._get_transition_matrix(G)
+        transition = self._get_transition_matrix(G)
 
         # Control operator: H = I - P
-        H = np.eye(N) - P
+        operator = np.eye(node_count) - transition
 
         # Propagation operator: G(τ,W) = exp(-τH)
         try:
-            G_prop = linalg.expm(-self.tau * H)
+            propagator = linalg.expm(-self.tau * operator)
         except (np.linalg.LinAlgError, FloatingPointError, OverflowError):
             # Fallback: eigenvalue decomposition
-            eigenvalues, eigenvectors = np.linalg.eig(H)
-            G_prop = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ np.linalg.inv(eigenvectors)
+            eigenvalues, eigenvectors = np.linalg.eig(operator)
+            propagator = eigenvectors @ np.diag(np.exp(-self.tau * eigenvalues)) @ np.linalg.inv(eigenvectors)
 
         # Statistical propagation operator: U = G·G† / N
-        G_prop_conj = np.conj(G_prop.T)
-        U = (G_prop @ G_prop_conj) / N
+        adjoint = np.conj(propagator.T)
+        statistical_operator = (propagator @ adjoint) / node_count
 
         # Compute trace
-        Z_U = np.trace(U)
+        normalizer = np.trace(statistical_operator)
 
-        if np.abs(Z_U) < 1e-15 or np.isnan(Z_U):
+        if np.abs(normalizer) < 1e-15 or np.isnan(normalizer):
             return 0.0
 
         # Density matrix: ρ_D = U / Z_U
-        rho = U / Z_U
+        rho = statistical_operator / normalizer
 
         # Ensure rho is Hermitian
         rho = (rho + np.conj(rho.T)) / 2
@@ -327,20 +317,20 @@ class DNE(NodeSelector):
         float
             Approximate entropy value
         """
-        N = G.number_of_nodes()
-        if N == 0:
+        node_count = G.number_of_nodes()
+        if node_count == 0:
             return 0.0
 
         # Get transition matrix P
-        P = self._get_transition_matrix(G)
+        transition = self._get_transition_matrix(G)
 
         # Symmetric matrix: L_s = 2I - P - P†
-        L_s = 2 * np.eye(N) - P - P.T
+        symmetric_laplacian = 2 * np.eye(node_count) - transition - transition.T
 
         # Eqs. 18–21. The 1/N factor is outside the exponential in U.
         # Use the measured partition function rather than assuming Z = 1.
         from scipy.special import logsumexp
-        values=-self.tau*np.linalg.eigvalsh(L_s)
+        values=-self.tau*np.linalg.eigvalsh(symmetric_laplacian)
         components=nx.number_strongly_connected_components(G)
         log_s=logsumexp(values[components:])
         fraction=np.exp(log_s-np.logaddexp(np.log(components),log_s))
@@ -365,18 +355,18 @@ class DNE(NodeSelector):
             Transition matrix
         """
         # Get adjacency matrix
-        A = nx.adjacency_matrix(G).toarray()
+        adjacency = nx.adjacency_matrix(G).toarray()
 
         # Compute out-degrees
-        out_degrees = np.sum(A, axis=1)
+        out_degrees = np.sum(adjacency, axis=1)
 
         # Avoid division by zero
         out_degrees[out_degrees == 0] = 1.0
 
         # Transition matrix: P_ij = A_ij / out_degree_i
-        P = A / out_degrees[:, np.newaxis]
+        transition = adjacency / out_degrees[:, np.newaxis]
 
-        return P
+        return transition
 
     def received_information(self, G: nx.DiGraph, *, absorbing_sinks=False) -> float:
         """Eq. 3. Exclude the diagonal of the propagation matrix.
@@ -386,11 +376,11 @@ class DNE(NodeSelector):
         """
         if not G:
             return 0.0
-        P = self._get_transition_matrix(G)
+        transition = self._get_transition_matrix(G)
         if absorbing_sinks:
-            sinks = np.flatnonzero(~P.any(axis=1))
-            P[sinks, sinks] = 1
-        propagation = linalg.expm(self.tau * (P - np.eye(len(G))))
+            sinks = np.flatnonzero(~transition.any(axis=1))
+            transition[sinks, sinks] = 1
+        propagation = linalg.expm(self.tau * (transition - np.eye(len(G))))
         return float(propagation.sum()-np.trace(propagation))
 
     def compute_nri(self, G: nx.DiGraph, reference=None, *, absorbing_sinks=False) -> float:
