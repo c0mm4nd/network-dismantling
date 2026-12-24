@@ -70,6 +70,7 @@ from network_dismantling.selector import selector_id
         (spatial, "DisintegrationCircleModel", None, "num_nodes"),
         (spatial, "GA_SNDHC", None, "num_nodes"),
         (spatial, "RegionCentralityRSD", None, "num_nodes"),
+        (spatial, "RegionCentralityRSE", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

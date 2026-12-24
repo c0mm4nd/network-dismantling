@@ -8,14 +8,14 @@ Chaos, 31(6), 061101. DOI: 10.1063/5.0046731
 """
 
 from collections.abc import Hashable
+
 import networkx as nx
-from typing import List
 from tqdm import tqdm
 
 from .._api import selection
 from ..node_selectors.node_selector import NodeSelector
 from ._grid import circles
-from .utils import SpatialUtils, Circle
+from .utils import Circle, SpatialUtils
 
 
 class RegionCentralityRSD(NodeSelector):
@@ -52,7 +52,7 @@ class RegionCentralityRSD(NodeSelector):
         self.grid_size = grid_size
         self.pos_attr = pos_attr
 
-    def select_circles(self, G: nx.Graph, *, seed=0) -> List:
+    def select_circles(self, G: nx.Graph, *, seed=0) -> list[Hashable]:
         """All RSD vertices under the circle budget on the intersection grid."""
         return circles(G, self, edges=False, seed=seed)
 
@@ -69,12 +69,12 @@ class RegionCentralityRSD(NodeSelector):
         grid_centers = SpatialUtils.create_grid_partition(1.0, 1.0, self.grid_size)
 
         # Greedy selection with recalculation
-        G_work = G.copy()
+        working_graph = G.copy()
         selected_circles = []
         selected_nodes = set()
 
         for step in tqdm(range(self.num_circles), desc="RSD Circle Selection"):
-            if G_work.number_of_nodes() == 0:
+            if working_graph.number_of_nodes() == 0:
                 break
 
             # Compute RSD for each potential circle location
@@ -84,14 +84,14 @@ class RegionCentralityRSD(NodeSelector):
             for center in grid_centers:
                 # Get nodes in this circle
                 nodes_in_circle = SpatialUtils.get_nodes_in_circle(
-                    G_work, center, self.radius, self.pos_attr
+                    working_graph, center, self.radius, self.pos_attr
                 )
 
                 if not nodes_in_circle:
                     continue
 
                 # Compute SD_r (Sum of Degrees)
-                sd_r = sum(G_work.degree(node) for node in nodes_in_circle)
+                sd_r = sum(working_graph.degree(node) for node in nodes_in_circle)
 
                 if sd_r > best_rsd:
                     best_rsd = sd_r
@@ -103,14 +103,14 @@ class RegionCentralityRSD(NodeSelector):
             # Remove nodes in best circle
             circle = Circle(best_center, self.radius, step)
             nodes_in_circle = SpatialUtils.get_nodes_in_circle(
-                G_work, best_center, self.radius, self.pos_attr
+                working_graph, best_center, self.radius, self.pos_attr
             )
 
             selected_circles.append(circle)
             selected_nodes.update(nodes_in_circle)
 
             # Remove from working graph (recalculate for next iteration)
-            G_work.remove_nodes_from(nodes_in_circle)
+            working_graph.remove_nodes_from(nodes_in_circle)
 
         return list(selected_nodes)[:budget]
 
@@ -149,20 +149,16 @@ class RegionCentralityRSE(NodeSelector):
         self.grid_size = grid_size
         self.pos_attr = pos_attr
 
-    def select_edges(self, G: nx.Graph, *, seed=0) -> List:
+    def select_edges(self, G: nx.Graph, *, seed=0) -> list[tuple[Hashable, Hashable]]:
         """RSE link removals, including tangencies. Legacy select returns vertices."""
         return circles(G, self, edges=True, seed=seed)
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List:
-        """
-        Select nodes using RSE (Recalculated Sum of Edges).
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs from the selected set.
 
-        Args:
-            G: Spatial graph
-            num_nodes: Target number of nodes (approximation)
-
-        Returns:
-            List of nodes to remove
+        Select circles by edge count using 2D positions and truncate the covered
+        vertex set.
         """
         if G.number_of_nodes() == 0:
             return []
@@ -171,12 +167,12 @@ class RegionCentralityRSE(NodeSelector):
         grid_centers = SpatialUtils.create_grid_partition(1.0, 1.0, self.grid_size)
 
         # Greedy selection with recalculation
-        G_work = G.copy()
+        working_graph = G.copy()
         selected_circles = []
         selected_nodes = set()
 
         for step in tqdm(range(self.num_circles), desc="RSE Circle Selection"):
-            if G_work.number_of_nodes() == 0:
+            if working_graph.number_of_nodes() == 0:
                 break
 
             # Compute RSE for each potential circle location
@@ -186,7 +182,7 @@ class RegionCentralityRSE(NodeSelector):
             for center in grid_centers:
                 # Get edges in this circle
                 edges_in_circle = SpatialUtils.get_edges_in_circle(
-                    G_work, center, self.radius, self.pos_attr
+                    working_graph, center, self.radius, self.pos_attr
                 )
 
                 if not edges_in_circle:
@@ -205,13 +201,13 @@ class RegionCentralityRSE(NodeSelector):
             # Remove nodes in best circle
             circle = Circle(best_center, self.radius, step)
             nodes_in_circle = SpatialUtils.get_nodes_in_circle(
-                G_work, best_center, self.radius, self.pos_attr
+                working_graph, best_center, self.radius, self.pos_attr
             )
 
             selected_circles.append(circle)
             selected_nodes.update(nodes_in_circle)
 
             # Remove from working graph (recalculate for next iteration)
-            G_work.remove_nodes_from(nodes_in_circle)
+            working_graph.remove_nodes_from(nodes_in_circle)
 
-        return list(selected_nodes)[:num_nodes]
+        return list(selected_nodes)[:budget]
