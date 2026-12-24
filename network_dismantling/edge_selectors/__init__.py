@@ -7,7 +7,7 @@ Call ``select(graph, budget)`` for a sequence of endpoint pairs. Use
   ``CEP`` starts with edges between communities.
 * ``BPDH`` targets a k-core. ``GreedyCoreCut`` and ``ShapleyCoreCut``
   rank edges by the resulting loss of core vertices.
-* ``PathAttackLP`` and ``PathAttackGreedySelector`` protect a given
+* ``PathAttackLP`` and ``PathAttackGreedy`` protect a given
   path and cut competing routes. A short budget can leave competing paths.
 * ``SHEARSelector.from_pretrained(seed=0)`` loads a bundled model. Seeds
   0, 1 and 2 each have a validation-selected and a final checkpoint.
@@ -28,7 +28,7 @@ Call ``select(graph, budget)`` for a sequence of endpoint pairs. Use
 from .edge_selector import EdgeSelector
 from .girvan_newman import GirvanNewman
 from .shear import SHEARSelector
-from .pathattack import PathAttackLP, PathAttackGreedySelector
+from .pathattack import PathAttackLP, PathAttackGreedy
 from .eigen_score import EigenScoreCut
 from .naive import NaiveEdgeCut
 from .bpdh import BPDH, BPDHAccurate, HigherOrderMetrics
@@ -46,6 +46,8 @@ from .naive import NaiveEdgeCutSelector as NaiveEdgeCutSelector
 
 from .pathattack import PathAttackLPSelector as PathAttackLPSelector
 
+from .pathattack import PathAttackGreedySelector as PathAttackGreedySelector
+
 __all__ = [
     "ShapleyCoreCut",
     "GreedyCoreCut",
@@ -55,7 +57,7 @@ __all__ = [
     "GirvanNewman",
     "SHEARSelector",
     "PathAttackLP",
-    "PathAttackGreedySelector",
+    "PathAttackGreedy",
     "NaiveEdgeCut",
     "EigenScoreCut",
     "BPDH",

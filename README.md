@@ -109,7 +109,7 @@ For networks with geographic coordinates (`pos` attribute):
 - **GirvanNewman** recalculates edge betweenness after each cut.
 - **BPDH** (2024) uses belief propagation to remove edges. The local [BPDHAccurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdh_accurate-forest-target) (formerly `BPDH_Accurate`) variant removes the minimum number of edges needed to leave a forest.
 - **SHEARSelector** (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
-- **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLP` (formerly `PathAttackLPSelector`) or `PathAttackGreedySelector`. **EigenScoreCut** (formerly `EigenScoreCutSelector`) and **NaiveEdgeCut** (formerly `NaiveEdgeCutSelector`) provide alternative rankings.
+- **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLP` (formerly `PathAttackLPSelector`) or `PathAttackGreedy` (formerly `PathAttackGreedySelector`). **EigenScoreCut** (formerly `EigenScoreCutSelector`) and **NaiveEdgeCut** (formerly `NaiveEdgeCutSelector`) provide alternative rankings.
 
 ### Directed Network Algorithms
 

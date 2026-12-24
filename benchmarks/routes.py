@@ -1,24 +1,25 @@
 """Fixed Force Path Cut cases replayed with Miller et al.'s PATHATTACK release."""
 
-from network_dismantling.selector import selector_id
+import random
+import sys
 from contextlib import redirect_stdout
 from itertools import islice
 from pathlib import Path
-import sys
-import random
+
 import networkx as nx
 import numpy as np
 
 from network_dismantling.edge_selectors import (
-    PathAttackLP,
-    PathAttackGreedySelector,
-    NaiveEdgeCut,
     EigenScoreCut,
+    NaiveEdgeCut,
+    PathAttackGreedy,
+    PathAttackLP,
 )
+from network_dismantling.selector import selector_id
 
 METHODS = (
     PathAttackLP,
-    PathAttackGreedySelector,
+    PathAttackGreedy,
     NaiveEdgeCut,
     EigenScoreCut,
 )

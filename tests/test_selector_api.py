@@ -27,6 +27,7 @@ from network_dismantling.selector import selector_id
         (edge_selectors, "LaplacianEdgeDismantling", None, "num_edges"),
         (edge_selectors, "NaiveEdgeCut", "NaiveEdgeCutSelector", "num_edges"),
         (edge_selectors, "PathAttackLP", "PathAttackLPSelector", "num_edges"),
+        (edge_selectors, "PathAttackGreedy", "PathAttackGreedySelector", "num_edges"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

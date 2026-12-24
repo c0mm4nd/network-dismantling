@@ -10,22 +10,21 @@ Miller, Benjamin A., et al. "Attacking shortest paths by cutting edges."
 ACM Transactions on Knowledge Discovery from Data 18.2 (2023): 1-42.
 """
 
+import time
 from collections.abc import Hashable
+
 import networkx as nx
 import numpy as np
-import time
-from typing import List, Tuple, Any
-
 from scipy.optimize import linprog
 from scipy.sparse import csr_matrix
 
-from .._api import selection
 from network_dismantling.utils.common import (
     prepare_path_graph,
-    validate_desired_path,
     randomized_rounding,
+    validate_desired_path,
 )
 
+from .._api import selection
 from .edge_selector import EdgeSelector
 
 
@@ -42,9 +41,9 @@ class PathAttackLP(EdgeSelector):
 
     def __init__(
         self,
-        source: Any,
-        target: Any,
-        desired_path: List[Any],
+        source: Hashable,
+        target: Hashable,
+        desired_path: list[Hashable],
         batch_size: int = 1,
         verbose: bool = False,
     ):
@@ -76,7 +75,7 @@ class PathAttackLP(EdgeSelector):
         G = prepare_path_graph(G, self.desired_path)
         return self._pathattack_lp(G)[:budget]
 
-    def _pathattack_lp(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
+    def _pathattack_lp(self, G: nx.Graph) -> list[tuple[Hashable, Hashable]]:
         """
         Run the linear-programming-based PATHATTACK algorithm.
 
@@ -198,7 +197,7 @@ class PathAttackLP(EdgeSelector):
         return cut_edges
 
 
-class PathAttackGreedySelector(EdgeSelector):
+class PathAttackGreedy(EdgeSelector):
     """
     Greedy-based PATHATTACK edge selector.
 
@@ -207,11 +206,13 @@ class PathAttackGreedySelector(EdgeSelector):
     desired path the shortest path between source and target.
     """
 
+    _selector_id = "PathAttackGreedySelector"
+
     def __init__(
         self,
-        source: Any,
-        target: Any,
-        desired_path: List[Any],
+        source: Hashable,
+        target: Hashable,
+        desired_path: list[Hashable],
         batch_size: int = 1,
         verbose: bool = False,
     ):
@@ -233,26 +234,21 @@ class PathAttackGreedySelector(EdgeSelector):
 
         validate_desired_path(source, target, desired_path)
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """
-        Select edges to cut using the Greedy PATHATTACK algorithm.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        Args:
-            G: Input graph
-            num_edges: Maximum cut prefix to return
-
-        Returns:
-            List of selected edges to cut
+        Greedily cover competing paths without cutting the protected path.
         """
         G = prepare_path_graph(G, self.desired_path)
-        return self._pathattack_greedy(G)[:num_edges] if num_edges > 0 else []
+        return self._pathattack_greedy(G)[:budget]
 
-    def _normalize_edge(self, edge: Tuple[Any, Any]) -> Tuple[Any, Any]:
+    def _normalize_edge(self, edge: tuple[Hashable, Hashable]) -> tuple[Hashable, Hashable]:
         """Normalize edge representation for undirected graphs."""
         u, v = edge
         return (u, v) if u < v else (v, u)
 
-    def _pathattack_greedy(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
+    def _pathattack_greedy(self, G: nx.Graph) -> list[tuple[Hashable, Hashable]]:
         """Grow the constraint set and recompute its weighted greedy cover."""
         if self.batch_size < 1:
             raise ValueError("batch_size must be positive")
@@ -309,3 +305,6 @@ class PathAttackGreedySelector(EdgeSelector):
 
 
 PathAttackLPSelector = PathAttackLP
+
+
+PathAttackGreedySelector = PathAttackGreedy
