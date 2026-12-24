@@ -1,10 +1,11 @@
 """Greedy collapsed k-truss, Zhang et al., doi:10.1109/TKDE.2018.2880976."""
 
 from collections import Counter, defaultdict
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -60,7 +61,13 @@ class CollapsedTruss(NodeSelector):
         self.k = k
         self.paper_order = paper_order
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Reduce the k-truss until no eligible vertex remains. Requires a simple
+        undirected graph.
+        """
         require_simple_undirected(G)
         truss = nx.k_truss(G, self.k)
         ids = {v: i for i, v in enumerate(truss)}
@@ -68,7 +75,7 @@ class CollapsedTruss(NodeSelector):
         adj = {ids[v]: {ids[u] for u in truss[v]} for v in truss}
         minimum = self.k - 2
         selected = []
-        for _ in range(num_nodes):
+        for _ in range(budget):
             if not adj:
                 break
             weak = defaultdict(list)
