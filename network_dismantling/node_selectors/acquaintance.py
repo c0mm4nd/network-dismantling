@@ -2,10 +2,11 @@
 
 import heapq
 import random
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import renamed_keywords, selection, validate_budget
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -24,22 +25,30 @@ class AcquaintanceImmunization(NodeSelector):
     def __init__(self, seed: int | None = None):
         self.seed = seed
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Sample acquaintances without replacement, excluding isolated vertices.
+        Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
         rng = random.Random(self.seed)
 
-        def arrival(node: Any) -> float:
+        def arrival(node: Hashable) -> float:
             rate = sum(1 / G.degree[v] for v in G[node])
             return rng.expovariate(rate)
 
-        return heapq.nsmallest(num_nodes, (v for v in G if G[v]), key=arrival)
+        return heapq.nsmallest(budget, (v for v in G if G[v]), key=arrival)
 
-    def select_sparse(self, adjacency, num_nodes: int):
+    @renamed_keywords(num_nodes="budget")
+    def select_sparse(self, adjacency, budget: int):
         """Return nominated row indices for an unweighted, simple CSR graph.
 
         The random stream and tie order match select() on vertices ordered
         from zero through n-1. CSR avoids a Python object for each edge.
         """
+        budget = validate_budget(budget)
         import numpy as np
         from scipy.sparse import csr_array
 
@@ -59,4 +68,4 @@ class AcquaintanceImmunization(NodeSelector):
             dtype=float,
             count=len(active),
         )
-        return active[np.argsort(times, kind="stable")[: max(0, num_nodes)]]
+        return active[np.argsort(times, kind="stable")[: max(0, budget)]]
