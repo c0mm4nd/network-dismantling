@@ -66,6 +66,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "NetShield", None, "num_nodes"),
         (node_selectors, "NIRM", None, "num_nodes"),
         (node_selectors, "SPR", None, "num_nodes"),
+        (node_selectors, "WeakNeighbor", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

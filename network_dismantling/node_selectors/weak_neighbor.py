@@ -1,10 +1,11 @@
 """Weak-neighbor heuristic, Schmidt et al., doi:10.1103/PhysRevE.99.022310."""
 
-from typing import Any
+from collections.abc import Hashable
 from heapq import heappop, heappush
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -17,9 +18,15 @@ class WeakNeighbor(NodeSelector):
             raise ValueError("k must be at least 2")
         self.k = k
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Remove weak neighbors until the target core disappears. Requires a simple
+        undirected graph.
+        """
         require_simple_undirected(G)
-        if num_nodes <= 0 or not G:
+        if not G:
             return []
         core = nx.k_core(G, k=self.k)
         adj = {v: set(core[v]) for v in core}
@@ -36,7 +43,7 @@ class WeakNeighbor(NodeSelector):
         for v in core:
             update(v)
         selected = []
-        while heap and len(selected) < num_nodes:
+        while heap and len(selected) < budget:
             _, _, rev, cut = heappop(heap)
             if cut not in adj or version[cut] != rev:
                 continue
