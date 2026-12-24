@@ -29,7 +29,7 @@ def example_degree_centrality():
     )
 
     # Remove 5 nodes
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
@@ -53,7 +53,7 @@ def example_betweenness_centrality():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -76,7 +76,7 @@ def example_corehd():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=10)
+    G_dismantled, removed = dismantler.dismantle(G, budget=10)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))

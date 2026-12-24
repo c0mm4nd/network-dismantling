@@ -1,13 +1,15 @@
 """Wu et al. (2025), Table 3. Static DNE ranking at tau=0.001 on BG."""
 
 import argparse
-from math import isfinite
 from concurrent.futures import ProcessPoolExecutor
+from math import isfinite
 from pathlib import Path
 
 import networkx as nx
 
 from network_dismantling.directed import DNE, DNE_MF
+from network_dismantling.selector import selector_id
+
 from .cache import load
 from .tad import BASE
 
@@ -48,7 +50,7 @@ def scores(cache, workers, g):
             )
             for result in executor.map(batch, tasks):
                 for v, score in result:
-                    yield type(model).__name__, v, score
+                    yield selector_id(type(model)), v, score
 
 
 METHODS = ("DNE_MF", "DNE")

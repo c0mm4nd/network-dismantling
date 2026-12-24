@@ -1,21 +1,24 @@
 """Tian et al. Table 5 on all loop-free graphs in our MIND evaluation."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import networkx as nx
-from scipy.integrate import simpson
 import torch
+from scipy.integrate import simpson
+
 from network_dismantling.node_selectors import (
-    AdaptiveDegree,
-    ExplosiveImmunization,
     GDM,
     MIND,
+    AdaptiveDegree,
+    ExplosiveImmunization,
 )
-from network_dismantling.node_selectors.grassia import WEIGHTS, DIGEST
+from network_dismantling.node_selectors.grassia import DIGEST, WEIGHTS
+from network_dismantling.selector import selector_id
+
 from .cache import load
-from .review import graph
 from .mind import REFERENCE
+from .review import graph
 
 # Table 5 columns EI and GDM. The first column is the adaptive degree selector.
 TARGETS = {
@@ -74,7 +77,7 @@ if __name__ == "__main__":
         for model, ref in zip(models, (REFERENCE[name], *targets), strict=True):
             print(
                 name,
-                type(model).__name__,
+                selector_id(type(model)),
                 auc(g, model),
                 policy,
                 ref,

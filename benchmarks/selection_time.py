@@ -1,5 +1,6 @@
 """Reproduce the README's CPU selection times with python -m benchmarks.selection_time."""
 
+from network_dismantling.selector import selector_id
 from statistics import median
 from time import perf_counter_ns
 
@@ -45,7 +46,7 @@ def main():
         for selector in selectors:
             elapsed, size = measure(selector, graph)
             print(
-                f"{n},{graph.size()},{type(selector).__name__},{elapsed:.3f},{size}",
+                f"{n},{graph.size()},{selector_id(type(selector))},{elapsed:.3f},{size}",
                 flush=True,
             )
 

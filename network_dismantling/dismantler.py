@@ -1,13 +1,15 @@
+from abc import ABC, abstractmethod
+from typing import Any
+
 import networkx as nx
-from abc import abstractmethod
-from typing import Any, List, Tuple
 import torch.nn as nn
 
+from ._api import renamed_keywords, validate_budget
 from .operators.operator import DismantlingOperator
 from .selector import ElementSelector
 
 
-class DismantlingStrategy(nn.Module):
+class DismantlingStrategy(nn.Module, ABC):
     """
     Abstract class for dismantling strategies.
 
@@ -15,15 +17,9 @@ class DismantlingStrategy(nn.Module):
     """
 
     @abstractmethod
-    def dismantle(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Dismantle the graph by removing nodes.
-
-        :param G: The input graph
-        :param num_nodes: Number of nodes to remove
-        :return: List of node IDs to remove
-        """
-        pass
+    @renamed_keywords(num_nodes="budget")
+    def dismantle(self, G: nx.Graph, budget: int) -> tuple[nx.Graph, list[Any]]:
+        """Return the residual graph and the elements chosen in removal order."""
 
 
 class NetworkDismantler:
@@ -44,14 +40,10 @@ class NetworkDismantler:
         self.selector = selector
         self.operator = operator
 
-    def dismantle(self, G: nx.Graph, num_elements: int) -> Tuple[nx.Graph, List[Any]]:
-        """
-        Dismantle the graph by removing elements.
-
-        :param G: The input graph
-        :param num_elements: Number of elements to remove
-        :return: The dismantled graph and the selected elements
-        """
-        selected_elements = self.selector.select(G, num_elements)
-        dismantled_G = self.operator.operate(G, selected_elements)
-        return dismantled_G, selected_elements
+    @renamed_keywords(num_elements="budget")
+    def dismantle(self, G: nx.Graph, budget: int) -> tuple[nx.Graph, list[Any]]:
+        """Apply at most budget removals to a copy of G and return it with the cut."""
+        budget = validate_budget(budget)
+        # Positional forwarding supports third-party selectors with older signatures.
+        selected = self.selector.select(G, budget) if budget else []
+        return self.operator.operate(G, selected), selected

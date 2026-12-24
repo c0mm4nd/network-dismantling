@@ -38,7 +38,7 @@ def main() -> None:
     print("Node budget = 3")
     for selector in selectors:
         dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-        after, nodes = dismantler.dismantle(graph, num_elements=3)
+        after, nodes = dismantler.dismantle(graph, budget=3)
         change = evaluator.evaluate(graph, after)["LCC Size"]
         print(
             f"{type(selector).__name__:26} removed {nodes!s:12} LCC change {change:+.2%}"
@@ -46,7 +46,7 @@ def main() -> None:
 
     print("\nEdge budget = 1")
     dismantler = NetworkDismantler(GirvanNewman(), EdgeRemovalOperator())
-    after, edges = dismantler.dismantle(graph, num_elements=1)
+    after, edges = dismantler.dismantle(graph, budget=1)
     change = evaluator.evaluate(graph, after)["LCC Size"]
     print(f"GirvanNewman removed {edges}, LCC change {change:+.2%}")
 

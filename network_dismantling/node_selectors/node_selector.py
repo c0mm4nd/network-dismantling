@@ -1,24 +1,14 @@
+from abc import abstractmethod
+from collections.abc import Hashable
+
 import networkx as nx
 
-from abc import abstractmethod
-from typing import Any, List
-from network_dismantling.selector import ElementSelector
+from ..selector import ElementSelector
 
 
-class NodeSelector(ElementSelector):
-    """
-    Abstract class for node selectors.
-
-    A node selector is a method to select nodes from a graph.
-    """
+class NodeSelector(ElementSelector[Hashable]):
+    """Select nodes without modifying the graph or its labels."""
 
     @abstractmethod
-    def select(self, G: nx.Graph, num_nodes: int) -> List[Any]:
-        """
-        Select nodes from the graph.
-
-        :param G: The input graph
-        :param num_nodes: Number of nodes to select
-        :return: List of selected nodes
-        """
-        pass
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget distinct nodes in removal order."""

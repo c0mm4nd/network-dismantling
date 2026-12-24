@@ -1,5 +1,6 @@
 """Wu et al., Table 5. Run independently with python -m benchmarks.schneider CACHE."""
 
+from network_dismantling.selector import selector_id
 from io import BytesIO
 from pathlib import Path
 from statistics import median
@@ -83,7 +84,7 @@ if __name__ == "__main__":
                 values.append(robustness(g, model.select(g, len(g))))
             print(
                 name,
-                cls.__name__,
+                selector_id(cls),
                 " ".join(map(str, values)),
                 median(values),
                 target,

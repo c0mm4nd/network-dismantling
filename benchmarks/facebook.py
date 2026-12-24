@@ -5,7 +5,10 @@ import sys
 from pathlib import Path
 
 import networkx as nx
+
 from network_dismantling.node_selectors import CollapsedCore, CollapsedTruss
+from network_dismantling.selector import selector_id
+
 from .cache import load
 
 
@@ -31,7 +34,7 @@ def evaluate(g, model):
     h = g.copy()
     h.remove_nodes_from(order)
     return (
-        type(model).__name__,
+        selector_id(type(model)),
         model.k,
         len(base),
         len(peel(h, model.k)),

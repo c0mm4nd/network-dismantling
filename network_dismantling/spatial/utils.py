@@ -2,10 +2,11 @@
 Spatial network utilities and helper classes.
 """
 
+from collections.abc import Hashable
+from dataclasses import dataclass
+
 import networkx as nx
 import numpy as np
-from typing import List, Tuple
-from dataclasses import dataclass
 
 
 class SpatialUtils:
@@ -25,13 +26,13 @@ class SpatialUtils:
         Returns:
             Graph with normalized coordinates
         """
-        G_norm = G.copy()
+        normalized_graph = G.copy()
 
         # Extract all coordinates
         coords = []
-        for node in G_norm.nodes():
-            if pos_attr in G_norm.nodes[node]:
-                coords.append(G_norm.nodes[node][pos_attr])
+        for node in normalized_graph.nodes():
+            if pos_attr in normalized_graph.nodes[node]:
+                coords.append(normalized_graph.nodes[node][pos_attr])
 
         if not coords:
             raise ValueError("No coordinates found in graph nodes")
@@ -48,16 +49,16 @@ class SpatialUtils:
         range_coords = np.where(range_coords == 0, 1, range_coords)
 
         # Apply normalization
-        for node in G_norm.nodes():
-            if pos_attr in G_norm.nodes[node]:
-                pos = np.array(G_norm.nodes[node][pos_attr])
+        for node in normalized_graph.nodes():
+            if pos_attr in normalized_graph.nodes[node]:
+                pos = np.array(normalized_graph.nodes[node][pos_attr])
                 normalized_pos = (pos - min_coords) / range_coords
-                G_norm.nodes[node][pos_attr] = tuple(normalized_pos)
+                normalized_graph.nodes[node][pos_attr] = tuple(normalized_pos)
 
-        return G_norm
+        return normalized_graph
 
     @staticmethod
-    def euclidean_distance(pos1: Tuple[float, float], pos2: Tuple[float, float]) -> float:
+    def euclidean_distance(pos1: tuple[float, float], pos2: tuple[float, float]) -> float:
         """
         Compute Euclidean distance between two positions.
 
@@ -71,7 +72,7 @@ class SpatialUtils:
         return np.sqrt((pos1[0] - pos2[0])**2 + (pos1[1] - pos2[1])**2)
 
     @staticmethod
-    def get_nodes_in_circle(G: nx.Graph, center: Tuple[float, float], radius: float, pos_attr='pos') -> List:
+    def get_nodes_in_circle(G: nx.Graph, center: tuple[float, float], radius: float, pos_attr='pos') -> list[Hashable]:
         """
         Get nodes within a circular region.
 
@@ -99,7 +100,7 @@ class SpatialUtils:
         return nodes_in_circle
 
     @staticmethod
-    def get_edges_in_circle(G: nx.Graph, center: Tuple[float, float], radius: float, pos_attr='pos') -> List[Tuple]:
+    def get_edges_in_circle(G: nx.Graph, center: tuple[float, float], radius: float, pos_attr='pos') -> list[tuple[Hashable, Hashable]]:
         """
         Get edges passing through a circular region.
 
@@ -126,7 +127,7 @@ class SpatialUtils:
         return edges_in_circle
 
     @staticmethod
-    def create_grid_partition(width: int, height: int, grid_size: int = 100) -> List[Tuple[float, float]]:
+    def create_grid_partition(width: int, height: int, grid_size: int = 100) -> list[tuple[float, float]]:
         """
         Create grid partition centers for spatial network.
 
@@ -151,7 +152,7 @@ class SpatialUtils:
         return centers
 
     @staticmethod
-    def get_nodes_in_square(G: nx.Graph, center: Tuple[float, float], side_length: float, pos_attr='pos') -> List:
+    def get_nodes_in_square(G: nx.Graph, center: tuple[float, float], side_length: float, pos_attr='pos') -> list[Hashable]:
         """
         Get nodes within a square region.
 
@@ -219,11 +220,11 @@ class Circle:
     """
     Represents a disintegration circle in spatial network.
     """
-    center: Tuple[float, float]
+    center: tuple[float, float]
     radius: float
     id: int = 0
 
-    def contains_node(self, pos: Tuple[float, float]) -> bool:
+    def contains_node(self, pos: tuple[float, float]) -> bool:
         """Check if position is within circle."""
         distance = SpatialUtils.euclidean_distance(self.center, pos)
         return distance <= self.radius
@@ -260,22 +261,22 @@ class Region:
 
     Used for region-based dismantling algorithms (KRIG, etc.)
     """
-    center: Tuple[float, float]
+    center: tuple[float, float]
     side_length: float
     id: int = 0
 
-    def contains_node(self, pos: Tuple[float, float]) -> bool:
+    def contains_node(self, pos: tuple[float, float]) -> bool:
         """Check if position is within region."""
         half_side = self.side_length / 2
         dx = abs(pos[0] - self.center[0])
         dy = abs(pos[1] - self.center[1])
         return dx <= half_side and dy <= half_side
 
-    def get_nodes(self, G: nx.Graph, pos_attr='pos') -> List:
+    def get_nodes(self, G: nx.Graph, pos_attr='pos') -> list[Hashable]:
         """Get all nodes within this region."""
         return SpatialUtils.get_nodes_in_square(G, self.center, self.side_length, pos_attr)
 
-    def get_neighbors(self, all_regions: List['Region']) -> List['Region']:
+    def get_neighbors(self, all_regions: list['Region']) -> list['Region']:
         """
         Get neighboring regions (regions that share edges/nodes).
 

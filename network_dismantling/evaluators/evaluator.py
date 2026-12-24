@@ -1,11 +1,13 @@
+from abc import ABC, abstractmethod
 from collections import Counter
 from math import nan
 
 import networkx as nx
-from typing import List, Dict
-from abc import ABC, abstractmethod
 
 from network_dismantling.dismantler import NetworkDismantler
+
+from .._api import renamed_keywords, validate_budget
+from ..selector import selector_id
 
 
 class EvaluationMetric(ABC):
@@ -50,8 +52,8 @@ class EvaluationStrategy(ABC):
         self,
         original_graph: nx.Graph,
         dismantled_graph: nx.Graph,
-        metrics: List[EvaluationMetric],
-    ) -> Dict[str, float]:
+        metrics: list[EvaluationMetric],
+    ) -> dict[str, float]:
         """
         Evaluate the performance of a dismantling strategy.
 
@@ -74,8 +76,8 @@ class RelativeChangeStrategy(EvaluationStrategy):
         self,
         original_graph: nx.Graph,
         dismantled_graph: nx.Graph,
-        metrics: List[EvaluationMetric],
-    ) -> Dict[str, float]:
+        metrics: list[EvaluationMetric],
+    ) -> dict[str, float]:
         """
         Evaluate the performance of a dismantling strategy by computing the relative change in evaluation metrics between
         the original and dismantled graphs.
@@ -108,8 +110,8 @@ class AbsoluteValueStrategy(EvaluationStrategy):
         self,
         original_graph: nx.Graph,
         dismantled_graph: nx.Graph,
-        metrics: List[EvaluationMetric],
-    ) -> Dict[str, float]:
+        metrics: list[EvaluationMetric],
+    ) -> dict[str, float]:
         """
         Evaluate the performance of a dismantling strategy by computing the absolute values of evaluation metrics on the
         dismantled graph.
@@ -136,7 +138,7 @@ class DismantlingEvaluator:
     of evaluation metrics on the original and dismantled graphs.
     """
 
-    def __init__(self, metrics: List[EvaluationMetric], strategy: EvaluationStrategy):
+    def __init__(self, metrics: list[EvaluationMetric], strategy: EvaluationStrategy):
         """
         Initialize the dismantling evaluator.
 
@@ -148,7 +150,7 @@ class DismantlingEvaluator:
 
     def evaluate(
         self, original_graph: nx.Graph, dismantled_graph: nx.Graph
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """
         Evaluate the performance of a dismantling strategy.
 
@@ -159,31 +161,31 @@ class DismantlingEvaluator:
         return self.strategy.evaluate(original_graph, dismantled_graph, self.metrics)
 
     @staticmethod
+    @renamed_keywords(original_graph="G", num_nodes_to_remove="budget")
     def compare_strategies(
-        original_graph: nx.Graph,
-        dismantlers: List[NetworkDismantler],
-        num_nodes_to_remove: int,
+        G: nx.Graph,
+        dismantlers: list[NetworkDismantler],
+        budget: int,
         evaluator: "DismantlingEvaluator",
-    ) -> Dict[str, Dict[str, float]]:
+    ) -> dict[str, dict[str, float]]:
         """Compare each strategy in input order.
 
         Unique dismantler classes keep their original keys. Shared classes
         include the selector name and a sequence number for repeated selectors.
         """
+        budget = validate_budget(budget)
         classes = Counter(type(d).__name__ for d in dismantlers)
         counts = Counter()
         results = {}
         for dismantler in dismantlers:
             label = type(dismantler).__name__
             if classes[label] > 1:
-                label += f"/{type(dismantler.selector).__name__}"
+                label += f"/{selector_id(type(dismantler.selector))}"
             counts[label] += 1
             key = label if counts[label] == 1 else f"{label} #{counts[label]}"
 
-            dismantled_graph, _ = dismantler.dismantle(
-                original_graph, num_nodes_to_remove
-            )
-            evaluation = evaluator.evaluate(original_graph, dismantled_graph)
+            dismantled_graph, _ = dismantler.dismantle(G, budget)
+            evaluation = evaluator.evaluate(G, dismantled_graph)
             results[key] = evaluation
 
         return results

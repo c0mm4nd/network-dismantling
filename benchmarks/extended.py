@@ -2,7 +2,10 @@
 
 from math import isclose, isfinite
 from statistics import median
+
 from network_dismantling.node_selectors.grassia import DIGEST
+from network_dismantling.selector import selector_id
+
 from . import baselines, distance, figures, grid, schneider
 
 
@@ -26,13 +29,13 @@ def compare_grid(root, read, auc):
     fixed = read(root / "baselines.csv", ["graph", "method"])
     targets = baselines.TARGETS
     expect(scores, ((name, k) for name in targets for k in models))
-    expect(fixed, ((name, m.__name__) for name in targets for m in baselines.METHODS))
+    expect(fixed, ((name, selector_id(m)) for name in targets for m in baselines.METHODS))
     for name, refs in targets.items():
         by_model = {k: value(scores[name, k], "auc") for k in models}
         for m, ref in zip(
             baselines.METHODS, (baselines.REFERENCE[name], *refs), strict=True
         ):
-            method = m.__name__
+            method = selector_id(m)
             row = fixed[name, method]
             measured = value(row, "auc")
             denominator = value(row, "mind_auc")
@@ -88,7 +91,7 @@ def compare_powergrid(root, read):
 def compare(root, read, auc):
     runs = read(root / "schneider.csv", ["graph", "method"])
     expected = {
-        (g, m.__name__): ref
+        (g, selector_id(m)): ref
         for g, refs in schneider.REFERENCES.items()
         for m, ref in zip(schneider.METHODS, refs, strict=True)
     }
@@ -128,7 +131,7 @@ def compare(root, read, auc):
 
     curves = read(root / "transport.csv", ["graph", "method", "seed"])
     groups = {
-        (name, cls.__name__): (
+        (name, selector_id(cls)): (
             ref,
             range(3 if cls in (transport.GASC_BA, transport.GASC_CM) else 1),
         )
@@ -175,39 +178,39 @@ def compare(root, read, auc):
         yield "BG", method + "-R", blogs.robustness(trace), blogs.TARGET
 
     from . import (
-        regular,
-        communities,
-        routes,
-        roads,
-        grid_curves,
-        duplex,
-        tiles,
-        tile_orders,
         acquaintance,
-        sioux,
-        shapley,
-        forests,
-        chicago,
-        email_cores,
-        shield,
-        shear,
-        flow,
-        fitness,
-        girvan,
-        facebook,
-        enron,
-        sndhc,
-        cidr,
         blog_flow,
-        core_gdm,
-        examples,
-        strong_pairs,
-        cycle_rank,
+        chicago,
+        cidr,
+        communities,
         component_order,
+        core_gdm,
+        cycle_rank,
+        duplex,
+        email_cores,
+        enron,
+        examples,
+        facebook,
+        fitness,
+        flow,
+        forests,
+        girvan,
+        grid_curves,
         multiscale,
-        wu,
-        tad_curves,
+        regular,
+        roads,
+        routes,
+        shapley,
+        shear,
+        shield,
+        sioux,
+        sndhc,
         spr_replay,
+        strong_pairs,
+        tad_curves,
+        tile_orders,
+        tiles,
+        wu,
     )
 
     for experiment in (

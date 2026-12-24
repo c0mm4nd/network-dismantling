@@ -1,5 +1,6 @@
 """TAS at a 1% LCC, Zhou et al. Table 1 and Zhang et al. Table 2."""
 
+from network_dismantling.selector import selector_id
 import argparse
 from pathlib import Path
 import hashlib
@@ -106,11 +107,11 @@ def run(checkpoint=None):
             median = statistics.median(runs)
             print(
                 name,
-                cls.__name__,
+                selector_id(cls),
                 ref,
                 round(median, 4),
                 " ".join(f"{v:.4f}" for v in runs),
-                meets(cls.__name__, median, ref),
+                meets(selector_id(cls), median, ref),
                 round(statistics.median(refined), 4),
                 sep=",",
                 flush=True,

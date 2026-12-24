@@ -2,17 +2,20 @@
 
 import networkx as nx
 
+from .._api import renamed_keywords
 
-def target_count(graph: nx.Graph, order: list, fraction: float = 0.01) -> int:
-    """First removal count at which all components have size <= fraction * N.
+
+@renamed_keywords(fraction="target_fraction")
+def target_count(graph: nx.Graph, order: list, target_fraction: float = 0.01) -> int:
+    """First removal count at which all components have size <= target_fraction * N.
 
     Includes the removal reaching the target. The order must cover the graph.
     """
-    if not 0 <= fraction <= 1 or len(order) != len(graph) or set(order) != set(graph):
+    if not 0 <= target_fraction <= 1 or len(order) != len(graph) or set(order) != set(graph):
         raise ValueError("Expected a full permutation and a fraction in [0, 1]")
     parts = nx.utils.UnionFind()
     active = set()
-    limit = fraction * len(graph)
+    limit = target_fraction * len(graph)
     for i in range(len(order) - 1, -1, -1):
         v = order[i]
         parts.union(v, *(w for w in graph[v] if w in active))
@@ -22,16 +25,18 @@ def target_count(graph: nx.Graph, order: list, fraction: float = 0.01) -> int:
     return 0
 
 
+@renamed_keywords(fraction="target_fraction")
 def reinsert(
-    graph: nx.Graph, order: list, fraction: float = 0.01, *, graph_order: bool = False
+    graph: nx.Graph, order: list, target_fraction: float = 0.01, *, graph_order: bool = False
 ) -> list:
     """Return an inclusion-minimal target set by greedy reverse reinsertion.
 
+    Limit component sizes to at most target_fraction times the original node count.
     Restore the cheapest merges first. Ties use reverse ranking order by
     default or the graph's node order when graph_order is enabled.
     This is optional postprocessing and is evaluated separately from raw scores.
     """
-    k = target_count(graph, order, fraction)
+    k = target_count(graph, order, target_fraction)
     selected = order[:k]
     present = set(order[k:])
     remaining = dict.fromkeys(
@@ -41,7 +46,7 @@ def reinsert(
     for u, v in graph.edges:
         if u in present and v in present:
             parts.union(u, v)
-    limit = fraction * len(graph)
+    limit = target_fraction * len(graph)
     while remaining:
         best = None
         size = limit

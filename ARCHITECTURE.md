@@ -8,7 +8,7 @@ The library operates on NetworkX graphs. A selector chooses elements, an operato
 
 | Layer | Public entry point | Contract |
 |---|---|---|
-| Composition | [NetworkDismantler](network_dismantling/dismantler.py) | Call `selector.select(graph, budget)`, pass its output to `operator.operate`, then return the residual graph and selected elements. |
+| Composition | [NetworkDismantler](network_dismantling/dismantler.py) | Call `selector.select(graph, budget=k)`, pass its output to `operator.operate`, then return the residual graph and selected elements. |
 | Selection | [ElementSelector](network_dismantling/selector.py) | Return node identifiers or endpoint pairs for a compatible operator. Some paper protocols use a separate entry point. |
 | Removal | [operators](network_dismantling/operators/) | `NodeRemovalOperator` removes vertices and incident edges. `EdgeRemovalOperator` keeps isolated vertices. |
 | Evaluation | [evaluators](network_dismantling/evaluators/) | Compute named metrics with an absolute or relative strategy. |
@@ -62,7 +62,7 @@ strategies = [
     for selector in (Degree(), Betweenness())
 ]
 evaluator = DismantlingEvaluator([LCCSizeMetric()], AbsoluteValueStrategy())
-results = evaluator.compare_strategies(graph, strategies, 1, evaluator)
+results = evaluator.compare_strategies(graph, strategies, budget=1, evaluator=evaluator)
 assert results["NetworkDismantler/Degree"]["LCC Size"] == 7
 assert results["NetworkDismantler/Betweenness"]["LCC Size"] == 5
 ```
@@ -76,10 +76,14 @@ import networkx as nx
 from network_dismantling import ElementSelector, EvaluationMetric
 
 class IsolatesFirst(ElementSelector):
-    def select(self, G, num_elements):
-        return list(nx.isolates(G))[:num_elements]
+    def select(self, G, budget):
+        if isinstance(budget, bool) or not isinstance(budget, int):
+            raise TypeError("budget must be an integer")
+        if budget < 0:
+            raise ValueError("budget must be non-negative")
+        return list(nx.isolates(G))[:budget]
 
-class EdgeCount(EvaluationMetric):
+class EdgeCountMetric(EvaluationMetric):
     @property
     def name(self):
         return "Remaining edges"
@@ -90,7 +94,7 @@ class EdgeCount(EvaluationMetric):
 graph = nx.path_graph(3)
 graph.add_node(3)
 assert IsolatesFirst().select(graph, 1) == [3]
-assert EdgeCount().compute(graph) == 2
+assert EdgeCountMetric().compute(graph) == 2
 ```
 
 ## Performance Characteristics

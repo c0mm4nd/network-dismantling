@@ -28,7 +28,7 @@ def example_entanglement_basic():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -52,7 +52,7 @@ def example_entanglement_short_range():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     print(f"Removed nodes: {removed}")
     print("Targets nodes with high local information impact")
@@ -75,7 +75,7 @@ def example_multiscale_entanglement():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=8)
+    G_dismantled, removed = dismantler.dismantle(G, budget=8)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))

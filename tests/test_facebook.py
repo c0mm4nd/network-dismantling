@@ -8,6 +8,7 @@ from benchmarks import facebook
 from benchmarks.check import read
 from benchmarks.quality import meets
 from network_dismantling.node_selectors import CollapsedCore, CollapsedTruss
+from network_dismantling.selector import selector_id
 
 ROOT = Path(__file__).parents[1] / "benchmarks/results"
 
@@ -20,7 +21,7 @@ def test_facebook_trace(model, peel):
     if not cache:
         pytest.skip("Set ND_BENCHMARK_CACHE for the SNAP Facebook graph")
     g = facebook.graph(Path(cache))
-    name = model.__name__
+    name = selector_id(model)
     k, before, target = facebook.REFERENCES[name]
     row = read(ROOT / "facebook.csv", ["method"])[name,]
     cuts = list(map(int, row["cuts"].split()))

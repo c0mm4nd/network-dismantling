@@ -1,13 +1,16 @@
-import numpy as np
-import networkx as nx
+from collections.abc import Hashable
 from itertools import pairwise
+
+import networkx as nx
+import numpy as np
 from numpy import random as rand
-from typing import List, Tuple, Dict, Any
+
+from .._api import renamed_keywords
 
 
 def get_path_length(
-    graph: nx.Graph, path_list: List[List[Any]], directed: bool = False
-) -> List[float]:
+    graph: nx.Graph, path_list: list[list[Hashable]], directed: bool = False
+) -> list[float]:
     """
     Returns lengths of a list of paths.
 
@@ -27,11 +30,11 @@ def get_path_length(
 
 def get_shortest_paths(
     graph: nx.Graph,
-    source: Any,
-    target: Any,
+    source: Hashable,
+    target: Hashable,
     num_paths: int,
-    desired_path: List[Any] | None = None,
-) -> List[List[Any]]:
+    desired_path: list[Hashable] | None = None,
+) -> list[list[Hashable]]:
     """
     Gets shortest simple paths up to a fixed number of paths or till a particular path is reached.
     Uses networkx's nx.shortest_simple_paths.
@@ -57,7 +60,7 @@ def get_shortest_paths(
     return paths
 
 
-def get_edges(path: List[Any], directed: bool = False) -> List[Tuple[Any, Any]]:
+def get_edges(path: list[Hashable], directed: bool = False) -> list[tuple[Hashable, Hashable]]:
     """
     Returns a list of edges from a path.
 
@@ -73,7 +76,7 @@ def get_edges(path: List[Any], directed: bool = False) -> List[Tuple[Any, Any]]:
     return [(min(u, v), max(u, v)) for u, v in pairwise(path)]
 
 
-def validate_desired_path(source: Any, target: Any, path: List[Any]) -> None:
+def validate_desired_path(source: Hashable, target: Hashable, path: list[Hashable]) -> None:
     """Check the endpoints and simplicity of the protected path."""
     if path[0] != source or path[-1] != target:
         raise ValueError("Desired path must start at source and end at target")
@@ -81,7 +84,7 @@ def validate_desired_path(source: Any, target: Any, path: List[Any]) -> None:
         raise ValueError("Desired path cannot contain cycles")
 
 
-def prepare_path_graph(G: nx.Graph, path: List[Any]) -> nx.Graph:
+def prepare_path_graph(G: nx.Graph, path: list[Hashable]) -> nx.Graph:
     """Copy the graph, supply default edge attributes and check the path."""
     graph = ensure_graph_attributes(G)
     for u, v in get_edges(path):
@@ -91,16 +94,16 @@ def prepare_path_graph(G: nx.Graph, path: List[Any]) -> nx.Graph:
 
 
 def shortest_alternative(
-    graph: nx.Graph, source: Any, target: Any, desired_path: List[Any]
-) -> List[Any] | None:
+    graph: nx.Graph, source: Hashable, target: Hashable, desired_path: list[Hashable]
+) -> list[Hashable] | None:
     """Find the shortest competing route, including ties with the protected path."""
     paths = nx.shortest_simple_paths(graph, source, target, weight="weight")
     return next((path for path in paths if path != desired_path), None)
 
 
 def sort_dict(
-    in_dict: Dict[Any, float], reverse: bool = False
-) -> List[Tuple[Any, float]]:
+    in_dict: dict[Hashable, float], reverse: bool = False
+) -> list[tuple[Hashable, float]]:
     """
     Returns a dictionary sorted by values.
 
@@ -114,16 +117,17 @@ def sort_dict(
     return sorted(in_dict.items(), key=lambda kv: kv[1], reverse=reverse)
 
 
+@renamed_keywords(E="edges", nPaths="num_paths", pStar="desired_path")
 def randomized_rounding(
     G: nx.Graph,
-    s: Any,
-    t: Any,
-    E: List[Tuple[Any, Any]],
+    s: Hashable,
+    t: Hashable,
+    edges: list[tuple[Hashable, Hashable]],
     delta: np.ndarray,
-    nPaths: int,
-    pStar: List[Any],
+    num_paths: int,
+    desired_path: list[Hashable],
     min_length: float,
-) -> Tuple[List[Tuple[Any, Any]], float, int]:
+) -> tuple[list[tuple[Hashable, Hashable]], float, int]:
     """
     Performs randomized rounding on the solution of the linear program.
 
@@ -131,10 +135,10 @@ def randomized_rounding(
         G: NetworkX graph
         s: Source node
         t: Target node
-        E: List of edges
+        edges: List of edges
         delta: Solution vector from LP
-        nPaths: Number of paths found
-        pStar: Desired path
+        num_paths: Number of paths found
+        desired_path: Desired path
         min_length: Minimum path length threshold
 
     Returns:
@@ -145,17 +149,17 @@ def randomized_rounding(
         terms = delta * np.log2(delta)
         entropy = -np.sum(np.where(np.isfinite(terms), terms, 0), dtype=np.float64)
 
-    samples = int(np.ceil(np.log(4 * nPaths)))
+    samples = int(np.ceil(np.log(4 * num_paths)))
     max_tries = 100
     for attempt in range(1, max_tries + 1):
         selected = np.zeros(delta.shape, dtype=bool)
         for _ in range(samples):
-            selected |= rand.rand(len(E)) < delta
+            selected |= rand.rand(len(edges)) < delta
 
-        cut_edges = [E[i] for i in np.flatnonzero(selected)]
+        cut_edges = [edges[i] for i in np.flatnonzero(selected)]
         residual = G.copy()
         residual.remove_edges_from(cut_edges)
-        alternative = shortest_alternative(residual, s, t, pStar)
+        alternative = shortest_alternative(residual, s, t, desired_path)
         if (
             alternative is None
             or get_path_length(residual, [alternative])[0] > min_length
@@ -164,7 +168,7 @@ def randomized_rounding(
 
     # The fallback counts as an additional attempt in the reported statistics.
     print(f"failed after {max_tries} tries, using all edges with nonzero probability")
-    return [E[i] for i in np.flatnonzero(delta > 0)], entropy, max_tries + 1
+    return [edges[i] for i in np.flatnonzero(delta > 0)], entropy, max_tries + 1
 
 
 def ensure_graph_attributes(G: nx.Graph) -> nx.Graph:
@@ -178,20 +182,20 @@ def ensure_graph_attributes(G: nx.Graph) -> nx.Graph:
     Returns:
         Graph with required attributes
     """
-    G_copy = G.copy()
+    prepared = G.copy()
 
     # Ensure weight attribute exists
-    if not nx.is_weighted(G_copy):
-        for edge in G_copy.edges():
-            G_copy.edges[edge]["weight"] = 1.0
+    if not nx.is_weighted(prepared):
+        for edge in prepared.edges():
+            prepared.edges[edge]["weight"] = 1.0
 
     # Ensure cost attribute exists
-    costs = nx.get_edge_attributes(G_copy, "cost")
+    costs = nx.get_edge_attributes(prepared, "cost")
     if not costs:
-        for edge in G_copy.edges():
-            G_copy.edges[edge]["cost"] = 1.0
+        for edge in prepared.edges():
+            prepared.edges[edge]["cost"] = 1.0
 
-    return G_copy
+    return prepared
 
 
 def require_simple_undirected(G: nx.Graph) -> None:

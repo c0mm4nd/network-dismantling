@@ -1,0 +1,57 @@
+"""Migration and boundary tests for the public API."""
+
+import networkx as nx
+import numpy as np
+import pytest
+
+from network_dismantling import NetworkDismantler
+from network_dismantling.evaluators import AbsoluteValueStrategy, DismantlingEvaluator
+from network_dismantling.node_selectors import Degree
+from network_dismantling.operators import NodeRemovalOperator
+
+
+def test_budget_and_legacy_comparison():
+    graph = nx.path_graph(["a", "b", "c"])
+    original = graph.copy()
+    model = NetworkDismantler(Degree(), NodeRemovalOperator())
+    evaluator = DismantlingEvaluator([], AbsoluteValueStrategy())
+    compare = evaluator.compare_strategies
+    assert model.dismantle(G=graph, budget=np.int64(1))[1] == ["b"]
+    assert model.dismantle(graph, num_elements=1)[1] == ["b"]
+    residual, cut = model.dismantle(graph, 0)
+    assert (
+        cut == [] and residual is not graph and nx.utils.graphs_equal(residual, graph)
+    )
+    models = [model, model]
+    actual = compare(G=graph, dismantlers=models, budget=1, evaluator=evaluator)
+    assert actual == compare(graph, models, 1, evaluator)
+    assert actual == compare(
+        original_graph=graph,
+        dismantlers=models,
+        num_nodes_to_remove=1,
+        evaluator=evaluator,
+    )
+    assert list(actual) == ["NetworkDismantler/Degree", "NetworkDismantler/Degree #2"]
+    assert nx.utils.graphs_equal(original, graph)
+    with pytest.raises(ValueError):
+        model.dismantle(graph, -1)
+    with pytest.raises(ValueError):
+        compare(graph, [], -1, evaluator)
+    with pytest.raises(TypeError):
+        model.dismantle(graph, budget=1, num_elements=1)
+    with pytest.raises(TypeError):
+        compare(graph, models, 1, evaluator, num_nodes_to_remove=1)
+    with pytest.raises(TypeError):
+        compare(graph, models, 1, evaluator, original_graph=graph)
+
+
+def test_component_fraction_aliases():
+    from network_dismantling.utils.removal_curve import reinsert, target_count
+
+    graph = nx.path_graph(5)
+    for function in [target_count, reinsert]:
+        assert function(graph, list(graph), target_fraction=0.4) == function(
+            graph, list(graph), fraction=0.4
+        )
+        with pytest.raises(TypeError):
+            function(graph, list(graph), target_fraction=0.4, fraction=0.4)

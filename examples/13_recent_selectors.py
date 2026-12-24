@@ -19,7 +19,7 @@ def main() -> None:
         ("MIND", MIND()),
     ]:
         dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-        _, nodes = dismantler.dismantle(graph, num_elements=5)
+        _, nodes = dismantler.dismantle(graph, budget=5)
         # The final LCC can be identical even when intermediate sizes differ.
         residual = graph.copy()
         sizes = [len(graph)]
@@ -34,7 +34,7 @@ def main() -> None:
         nx.add_path(directed, ["source", branch, "sink"])
     directed.add_edge("sink", "source")
     dismantler = NetworkDismantler(TAD(), NodeRemovalOperator())
-    after, nodes = dismantler.dismantle(directed, num_elements=1)
+    after, nodes = dismantler.dismantle(directed, budget=1)
     gscc = max(map(len, nx.strongly_connected_components(after)), default=0)
     print(f"Directed TAD     {nodes}  GSCC {len(directed)} -> {gscc}")
 

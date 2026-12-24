@@ -8,13 +8,20 @@ from a copy of the graph, and the evaluator measures how the graph changed.
 Installation
 ------------
 
-The examples use version 0.1.0 or later and require Python 3.10–3.13.
+The examples require Python 3.10–3.13 and the development checkout.
+On PyPI 0.1.0, pass positive budgets positionally, as in ``model.dismantle(graph, 1)``.
 Install the package from `PyPI <https://pypi.org/project/network-dismantling/>`_
 in a virtual environment.
 
 .. code-block:: console
 
    $ python -m pip install "network-dismantling>=0.1.0"
+
+To run these examples, install the development branch in a fresh environment.
+
+.. code-block:: console
+
+   $ python -m pip install git+https://github.com/c0mm4nd/network-dismantling.git@dev
 
 Remove a node
 -------------
@@ -30,7 +37,7 @@ node leaves four isolated nodes. The original graph keeps all five nodes.
    >>> from network_dismantling.operators import NodeRemovalOperator
    >>> graph = nx.star_graph(4)
    >>> model = NetworkDismantler(Degree(), NodeRemovalOperator())
-   >>> residual, removed = model.dismantle(graph, num_elements=1)
+   >>> residual, removed = model.dismantle(graph, budget=1)
    >>> removed
    [0]
    >>> len(graph), len(residual), nx.number_connected_components(residual)

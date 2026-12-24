@@ -40,7 +40,7 @@ def example_bpdh_fast():
         operator=EdgeRemovalOperator()
     )
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, num_elements=20)
+    G_dismantled, removed_edges = dismantler.dismantle(G, budget=20)
 
     # Results
     dismantled_triangles = count_triangles(G_dismantled)
@@ -76,7 +76,7 @@ def example_bpdh_accurate():
         operator=EdgeRemovalOperator()
     )
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, num_elements=50)
+    G_dismantled, removed_edges = dismantler.dismantle(G, budget=50)
 
     dismantled_2core = len(nx.k_core(G_dismantled, k=2).nodes())
     dismantled_3core = len(nx.k_core(G_dismantled, k=3).nodes())
@@ -107,7 +107,7 @@ def example_bpdh_triangle_elimination():
         operator=EdgeRemovalOperator()
     )
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, num_elements=15)
+    G_dismantled, removed_edges = dismantler.dismantle(G, budget=15)
 
     dismantled_triangles = count_triangles(G_dismantled)
     reduction = (1 - dismantled_triangles/original_triangles) * 100

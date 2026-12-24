@@ -1,5 +1,6 @@
 """Fixed Force Path Cut cases replayed with Miller et al.'s PATHATTACK release."""
 
+from network_dismantling.selector import selector_id
 from contextlib import redirect_stdout
 from itertools import islice
 from pathlib import Path
@@ -87,7 +88,7 @@ def reference(directory):
             with redirect_stdout(sys.stderr):
                 cuts = call()["edges_removed"]
             cost(g, p, cuts)
-            yield name, cls.__name__, " ".join(map(str, p)), " ".join(
+            yield name, selector_id(cls), " ".join(map(str, p)), " ".join(
                 f"{u}-{v}" for u, v in cuts
             )
 
@@ -100,14 +101,14 @@ if __name__ == "__main__":
 
 def comparisons(root, read, expect):
     rows = read(root / "routes.csv", ["graph", "method"])
-    expect(rows, ((name, cls.__name__) for name, _, _ in cases() for cls in METHODS))
+    expect(rows, ((name, selector_id(cls)) for name, _, _ in cases() for cls in METHODS))
     for name, g, p in cases():
         for cls in METHODS:
-            row = rows[name, cls.__name__]
+            row = rows[name, selector_id(cls)]
             if list(map(int, row["path"].split())) != p:
                 raise ValueError("Different protected path")
             cuts = [tuple(map(int, e.split("-"))) for e in row["cuts"].split()]
             ref = cost(g, p, cuts)
             with redirect_stdout(sys.stderr):
                 local = cls(p[0], p[-1], p).select(g.copy(), g.size())
-            yield name, cls.__name__ + "-cost", cost(g, p, local), ref
+            yield name, selector_id(cls) + "-cost", cost(g, p, local), ref

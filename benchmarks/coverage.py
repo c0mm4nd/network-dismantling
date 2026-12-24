@@ -3,6 +3,7 @@
 These are diagnostic objectives, separate from literature comparisons.
 """
 
+from network_dismantling.selector import selector_id
 import argparse
 import csv
 from contextlib import redirect_stdout
@@ -41,7 +42,7 @@ def nirm_checkpoint(cache):
 
 def selectors():
     return {
-        k: getattr(m, k)
+        selector_id(getattr(m, k)): getattr(m, k)
         for m in (node, edge, directed, spatial)
         for k in m.__all__
         if hasattr(getattr(m, k), "select") and not inspect.isabstract(getattr(m, k))

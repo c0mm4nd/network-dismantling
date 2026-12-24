@@ -27,7 +27,7 @@ def example_gnd_basic():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -51,7 +51,7 @@ def example_gnd_with_reinsertion():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -86,7 +86,7 @@ def example_gnd_with_costs():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     # Check if low-degree nodes were preferred
     avg_degree = sum(G.degree(n) for n in removed) / len(removed)

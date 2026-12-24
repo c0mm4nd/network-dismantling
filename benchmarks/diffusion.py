@@ -1,12 +1,15 @@
 """Ghavasieh Fig. 5 sensitivity check. Validate the intact graph before judging cuts."""
 
+import networkx as nx
+import numpy as np
+
 from network_dismantling.node_selectors import (
     EntanglementCentrality,
     MultiscaleEntanglementCentrality,
 )
+from network_dismantling.selector import selector_id
+
 from .review import graph
-import networkx as nx
-import numpy as np
 
 TIMES = (1, 3, 10, 30)
 
@@ -28,7 +31,7 @@ def measurements():
                 values = np.linalg.eigvalsh(nx.laplacian_matrix(h).toarray())
                 if not np.isclose(ari, 1 - np.exp(-tau * values).mean()):
                     raise ValueError("Heat trace mismatch")
-                yield type(method).__name__, tau, count, ari, " ".join(
+                yield selector_id(type(method)), tau, count, ari, " ".join(
                     map(str, cuts[:count])
                 )
 

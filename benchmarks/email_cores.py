@@ -1,5 +1,6 @@
 """Peng et al., Tables 1 and 2. Cycle elimination and component splitting on Email."""
 
+from network_dismantling.selector import selector_id
 from pathlib import Path
 from zipfile import ZipFile
 from io import BytesIO
@@ -40,7 +41,7 @@ if __name__ == "__main__":
     extra = BPDH(max_component=11).select(h, h.size())
     h.remove_edges_from(extra)
     print(
-        type(model).__name__,
+        selector_id(type(model)),
         len(cuts),
         max(map(len, nx.connected_components(h))),
         " ".join(f"{u}-{v}" for u, v in cuts + extra),

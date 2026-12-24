@@ -1,16 +1,25 @@
-import networkx as nx
 from abc import ABC, abstractmethod
-from typing import Any, List
+from collections.abc import Hashable
+from typing import Generic, TypeVar
+
+import networkx as nx
+
+from ._api import validate_budget
+
+__all__ = ["ElementSelector", "selector_id", "validate_budget"]
+
+_Element = TypeVar("_Element", bound=Hashable)
 
 
-class ElementSelector(ABC):
+class ElementSelector(ABC, Generic[_Element]):
+    """Choose distinct nodes or edges without mutating the input graph."""
+
     @abstractmethod
-    def select(self, G: nx.Graph, num_elements: int) -> List[Any]:
-        """
-        Select elements (nodes or edges) from the graph.
+    def select(self, G: nx.Graph, budget: int) -> list[_Element]:
+        """Return up to budget eligible elements in removal order."""
 
-        :param G: The input graph
-        :param num_elements: Number of elements to select
-        :return: List of selected elements
-        """
-        pass
+
+def selector_id(cls: type) -> str:
+    """Return the stable identifier used in evaluator labels and benchmark data."""
+    # A subclass represents a different method unless it opts in explicitly.
+    return vars(cls).get("_selector_id", cls.__name__)

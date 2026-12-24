@@ -1,12 +1,16 @@
 """Wang et al., Table II. Ten circles on the Minnesota road network."""
 
-from pathlib import Path
 import sys
 from io import BytesIO
-from scipy.io import loadmat
-import numpy as np
+from pathlib import Path
+
 import networkx as nx
+import numpy as np
+from scipy.io import loadmat
+
+from network_dismantling.selector import selector_id
 from network_dismantling.spatial import RegionCentralityRSD, RegionCentralityRSE
+
 from .cache import load
 
 TARGETS = {RegionCentralityRSD: 1469, RegionCentralityRSE: 1620}
@@ -45,7 +49,7 @@ if __name__ == "__main__":
                     g.remove_nodes_from(cuts)
                 sizes = list(map(len, nx.connected_components(g)))
                 print(
-                    cls.__name__,
+                    selector_id(cls),
                     radius,
                     seed,
                     len(cuts),
@@ -63,7 +67,7 @@ def comparisons(root, read, expect):
     expect(
         rows,
         (
-            (cls.__name__, str(r), str(i))
+            (selector_id(cls), str(r), str(i))
             for cls in TARGETS
             for r in (0.005, 0.01, 0.02, 0.04)
             for i in range(3)
@@ -80,6 +84,6 @@ def comparisons(root, read, expect):
     # The reductions in Table II match the radius 0.04 endpoints in Fig. 6(b).
     for cls, ref in TARGETS.items():
         observed = median(
-            int(rows[cls.__name__, "0.04", str(i)]["largest"]) for i in range(3)
+            int(rows[selector_id(cls), "0.04", str(i)]["largest"]) for i in range(3)
         )
-        yield "Minnesota-r0.04", cls.__name__ + "-LCC", observed / 2642, ref / 2642
+        yield "Minnesota-r0.04", selector_id(cls) + "-LCC", observed / 2642, ref / 2642

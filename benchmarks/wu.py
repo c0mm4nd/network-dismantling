@@ -1,5 +1,6 @@
 """Wu et al., Tables 2 and 5. Replay complete removal orders on empirical networks."""
 
+from network_dismantling.selector import selector_id
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 from io import BytesIO
@@ -107,7 +108,7 @@ def record(job, cls, iterations):
     return (
         name,
         seed,
-        cls.__name__,
+        selector_id(cls),
         len(g),
         g.size(),
         digest(g),

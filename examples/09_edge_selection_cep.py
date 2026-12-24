@@ -35,7 +35,7 @@ def example_basic_cep():
     )
 
     # Remove 10 edges
-    G_dismantled, removed_edges = dismantler.dismantle(G, num_elements=10)
+    G_dismantled, removed_edges = dismantler.dismantle(G, budget=10)
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
@@ -67,7 +67,7 @@ def example_community_structure():
     selector = CEP(dismantling_threshold=0.01, use_reordering=True)
     dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, num_elements=20)
+    G_dismantled, removed_edges = dismantler.dismantle(G, budget=20)
 
     # Get community statistics
     stats = selector.get_community_statistics()
@@ -98,7 +98,7 @@ def example_comparison_with_baselines():
     print("\n1. CEP (Community-based):")
     selector_cep = CEP(dismantling_threshold=0.01)
     dismantler_cep = NetworkDismantler(selector_cep, EdgeRemovalOperator())
-    G_cep, _ = dismantler_cep.dismantle(G, num_elements=num_edges)
+    G_cep, _ = dismantler_cep.dismantle(G, budget=num_edges)
     lcc_cep = len(max(nx.connected_components(G_cep), key=len))
     print(f"   LCC size: {lcc_cep}")
 
@@ -149,7 +149,7 @@ def example_different_algorithms():
                 community_algorithm=algo
             )
             dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
-            G_dismantled, removed = dismantler.dismantle(G, num_elements=num_edges)
+            G_dismantled, removed = dismantler.dismantle(G, budget=num_edges)
 
             stats = selector.get_community_statistics()
             lcc = len(max(nx.connected_components(G_dismantled), key=len))

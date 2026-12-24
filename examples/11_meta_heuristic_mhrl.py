@@ -36,7 +36,7 @@ def example_basic_mhrl():
     )
 
     # Remove 5 nodes
-    G_dismantled, removed_nodes = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed_nodes = dismantler.dismantle(G, budget=5)
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
@@ -62,7 +62,7 @@ def example_amh_variant():
     selector = AMH(max_iterations=2000)
     dismantler = NetworkDismantler(selector, NodeRemovalOperator())
 
-    G_dismantled, removed_nodes = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed_nodes = dismantler.dismantle(G, budget=5)
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
@@ -91,7 +91,7 @@ def example_mhrl_vs_amh():
     print("1. MHRL (Q-Learning):")
     selector_mhrl = MHRL(max_iterations=1500)
     dismantler_mhrl = NetworkDismantler(selector_mhrl, NodeRemovalOperator())
-    G_mhrl, removed_mhrl = dismantler_mhrl.dismantle(G, num_elements=num_nodes)
+    G_mhrl, removed_mhrl = dismantler_mhrl.dismantle(G, budget=num_nodes)
     lcc_mhrl = len(max(nx.connected_components(G_mhrl), key=len))
     print(f"   LCC size: {lcc_mhrl}")
 
@@ -99,7 +99,7 @@ def example_mhrl_vs_amh():
     print("\n2. AMH (Adaptive):")
     selector_amh = AMH(max_iterations=1500)
     dismantler_amh = NetworkDismantler(selector_amh, NodeRemovalOperator())
-    G_amh, removed_amh = dismantler_amh.dismantle(G, num_elements=num_nodes)
+    G_amh, removed_amh = dismantler_amh.dismantle(G, budget=num_nodes)
     lcc_amh = len(max(nx.connected_components(G_amh), key=len))
     print(f"   LCC size: {lcc_amh}")
 
@@ -126,7 +126,7 @@ def example_comparison_with_baselines():
     print("\n1. MHRL (RL-Enhanced Meta-Heuristic):")
     selector_mhrl = MHRL(max_iterations=1500)
     dismantler_mhrl = NetworkDismantler(selector_mhrl, NodeRemovalOperator())
-    G_mhrl, _ = dismantler_mhrl.dismantle(G, num_elements=num_nodes)
+    G_mhrl, _ = dismantler_mhrl.dismantle(G, budget=num_nodes)
     lcc_mhrl = len(max(nx.connected_components(G_mhrl), key=len))
     print(f"   LCC size: {lcc_mhrl}")
 
@@ -134,7 +134,7 @@ def example_comparison_with_baselines():
     print("\n2. Degree Centrality:")
     selector_deg = Degree()
     dismantler_deg = NetworkDismantler(selector_deg, NodeRemovalOperator())
-    G_deg, _ = dismantler_deg.dismantle(G, num_elements=num_nodes)
+    G_deg, _ = dismantler_deg.dismantle(G, budget=num_nodes)
     lcc_deg = len(max(nx.connected_components(G_deg), key=len))
     print(f"   LCC size: {lcc_deg}")
 
@@ -142,7 +142,7 @@ def example_comparison_with_baselines():
     print("\n3. CoreHD:")
     selector_core = CoreHD()
     dismantler_core = NetworkDismantler(selector_core, NodeRemovalOperator())
-    G_core, _ = dismantler_core.dismantle(G, num_elements=num_nodes)
+    G_core, _ = dismantler_core.dismantle(G, budget=num_nodes)
     lcc_core = len(max(nx.connected_components(G_core), key=len))
     print(f"   LCC size: {lcc_core}")
 
@@ -202,7 +202,7 @@ def example_different_networks():
         dismantler = NetworkDismantler(selector, NodeRemovalOperator())
 
         num_remove = min(5, G.number_of_nodes() // 10)
-        G_dismantled, removed = dismantler.dismantle(G, num_elements=num_remove)
+        G_dismantled, removed = dismantler.dismantle(G, budget=num_remove)
 
         original_lcc = len(max(nx.connected_components(G), key=len))
         dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))

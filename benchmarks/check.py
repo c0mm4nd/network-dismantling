@@ -6,6 +6,8 @@ from math import isclose, isfinite
 from pathlib import Path
 from statistics import median
 
+from network_dismantling.selector import selector_id
+
 from .evidence import LITERATURE, evidence, literature_target, selector
 from .mind import REFERENCE
 from .quality import meets
@@ -33,7 +35,7 @@ def measurements(root):
         for percent, target in zip(BUDGETS, REFERENCE_COUNTS[name], strict=True)
     }
     expected = {
-        (name, method.__name__): target
+        (name, selector_id(method)): target
         for name, values in REFERENCES.items()
         for method, target in zip(METHODS, values, strict=True)
     }

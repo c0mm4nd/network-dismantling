@@ -1,24 +1,14 @@
+from abc import abstractmethod
+from collections.abc import Hashable
+
 import networkx as nx
 
-from abc import abstractmethod
-from typing import Any, List, Tuple
-from network_dismantling.selector import ElementSelector
+from ..selector import ElementSelector
 
 
-class EdgeSelector(ElementSelector):
-    """
-    Abstract class for edge selectors.
-
-    An edge selector is a method to select edges from a graph.
-    """
+class EdgeSelector(ElementSelector[tuple[Hashable, Hashable]]):
+    """Select edges without modifying the graph or its labels."""
 
     @abstractmethod
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """
-        Select edges from the graph.
-
-        :param G: The input graph
-        :param num_edges: Number of edges to select
-        :return: List of selected edges
-        """
-        pass
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget distinct edges in removal order."""

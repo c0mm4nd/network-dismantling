@@ -1,7 +1,7 @@
 from collections import deque
 import networkx as nx
 
-from typing import Any, List
+from collections.abc import Hashable
 from network_dismantling.operators.operator import DismantlingOperator
 
 
@@ -12,26 +12,26 @@ class NodeRemovalOperator(DismantlingOperator):
     This dismantling operator removes nodes from the graph.
     """
 
-    def operate(self, G: nx.Graph, elements: List[Any]) -> nx.Graph:
+    def operate(self, G: nx.Graph, elements: list[Hashable]) -> nx.Graph:
         """
         Remove nodes from the graph.
 
         :param G: The input graph
         :param elements: Nodes to remove
-        :return: The modified graph
+        :return: A modified copy of the graph
         """
         H = G.copy()
         H.remove_nodes_from(elements)
         return H
 
 class TemporalNodeNeighborEgdesRemovalOperator(DismantlingOperator):
-    def operate(self, G: nx.Graph, elements: List[Any]) -> nx.Graph:
+    def operate(self, G: nx.Graph, elements: list[Hashable]) -> nx.Graph:
         """
         Remove nodes from the graph.
 
         :param G: The input graph
         :param elements: Nodes to remove
-        :return: The modified graph
+        :return: A modified copy of the graph
         """
         H = G.copy()
         H = self.dismantling_from_nodes(H, elements)
@@ -119,13 +119,13 @@ class EdgeRemovalOperator(DismantlingOperator):
     This dismantling operator removes edges from the graph.
     """
 
-    def operate(self, G: nx.Graph, elements: List[Any]) -> nx.Graph:
+    def operate(self, G: nx.Graph, elements: list[tuple[Hashable, Hashable]]) -> nx.Graph:
         """
         Remove edges from the graph.
 
         :param G: The input graph
         :param elements: Edges to remove
-        :return: The modified graph
+        :return: A modified copy of the graph
         """
         H = G.copy()
         H.remove_edges_from(elements)
@@ -138,13 +138,13 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
     This dismantling operator removes edges from the graph.
     """
 
-    def operate(self, G: nx.Graph, elements: List[Any]) -> nx.Graph:
+    def operate(self, G: nx.Graph, elements: list[tuple[Hashable, Hashable]]) -> nx.Graph:
         """
         Remove edges from the graph.
 
         :param G: The input graph
         :param elements: Edges to remove
-        :return: The modified graph
+        :return: A modified copy of the graph
         """
         H = G.copy()
         H = self.dismantling_from_edges(H, elements)

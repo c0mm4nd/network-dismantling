@@ -17,7 +17,7 @@ Choose nodes, edges or spatial regions to remove from a NetworkX graph, then mea
 
 ## Installation
 
-The examples below use `network-dismantling` 0.1.0 or later. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
+The examples below use the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
 
 ```bash
 python -m pip install "network-dismantling>=0.1.0"
@@ -29,7 +29,7 @@ For the optional OpenAI selectors, use `python -m pip install "network-dismantli
 To run the tutorials or reproduce the benchmarks, install from a Git checkout. The wheel and source archive contain the library and its bundled weights. The examples, datasets and benchmark scripts live in the repository.
 
 ```bash
-git clone https://github.com/c0mm4nd/network-dismantling.git
+git clone --branch dev https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
 python -m pip install -e .
 ```
@@ -45,7 +45,7 @@ from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric, 
 
 G = nx.karate_club_graph()
 dismantler = NetworkDismantler(Degree(), NodeRemovalOperator())
-dismantled_graph, removed_nodes = dismantler.dismantle(G, num_elements=5)
+dismantled_graph, removed_nodes = dismantler.dismantle(G, budget=5)
 print(f"Removed nodes: {removed_nodes}")
 
 # Evaluate the result
@@ -205,13 +205,17 @@ from network_dismantling import NetworkDismantler
 from network_dismantling.node_selectors import NodeSelector
 from network_dismantling.operators import NodeRemovalOperator
 
-class MySelector(NodeSelector):
-    def select(self, G, num_nodes):
+class Closeness(NodeSelector):
+    def select(self, G, budget):
+        if isinstance(budget, bool) or not isinstance(budget, int):
+            raise TypeError("budget must be an integer")
+        if budget < 0:
+            raise ValueError("budget must be non-negative")
         scores = nx.closeness_centrality(G)
-        return sorted(scores, key=scores.get, reverse=True)[:num_nodes]
+        return sorted(scores, key=scores.get, reverse=True)[:budget]
 
 # Use it
-dismantler = NetworkDismantler(MySelector(), NodeRemovalOperator())
+dismantler = NetworkDismantler(Closeness(), NodeRemovalOperator())
 ```
 
 ## Evaluation
@@ -228,7 +232,7 @@ evaluator = DismantlingEvaluator(
 )
 for selector in (Degree(), GND()):
     dismantler = NetworkDismantler(selector, NodeRemovalOperator())
-    after, _ = dismantler.dismantle(G, num_elements=5)
+    after, _ = dismantler.dismantle(G, budget=5)
     metrics = evaluator.evaluate(G, after)
     print(type(selector).__name__, {name: f"{value:+.2%}" for name, value in metrics.items()})
 ```

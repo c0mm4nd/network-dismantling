@@ -37,7 +37,7 @@ def example_basic_dne():
     )
 
     # Remove 2 nodes
-    G_dismantled, removed_nodes = dismantler.dismantle(G, num_elements=2)
+    G_dismantled, removed_nodes = dismantler.dismantle(G, budget=2)
 
     # Results
     sccs_before = list(nx.strongly_connected_components(G))
@@ -68,7 +68,7 @@ def example_exact_vs_meanfield():
     print("\n1. DNE (Exact calculation):")
     selector_exact = DNE(tau=0.001, use_mean_field=False)
     dismantler_exact = NetworkDismantler(selector_exact, NodeRemovalOperator())
-    G_exact, removed_exact = dismantler_exact.dismantle(G, num_elements=num_nodes)
+    G_exact, removed_exact = dismantler_exact.dismantle(G, budget=num_nodes)
 
     sccs_exact = list(nx.strongly_connected_components(G_exact))
     largest_exact = max((len(c) for c in sccs_exact), default=0)
@@ -79,7 +79,7 @@ def example_exact_vs_meanfield():
     print("\n2. DNE_MF (Mean-field, faster):")
     selector_mf = DNE_MF(tau=0.001)
     dismantler_mf = NetworkDismantler(selector_mf, NodeRemovalOperator())
-    G_mf, removed_mf = dismantler_mf.dismantle(G, num_elements=num_nodes)
+    G_mf, removed_mf = dismantler_mf.dismantle(G, budget=num_nodes)
 
     sccs_mf = list(nx.strongly_connected_components(G_mf))
     largest_mf = max((len(c) for c in sccs_mf), default=0)
@@ -117,7 +117,7 @@ def example_regulatory_network():
     selector = DNE_MF(tau=0.001)
     dismantler = NetworkDismantler(selector, NodeRemovalOperator())
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=3)
+    G_dismantled, removed = dismantler.dismantle(G, budget=3)
 
     # Analyze impact
     in_degrees = dict(G.in_degree())
@@ -157,7 +157,7 @@ def example_comparison_with_baselines():
     print("\n1. DNE (Information flow-based):")
     selector_dne = DNE_MF(tau=0.001)
     dismantler_dne = NetworkDismantler(selector_dne, NodeRemovalOperator())
-    G_dne, removed_dne = dismantler_dne.dismantle(G, num_elements=num_nodes)
+    G_dne, removed_dne = dismantler_dne.dismantle(G, budget=num_nodes)
     largest_dne = max((len(c) for c in nx.strongly_connected_components(G_dne)), default=0)
     print(f"   Removed: {removed_dne}")
     print(f"   Largest SCC: {largest_dne}")

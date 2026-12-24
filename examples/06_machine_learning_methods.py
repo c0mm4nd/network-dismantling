@@ -28,7 +28,7 @@ def example_gdm():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -54,7 +54,7 @@ def example_gasc_ba():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=8)
+    G_dismantled, removed = dismantler.dismantle(G, budget=8)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -80,7 +80,7 @@ def example_gasc_cm():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, num_elements=5)
+    G_dismantled, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
     dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
@@ -111,7 +111,7 @@ def example_comparison():
             operator=NodeRemovalOperator()
         )
 
-        G_dismantled, removed = dismantler.dismantle(G.copy(), num_elements=10)
+        G_dismantled, removed = dismantler.dismantle(G.copy(), budget=10)
 
         original_lcc = len(max(nx.connected_components(G), key=len))
         dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))

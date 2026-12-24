@@ -1,22 +1,26 @@
 """Hong et al., Fig. 3(e,f). Digitized ANC targets at inferred short prefixes."""
 
+import random
+import sys
 from contextlib import redirect_stdout
 from io import BytesIO
 from pathlib import Path
-import random
-import sys
 from zipfile import ZipFile
+
 import networkx as nx
 import numpy as np
 import torch
+
 from network_dismantling.node_selectors import (
-    Degree,
-    Betweenness,
-    AdaptiveDegree,
-    AdaptiveBetweenness,
     GASC_BA,
     GASC_CM,
+    AdaptiveBetweenness,
+    AdaptiveDegree,
+    Betweenness,
+    Degree,
 )
+from network_dismantling.selector import selector_id
+
 from .cache import load
 
 METHODS = (Degree, Betweenness, AdaptiveDegree, AdaptiveBetweenness, GASC_BA, GASC_CM)
@@ -94,7 +98,7 @@ def evaluate(cache):
                 with redirect_stdout(sys.stderr):
                     model = cls(*args, **config)
                     sizes = curve(g, model, TARGETS[name][0])
-                yield name, cls.__name__, seed, " ".join(map(str, sizes))
+                yield name, selector_id(cls), seed, " ".join(map(str, sizes))
 
 
 if __name__ == "__main__":

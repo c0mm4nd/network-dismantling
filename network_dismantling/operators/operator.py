@@ -1,16 +1,17 @@
 from abc import ABC, abstractmethod
-from typing import Any, List
+from typing import Any
+
 import networkx as nx
 
 
 class DismantlingOperator(ABC):
     @abstractmethod
-    def operate(self, G: nx.Graph, elements: List[Any]) -> nx.Graph:
+    def operate(self, G: nx.Graph, elements: list[Any]) -> nx.Graph:
         """
         Perform the dismantling operation on the graph.
 
         :param G: The input graph
         :param elements: Elements to operate on
-        :return: The modified graph
+        :return: A modified copy of the graph
         """
         pass
