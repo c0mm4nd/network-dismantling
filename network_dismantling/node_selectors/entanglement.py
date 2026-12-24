@@ -12,11 +12,10 @@ whose removal maximally impacts the diversity of flow pathways in the network.
 """
 
 from collections.abc import Hashable
+
 import networkx as nx
 import numpy as np
 from scipy import linalg
-from typing import List
-
 
 from .._api import selection
 from .node_selector import NodeSelector
@@ -143,18 +142,18 @@ class EntanglementCentrality(NodeSelector):
         if G.number_of_nodes() == 0:
             return 0.0
 
-        N = G.number_of_nodes()
+        node_count = G.number_of_nodes()
 
-        U = self._propagator(G)
+        propagator = self._propagator(G)
 
         # Compute ARI: average of off-diagonal elements of U
         ari = 0.0
-        for i in range(N):
-            for j in range(N):
+        for i in range(node_count):
+            for j in range(node_count):
                 if i != j:
-                    ari += U[i, j]
+                    ari += propagator[i, j]
 
-        ari /= N
+        ari /= node_count
 
         return ari
 
@@ -178,20 +177,20 @@ class EntanglementCentrality(NodeSelector):
         if G.number_of_nodes() == 0:
             return 0.0
 
-        N = G.number_of_nodes()
+        node_count = G.number_of_nodes()
 
-        U = self._propagator(G)
+        propagator = self._propagator(G)
 
         # Compute ASDD
         asdd = 0.0
-        for i in range(N):
-            for j in range(N):
+        for i in range(node_count):
+            for j in range(node_count):
                 # Diffusion distance: ||U[i,:] - U[j,:]||_2
-                diff = U[i, :] - U[j, :]
+                diff = propagator[i, :] - propagator[j, :]
                 distance_sq = np.dot(diff, diff)
                 asdd += distance_sq
 
-        asdd /= (2 * N * N)
+        asdd /= (2 * node_count * node_count)
 
         return asdd
 
@@ -228,20 +227,13 @@ class MultiscaleEntanglementCentrality(NodeSelector):
         """Sum signed entropy gains across times for each non-isolated vertex."""
         return EntanglementCentrality._sum_gains(graph, self.selectors)
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Select nodes using aggregated multi-scale entanglement.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        Combines entanglement scores across all timescales.
-
-        Args:
-            G: Graph to dismantle
-            num_nodes: Number of nodes to select
-
-        Returns:
-            List of node indices to remove
+        Rank vertices by multiscale entropy gain, recomputing only in adaptive mode.
         """
         if self.adaptive:
-            return EntanglementCentrality._adaptive_order(G, num_nodes, self.gains)
+            return EntanglementCentrality._adaptive_order(G, budget, self.gains)
         scores = self.gains(G)
-        return sorted(scores, key=scores.get, reverse=True)[:max(0, num_nodes)]
+        return sorted(scores, key=scores.get, reverse=True)[:budget]

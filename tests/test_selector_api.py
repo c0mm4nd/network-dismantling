@@ -46,6 +46,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "DistanceCriticalNodes", None, "num_nodes"),
         (node_selectors, "DomiRank", None, "num_nodes"),
         (node_selectors, "EntanglementCentrality", None, "num_nodes"),
+        (node_selectors, "MultiscaleEntanglementCentrality", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
