@@ -1,8 +1,10 @@
 """Wu et al. (2025), Algorithms 1 and 2, doi:10.1088/2632-072X/adfff1."""
 
+from collections.abc import Hashable
 import random
 import networkx as nx
 
+from .._api import legacy_attribute, selection
 from .node_selector import NodeSelector
 from ..utils.common import require_simple_undirected
 
@@ -40,12 +42,13 @@ def _objective(graph):
 
 
 class _Search(NodeSelector):
+    random_state = legacy_attribute("seed")
     action_space = ("swap", "shift", "reverse")
 
-    def __init__(self, max_iterations, random_state):
+    def __init__(self, max_iterations, seed):
         self.max_iterations = max_iterations
-        self.random_state = random_state
-        self._rng = random.Random(random_state)
+        self.seed = seed
+        self._rng = random.Random(seed)
 
     def _apply_operator(self, pi, action):
         result = pi.copy()
@@ -61,12 +64,18 @@ class _Search(NodeSelector):
             result[i : j + 1] = reversed(result[i : j + 1])
         return result
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list:
-        if not G or num_nodes <= 0:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Search full permutations on a simple undirected graph and return the best
+        prefix.
+        """
+        if not G:
             return []
         require_simple_undirected(G)
         nodes, cost = _objective(G)
-        self._rng = random.Random(self.random_state)
+        self._rng = random.Random(self.seed)
         self._reset()
         # The neighborhood covers the complete permutation even for small budgets.
         current = sorted(range(len(nodes)), key=lambda i: -G.degree[nodes[i]])
@@ -79,7 +88,7 @@ class _Search(NodeSelector):
             if score < value:
                 current, value = proposal, score
         order = [nodes[i] for i in current]
-        return order[:num_nodes]
+        return order[:budget]
 
 
 class MHRL(_Search):
