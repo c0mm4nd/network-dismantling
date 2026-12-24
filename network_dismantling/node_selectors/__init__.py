@@ -31,7 +31,7 @@ from .cidr import CIDR
 from .collapsed_core import CollapsedCore
 from .collapsed_truss import CollapsedTruss
 from .community_bridge import CommunityBridge
-from .dcrs import DCRSSelector
+from .dcrs import DCRSSelector as DCRS
 from .distance_critical import DistanceCriticalNodes
 from .domirank import DomiRank
 from .entanglement import EntanglementCentrality, MultiscaleEntanglementCentrality
@@ -53,7 +53,7 @@ from .spr import SPR
 from .weak_neighbor import WeakNeighbor
 
 # v0.1.0 aliases stay importable without duplicating catalog entries.
-DCRS = DCRSSelector
+DCRSSelector = DCRS
 LGDNA = LGD_NA
 
 __all__ = [
