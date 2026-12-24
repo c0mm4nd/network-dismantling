@@ -1,21 +1,25 @@
-import networkx as nx
-from typing import List, Tuple
-from openai import OpenAI
-import os
 import json
+import os
 import warnings
+from collections.abc import Hashable
 
-from ..selector import ElementSelector
+import networkx as nx
+from openai import OpenAI
+
+from .._api import selection
+from .edge_selector import EdgeSelector
 
 
-class LLMEdgeSelector(ElementSelector):
+class LLMEdge(EdgeSelector):
     """
     Selects edges using a Large Language Model (LLM) from OpenAI.
     """
 
+    _selector_id = "LLMEdgeSelector"
+
     def __init__(self, api_key: str | None = None, model: str = "gpt-4-turbo"):
         """
-        Initializes the LLMEdgeSelector.
+        Initializes the LLMEdge.
 
         :param api_key: OpenAI API key. If None, it will use the OPENAI_API_KEY environment variable.
         :param model: The model to use for the completion.
@@ -36,15 +40,14 @@ class LLMEdgeSelector(ElementSelector):
         edges = list(G.edges())
         return f"The network has {G.number_of_nodes()} nodes and {G.number_of_edges()} edges.\nNodes: {nodes}\nEdges: {edges}"
 
-    def select(self, G: nx.Graph, num_elements: int) -> List[Tuple[int, int]]:
-        """
-        Selects edges to remove from the graph based on LLM's analysis.
+    @selection("num_elements", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        :param G: The input graph.
-        :param num_elements: The number of edges to select.
-        :return: A list of edges (tuples) to be removed.
+        Send the graph to OpenAI for edge ranking. Invalid replies trigger a local
+        fallback.
         """
-        budget = min(num_elements, G.number_of_edges())
+        budget = min(budget, G.number_of_edges())
         if budget <= 0:
             return []
         prompt = (
@@ -85,3 +88,6 @@ class LLMEdgeSelector(ElementSelector):
         )
         scores = nx.edge_betweenness_centrality(G)
         return sorted(scores, key=scores.get, reverse=True)[:budget]
+
+
+LLMEdgeSelector = LLMEdge

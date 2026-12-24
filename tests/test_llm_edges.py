@@ -42,3 +42,18 @@ def test_invalid_selection_ranks_by_betweenness(selector, content):
 def test_no_request_without_edges(selector):
     assert selector.select(nx.empty_graph(3), 1) == []
     selector.client.chat.completions.create.assert_not_called()
+
+
+def test_budget_and_name_compatibility(selector):
+    from network_dismantling.edge_selectors.llm import LLMEdge
+    from network_dismantling.edge_selectors import EdgeSelector
+
+    assert LLMEdge is LLMEdgeSelector
+    assert isinstance(selector, EdgeSelector)
+    graph = nx.path_graph(3)
+    assert selector.select(graph, budget=0) == selector.select(graph, num_elements=0) == []
+    with pytest.raises(ValueError):
+        selector.select(graph, -1)
+    with pytest.raises(TypeError):
+        selector.select(graph, num_elements=1, budget=1)
+    selector.client.chat.completions.create.assert_not_called()
