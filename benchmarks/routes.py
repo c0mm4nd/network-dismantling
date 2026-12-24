@@ -10,14 +10,14 @@ import networkx as nx
 import numpy as np
 
 from network_dismantling.edge_selectors import (
-    PathAttackLPSelector,
+    PathAttackLP,
     PathAttackGreedySelector,
     NaiveEdgeCut,
     EigenScoreCut,
 )
 
 METHODS = (
-    PathAttackLPSelector,
+    PathAttackLP,
     PathAttackGreedySelector,
     NaiveEdgeCut,
     EigenScoreCut,

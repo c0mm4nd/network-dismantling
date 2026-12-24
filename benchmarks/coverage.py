@@ -190,7 +190,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
     if cls is edge.TileDamage:
         return tiles()
     if cls in (
-        edge.PathAttackLPSelector,
+        edge.PathAttackLP,
         edge.PathAttackGreedySelector,
         edge.EigenScoreCut,
         edge.NaiveEdgeCut,

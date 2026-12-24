@@ -10,6 +10,7 @@ Miller, Benjamin A., et al. "Attacking shortest paths by cutting edges."
 ACM Transactions on Knowledge Discovery from Data 18.2 (2023): 1-42.
 """
 
+from collections.abc import Hashable
 import networkx as nx
 import numpy as np
 import time
@@ -18,6 +19,7 @@ from typing import List, Tuple, Any
 from scipy.optimize import linprog
 from scipy.sparse import csr_matrix
 
+from .._api import selection
 from network_dismantling.utils.common import (
     prepare_path_graph,
     validate_desired_path,
@@ -27,7 +29,7 @@ from network_dismantling.utils.common import (
 from .edge_selector import EdgeSelector
 
 
-class PathAttackLPSelector(EdgeSelector):
+class PathAttackLP(EdgeSelector):
     """
     Linear Programming-based PATHATTACK edge selector.
 
@@ -35,6 +37,8 @@ class PathAttackLPSelector(EdgeSelector):
     to cut such that a desired path becomes the shortest path between
     source and target nodes.
     """
+
+    _selector_id = "PathAttackLPSelector"
 
     def __init__(
         self,
@@ -62,19 +66,15 @@ class PathAttackLPSelector(EdgeSelector):
 
         validate_desired_path(source, target, desired_path)
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """
-        Select edges to cut using the LP-based PATHATTACK algorithm.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        Args:
-            G: Input graph
-            num_edges: Maximum cut prefix to return
-
-        Returns:
-            List of selected edges to cut
+        Round the LP solution to cut competing routes while protecting the desired
+        path.
         """
         G = prepare_path_graph(G, self.desired_path)
-        return self._pathattack_lp(G)[:num_edges] if num_edges > 0 else []
+        return self._pathattack_lp(G)[:budget]
 
     def _pathattack_lp(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
         """
@@ -306,3 +306,6 @@ class PathAttackGreedySelector(EdgeSelector):
                 uncovered.difference_update(incidence[best])
             if self.verbose:
                 print(f"Covering {len(paths)} routes with {len(cuts)} cuts")
+
+
+PathAttackLPSelector = PathAttackLP
