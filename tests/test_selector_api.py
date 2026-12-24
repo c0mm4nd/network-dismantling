@@ -32,6 +32,7 @@ from network_dismantling.selector import selector_id
         (edge_selectors, "SHEAR", "SHEARSelector", "num_edges"),
         (edge_selectors, "TileDamage", None, "num_edges"),
         (node_selectors, "AcquaintanceImmunization", None, "num_nodes"),
+        (node_selectors, "AdaptiveDegree", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
