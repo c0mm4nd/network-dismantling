@@ -16,6 +16,7 @@ from network_dismantling.selector import selector_id
     [
         (directed, "DNE", None, "num_nodes"),
         (directed, "DNE_MF", None, "num_nodes"),
+        (directed, "StrongPairGreedy", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
