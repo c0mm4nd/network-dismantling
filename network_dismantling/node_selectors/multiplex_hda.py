@@ -1,9 +1,10 @@
 """Duplex high-degree adaptive removal (Osat et al., Nature Communications 2017)."""
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -24,7 +25,13 @@ class MultiplexHDA(NodeSelector):
         self.stop_size = stop_size
         self.second_layer = second_layer
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Rank aligned vertices across both layers until the mutual component target is
+        met. Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
         require_simple_undirected(self.second_layer)
         if G.nodes != self.second_layer.nodes:
@@ -34,7 +41,7 @@ class MultiplexHDA(NodeSelector):
         rank = {v: i for i, v in enumerate(G)}
         pending = [set(G)] if G else []
         selected = []
-        while pending and len(selected) < num_nodes:
+        while pending and len(selected) < budget:
             nodes = pending.pop()
             if len(nodes) <= self.stop_size:
                 continue
@@ -60,7 +67,7 @@ class MultiplexHDA(NodeSelector):
                     product = len(layers[0][v] & nodes) * len(layers[1][v] & nodes)
                     return -product, rank[v]
 
-                count = min(self.batch_size, num_nodes - len(selected))
+                count = min(self.batch_size, budget - len(selected))
                 cuts = sorted(nodes, key=priority)[:count]
                 selected.extend(cuts)
                 pending.append(nodes.difference(cuts))
