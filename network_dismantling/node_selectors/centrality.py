@@ -1,13 +1,20 @@
+from collections.abc import Hashable
 from typing import Any, List
 import networkx as nx
 
+from .._api import selection
 from .node_selector import NodeSelector
 
 
 class Betweenness(NodeSelector):
-    def select(self, G: nx.Graph, num_nodes: int) -> List[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Rank vertices once by decreasing unweighted betweenness.
+        """
         betweenness = nx.betweenness_centrality(G)
-        return sorted(betweenness.keys(), key=lambda x: betweenness[x], reverse=True)[:num_nodes]
+        return sorted(betweenness.keys(), key=lambda x: betweenness[x], reverse=True)[:budget]
 
 
 class Degree(NodeSelector):
