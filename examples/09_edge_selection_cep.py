@@ -27,7 +27,7 @@ def example_basic_cep():
     # Create dismantler with CEP selector
     dismantler = NetworkDismantler(
         selector=CEP(
-            dismantling_threshold=0.01,
+            target_fraction=0.01,
             use_reordering=True,
             community_algorithm='louvain'
         ),
@@ -64,7 +64,7 @@ def example_community_structure():
     print(f"Network: SBM with 4 communities (N={G.number_of_nodes()}, E={G.number_of_edges()})")
 
     # Use CEP
-    selector = CEP(dismantling_threshold=0.01, use_reordering=True)
+    selector = CEP(target_fraction=0.01, use_reordering=True)
     dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
 
     G_dismantled, removed_edges = dismantler.dismantle(G, budget=20)
@@ -96,7 +96,7 @@ def example_comparison_with_baselines():
 
     # Method 1: CEP
     print("\n1. CEP (Community-based):")
-    selector_cep = CEP(dismantling_threshold=0.01)
+    selector_cep = CEP(target_fraction=0.01)
     dismantler_cep = NetworkDismantler(selector_cep, EdgeRemovalOperator())
     G_cep, _ = dismantler_cep.dismantle(G, budget=num_edges)
     lcc_cep = len(max(nx.connected_components(G_cep), key=len))
@@ -145,7 +145,7 @@ def example_different_algorithms():
 
         try:
             selector = CEP(
-                dismantling_threshold=0.01,
+                target_fraction=0.01,
                 community_algorithm=algo
             )
             dismantler = NetworkDismantler(selector, EdgeRemovalOperator())

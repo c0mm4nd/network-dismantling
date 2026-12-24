@@ -17,10 +17,14 @@ achieving state-of-the-art performance with improvements up to 67% in Schneider 
 Time Complexity: O(N²/K log(N/K)) to O(N² log N) where K = number of communities
 """
 
-import networkx as nx
-from heapq import heappop, heappush
-from typing import List, Tuple, Any, Optional, Dict
 from collections import defaultdict
+from collections.abc import Hashable
+from heapq import heappop, heappush
+from typing import Any, Optional
+
+import networkx as nx
+
+from .._api import legacy_attribute, renamed_keywords, selection
 from .edge_selector import EdgeSelector
 
 
@@ -39,13 +43,13 @@ class CEP(EdgeSelector):
 
     Parameters
     ----------
-    dismantling_threshold : float, optional (default=0.01)
+    target_fraction : float, optional (default=0.01)
         Target relative size of largest connected component (γN)
     use_reordering : bool, optional (default=True)
         Whether to apply importance-based edge reordering heuristic
     community_algorithm : str, optional (default='louvain')
         Community detection algorithm: 'louvain', 'leiden', or 'infomap'
-    random_state : int, optional (default=None)
+    seed : int, optional (default=None)
         Random seed for reproducibility
 
     Attributes
@@ -66,10 +70,10 @@ class CEP(EdgeSelector):
     >>> G = nx.karate_club_graph()
     >>>
     >>> # Initialize CEP selector
-    >>> selector = CEP(dismantling_threshold=0.01)
+    >>> selector = CEP(target_fraction=0.01)
     >>>
     >>> # Select critical edges for removal
-    >>> edges_to_remove = selector.select(G, num_edges=10)
+    >>> edges_to_remove = selector.select(G, budget=10)
     >>>
     >>> # Remove edges and measure fragmentation
     >>> G_dismantled = G.copy()
@@ -85,50 +89,45 @@ class CEP(EdgeSelector):
            DOI: 10.1016/j.ipm.2025.104295
     """
 
+    random_state = legacy_attribute("seed")
+    dismantling_threshold = legacy_attribute("target_fraction")
+
+    @renamed_keywords(random_state="seed", dismantling_threshold="target_fraction")
     def __init__(
         self,
-        dismantling_threshold: float = 0.01,
+        target_fraction: float = 0.01,
         use_reordering: bool = True,
         community_algorithm: str = "louvain",
-        random_state: Optional[int] = None,
+        seed: Optional[int] = None,
     ):
-        self.dismantling_threshold = dismantling_threshold
+        self.target_fraction = target_fraction
         self.use_reordering = use_reordering
         self.community_algorithm = community_algorithm
-        self.random_state = random_state
+        self.seed = seed
 
         # Internal state
         self.communities_ = None
         self.inter_community_edges_ = []
         self.intra_community_edges_ = defaultdict(list)
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """
-        Select edges using Community-based Edge Percolation algorithm.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        Parameters
-        ----------
-        G : nx.Graph
-            Input graph (undirected)
-        num_edges : int
-            Number of edges to select for removal
-
-        Returns
-        -------
-        List[Tuple[Any, Any]]
-            List of selected edges
+        Cut intercommunity edges first. Split communities larger than
+        target_fraction times the original number of vertices.
         """
         if G.is_directed():
             raise ValueError("CEP algorithm only supports undirected graphs")
 
-        if not 0 < self.dismantling_threshold <= 1:
+        if not 0 < self.target_fraction <= 1:
             raise ValueError("Expected a threshold in (0, 1]")
-        if num_edges <= 0 or not G.number_of_edges():
+        if not G.number_of_edges():
             return []
         self.communities_ = self._detect_communities(G)
         self.inter_community_edges_ = self._get_inter_community_edges(G)
         self.intra_community_edges_ = {}
-        limit = self.dismantling_threshold * len(G)
+        limit = self.target_fraction * len(G)
         cuts = list(self.inter_community_edges_)
         for key, part in self._get_community_subgraphs(G).items():
             if len(part) > limit:
@@ -137,9 +136,9 @@ class CEP(EdgeSelector):
                     edges = self._reorder_edges(part, edges)
                 self.intra_community_edges_[key] = edges
                 cuts.extend(edges)
-        return cuts[:num_edges]
+        return cuts[:budget]
 
-    def _detect_communities(self, G: nx.Graph) -> Dict[Any, int]:
+    def _detect_communities(self, G: nx.Graph) -> dict[Hashable, int]:
         """
         Detect communities in the graph using specified algorithm.
 
@@ -150,7 +149,7 @@ class CEP(EdgeSelector):
 
         Returns
         -------
-        Dict[Any, int]
+        dict[Hashable, int]
             Mapping of node to community ID
         """
         if self.community_algorithm.lower() == "louvain":
@@ -165,18 +164,18 @@ class CEP(EdgeSelector):
                 f"Supported: 'louvain', 'leiden', 'infomap'"
             )
 
-    def _louvain_communities(self, G: nx.Graph) -> Dict[Any, int]:
+    def _louvain_communities(self, G: nx.Graph) -> dict[Hashable, int]:
         """Detect communities using Louvain algorithm."""
         groups = nx.community.louvain_communities(
-            G, weight=None, seed=self.random_state
+            G, weight=None, seed=self.seed
         )
         return {v: i for i, group in enumerate(groups) for v in group}
 
-    def _leiden_communities(self, G: nx.Graph) -> Dict[Any, int]:
+    def _leiden_communities(self, G: nx.Graph) -> dict[Hashable, int]:
         """Detect communities using Leiden algorithm."""
         try:
-            import leidenalg
             import igraph as ig
+            import leidenalg
         except ImportError:
             raise ImportError(
                 "Leiden algorithm requires leidenalg and igraph packages. "
@@ -192,7 +191,7 @@ class CEP(EdgeSelector):
 
         # Run Leiden algorithm
         partition = leidenalg.find_partition(
-            ig_graph, leidenalg.ModularityVertexPartition, seed=self.random_state
+            ig_graph, leidenalg.ModularityVertexPartition, seed=self.seed
         )
 
         # Convert back to NetworkX node IDs
@@ -203,7 +202,7 @@ class CEP(EdgeSelector):
 
         return communities
 
-    def _infomap_communities(self, G: nx.Graph) -> Dict[Any, int]:
+    def _infomap_communities(self, G: nx.Graph) -> dict[Hashable, int]:
         """Detect communities using Infomap algorithm."""
         try:
             from infomap import Infomap
@@ -215,8 +214,8 @@ class CEP(EdgeSelector):
 
         # Create Infomap instance
         im = Infomap(silent=True)
-        if self.random_state is not None:
-            im.seed = self.random_state
+        if self.seed is not None:
+            im.seed = self.seed
 
         # Add edges to Infomap
         mapping = {node: i for i, node in enumerate(G.nodes())}
@@ -238,7 +237,7 @@ class CEP(EdgeSelector):
 
         return communities
 
-    def _get_inter_community_edges(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
+    def _get_inter_community_edges(self, G: nx.Graph) -> list[tuple[Hashable, Hashable]]:
         """
         Get all edges connecting different communities.
 
@@ -249,7 +248,7 @@ class CEP(EdgeSelector):
 
         Returns
         -------
-        List[Tuple[Any, Any]]
+        list[tuple[Hashable, Hashable]]
             Inter-community edges
         """
         inter_edges = []
@@ -258,7 +257,7 @@ class CEP(EdgeSelector):
                 inter_edges.append((u, v))
         return inter_edges
 
-    def _get_community_subgraphs(self, G: nx.Graph) -> Dict[int, nx.Graph]:
+    def _get_community_subgraphs(self, G: nx.Graph) -> dict[int, nx.Graph]:
         """
         Extract subgraph for each community.
 
@@ -269,7 +268,7 @@ class CEP(EdgeSelector):
 
         Returns
         -------
-        Dict[int, nx.Graph]
+        dict[int, nx.Graph]
             Mapping of community ID to subgraph
         """
         communities_dict = defaultdict(list)
@@ -346,13 +345,13 @@ class CEP(EdgeSelector):
         indices = dict.fromkeys(j for i in priority for j in incident[i])
         return [cuts[j] for j in indices]
 
-    def get_community_statistics(self) -> Dict[str, Any]:
+    def get_community_statistics(self) -> dict[str, Any]:
         """
         Get statistics about detected communities and edge removal.
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Dictionary containing:
             - num_communities: Number of detected communities
             - inter_community_edges: Number of inter-community edges

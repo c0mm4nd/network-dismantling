@@ -2,8 +2,9 @@
 
 import networkx as nx
 
-from .review import graph
 from network_dismantling.edge_selectors import CEP
+
+from .review import graph
 
 
 def evaluate(g, cuts, threshold=0.01):
@@ -31,5 +32,5 @@ if __name__ == "__main__":
     g = graph("opsahl-powergrid")
     print("seed,fraction,robustness")
     for seed in range(300):
-        method = CEP(random_state=seed)
+        method = CEP(seed=seed)
         print(seed, *evaluate(g, method.select(g, g.size())), sep=",", flush=True)

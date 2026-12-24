@@ -20,6 +20,7 @@ from network_dismantling.selector import selector_id
         (directed, "TAD", None, "num_nodes"),
         (edge_selectors, "BPDH", None, "num_edges"),
         (edge_selectors, "BPDHAccurate", "BPDH_Accurate", "num_edges"),
+        (edge_selectors, "CEP", None, "num_edges"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -61,3 +62,25 @@ def test_selector_api(package, name, old_name, keyword):
     with pytest.raises(TypeError):
         model.select(graph, 1, **{keyword: 1})
     assert nx.utils.graphs_equal(graph, original_graph)
+
+
+def test_random_state_for_cep():
+    cls = edge_selectors.CEP
+    model = cls(random_state=7)
+    assert model.seed == cls(seed=7).random_state == 7
+    model.random_state = 4
+    assert model.seed == 4
+    with pytest.raises(TypeError):
+        cls(random_state=7, seed=7)
+
+
+def test_dismantling_threshold_for_cep():
+    cls = edge_selectors.CEP
+    model = cls(dismantling_threshold=0.25)
+    assert (
+        model.target_fraction == cls(target_fraction=0.25).dismantling_threshold == 0.25
+    )
+    model.dismantling_threshold = 0.25 / 2
+    assert model.target_fraction == 0.25 / 2
+    with pytest.raises(TypeError):
+        cls(dismantling_threshold=0.25, target_fraction=0.25)
