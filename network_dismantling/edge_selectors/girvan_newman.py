@@ -1,10 +1,11 @@
 """Girvan & Newman (2002), doi:10.1073/pnas.122653799."""
 
+from collections.abc import Hashable, Iterator
 from itertools import islice
-from typing import Any, Iterator
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .edge_selector import EdgeSelector
 
@@ -21,7 +22,7 @@ class GirvanNewman(EdgeSelector):
             raise ValueError("Expected networkx or igraph")
         self.backend = backend
 
-    def iter_cuts(self, G: nx.Graph) -> Iterator[tuple[Any, Any]]:
+    def iter_cuts(self, G: nx.Graph) -> Iterator[tuple[Hashable, Hashable]]:
         """Yield individual cuts so callers can stop at a target partition."""
         require_simple_undirected(G)
         if self.backend == "igraph":
@@ -43,6 +44,12 @@ class GirvanNewman(EdgeSelector):
             graph.remove_edge(*edge)
             yield edge
 
-    def select(self, G: nx.Graph, num_edges: int) -> list[tuple[Any, Any]]:
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
+
+        Recompute unweighted edge betweenness after every cut on a simple undirected
+        graph.
+        """
         require_simple_undirected(G)
-        return list(islice(self.iter_cuts(G), max(0, min(num_edges, G.size()))))
+        return list(islice(self.iter_cuts(G), max(0, min(budget, G.size()))))

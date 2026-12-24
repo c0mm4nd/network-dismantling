@@ -36,7 +36,8 @@ def test_selector_contract(selector):
     original = graph.copy()
     assert selector.select(nx.Graph(), 3) == []
     assert selector.select(graph, 0) == []
-    assert selector.select(graph, -1) == []
+    with pytest.raises(ValueError):
+        selector.select(graph, -1)
     is_edge = isinstance(selector, GirvanNewman)
     operator = EdgeRemovalOperator() if is_edge else NodeRemovalOperator()
     after, selected = NetworkDismantler(selector, operator).dismantle(graph, 100)

@@ -1,6 +1,6 @@
 """Choose edges to cut while retaining the vertices.
 
-Call ``select(graph, num_edges)`` for a sequence of endpoint pairs. Use
+Call ``select(graph, budget)`` for a sequence of endpoint pairs. Use
 ``EdgeRemovalOperator`` to apply the cuts to a copy of the input graph.
 
 * ``GirvanNewman`` recomputes edge betweenness after each cut.
@@ -21,7 +21,7 @@ Call ``select(graph, num_edges)`` for a sequence of endpoint pairs. Use
 
     graph = nx.barbell_graph(5, 0)
     model = NetworkDismantler(GirvanNewman(), EdgeRemovalOperator())
-    residual, cuts = model.dismantle(graph, num_elements=1)
+    residual, cuts = model.dismantle(graph, budget=1)
     assert nx.number_connected_components(residual) == 2
 """
 
