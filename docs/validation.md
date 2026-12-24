@@ -1,6 +1,6 @@
 # Validation and reproduction
 
-All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. The [paper index](coverage.md) also lists papers without implementations.
+All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. CSV files and parametrized test IDs retain the [v0.1.0 names](conventions.md#migrating-existing-names). The [paper index](coverage.md) also lists papers without implementations.
 
 | Strongest comparison per selector | Selectors | Passing points of this type |
 | --- | ---: | ---: |
@@ -18,7 +18,7 @@ All **57 public selectors** have a [fixed small-graph quality check](../benchmar
 | Independent numerical replay of a local extension | 1 | 36/36 |
 | Target borrowed from another method | 1 | 23/24 |
 
-All **57 selectors** have an objective check. **49** have performance targets from a paper table, a released result, author code or a figure estimate. Another eight use different evidence. Only DNE_MF has a matching [BG paper column](#dne). Exact DNE is compared to the mean-field result as a proxy. SHEAR uses a patent, NetShield uses TIGER and CoreGDM runs the authors’ modules under a local driver. StrongPairGreedy and BPDH_Accurate use proven bounds. BruteForce uses an independent integer program. MultiscaleEntanglementCentrality is a local extension checked by a second numerical implementation. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
+All **57 selectors** have an objective check. **49** have performance targets from a paper table, a released result, author code or a figure estimate. Another eight use different evidence. Only DNE_MF has a matching [BG paper column](#dne). Exact DNE is compared to the mean-field result as a proxy. SHEAR uses a patent, NetShield uses TIGER and CoreGDM runs the authors’ modules under a local driver. StrongPairGreedy and BPDHAccurate use proven bounds. BruteForce uses an independent integer program. MultiscaleEntanglementCentrality is a local extension checked by a second numerical implementation. The [experiment notes](experiments.md#additional-performance-comparisons) describe the limits of each comparison.
 
 Selectors with multiple sources count once under their strongest evidence. For example, GirvanNewman contributes a label check and 15 figure estimates. A method can miss targets even when it has an external reference.
 
@@ -41,7 +41,7 @@ The following 12 measurements fall short of the published results with the exist
 | AcquaintanceImmunization at exponent 2.2 | Critical fraction 0.29011 vs about 0.25 | [Enumerated respondent and neighbor choices](../tests/test_acquaintance_sparse.py) verify the nomination rates in [Cohen et al.](https://arxiv.org/abs/cond-mat/0207387). Graph size and the degree cutoff differ in the [main experiment](experiments.md#acquaintance-immunization). |
 | GirvanNewman at 7.5 external neighbors | Accuracy 28.62% vs about 32.5% | Both backends [remove an edge of maximum betweenness at every step](../tests/test_girvan_benchmark.py) on small graphs, as specified by [Girvan and Newman](https://arxiv.org/pdf/cond-mat/0112110#page=3). The [benchmark](experiments.md#girvannewman) makes local choices for graph generation and label assignment. |
 
-The [review list](../benchmarks/reviewed_gaps.py) records the specific datasets, metrics, reference values and observed results. A `NOTE` leaves `meets_target=False` and the original numerical totals intact. Review the implementation again if the corresponding algorithm or experiment changes. The full suite also has three misses outside this list. BPDH_Accurate uses another method’s reference and SHEAR has two patent comparisons without the original model. These have no whole-method confirmation against the cited authors’ implementation.
+The [review list](../benchmarks/reviewed_gaps.py) records the specific datasets, metrics, reference values and observed results. A `NOTE` leaves `meets_target=False` and the original numerical totals intact. Review the implementation again if the corresponding algorithm or experiment changes. The full suite also has three misses outside this list. BPDHAccurate uses another method’s reference and SHEAR has two patent comparisons without the original model. These have no whole-method confirmation against the cited authors’ implementation.
 
 The repository applies one-sided tolerances. Smaller areas, residuals and removal sets always pass when better. For LCC loss, core loss, follower fraction, accuracy and area over the curve (AOC), larger values pass. For AD/MIND a lower MIND area increases the ratio, so the minimum acceptable ratio is the published ratio divided by 1.03. Label sets and known optima require equality. The papers use different objectives. Each comparison counts one dataset and method at one operating point. TAD contributes 71 comparisons across 56 fixed budgets and 15 full curves.
 
@@ -84,7 +84,7 @@ The repository applies one-sided tolerances. Smaller areas, residuals and remova
 | [CoreGDM tree stage and BruteForce](../benchmarks/results/forests.csv) | Cuts before the tree threshold | No excess | 9/9 |
 | [DisintegrationCircleModel](../benchmarks/results/chicago.csv) | LCC fractions on Chicago Sketch | 0.02 absolute | 4/4 |
 | [BruteForce](../benchmarks/component_order.py) | Minimum vertex cuts under a component size limit | Exact | 14/14 |
-| [BPDH_Accurate](../benchmarks/cycle_rank.py) | Minimum edge cuts for a forest on 12 graphs | Exact | 12/12 |
+| [BPDHAccurate](../benchmarks/cycle_rank.py) | Minimum edge cuts for a forest on 12 graphs | Exact | 12/12 |
 | [BPDH and its local variant](../benchmarks/results/email_cores.csv) | Fractions to reach a forest and the final size bound | 0.02 absolute | 2/4 |
 | [GreedyCoreCut](../benchmarks/results/enron.csv) | Percentage of Enron 5-core vertices lost at four budgets | No shortfall | 4/4 |
 | [CollapsedCore and CollapsedTruss](../benchmarks/results/facebook.csv) | Fraction of the initial core or truss lost as followers on Facebook | 2 percentage points | 2/2 |
@@ -301,7 +301,7 @@ done
 python -m benchmarks.shear_archive "$out/runs" "$out"
 python -m benchmarks.shear_archive --summary "$out" "$out/cache"
 echo 'method,forest,largest,cuts' > "$out/email_cores.csv"
-for method in BPDH BPDH_Accurate
+for method in BPDH BPDHAccurate
 do
     python -m benchmarks.email_cores "$out/cache" "$method" >> "$out/email_cores.csv"
 done
@@ -361,8 +361,8 @@ The [reference tests](../tests/test_method_references.py) preserve independent c
 | EntanglementCentrality, MultiscaleEntanglementCentrality | Entropies from singular values of a matrix exponential. |
 | BruteForce, AcquaintanceImmunization, NetShield, MultiplexHDA | Cycle optimum, 4,096 nominations against the sampling law, dense shield values and enumeration of mutually connected subsets. |
 | CollapsedCore, WeakNeighbor, CollapsedTruss, GreedyCoreCut, ShapleyCoreCut | Independent peeling, exhaustive cut scores, degree surplus and exact Shapley sums on a house graph. |
-| BPDH, BPDH_Accurate, LaplacianEdgeDismantling | Cycle-rank bounds and dense Fiedler bisections. |
+| BPDH, BPDHAccurate, LaplacianEdgeDismantling | Cycle-rank bounds and dense Fiedler bisections. |
 | StrongPairGreedy | Transitive closure after each candidate deletion. |
 | DisintegrationCircleModel, GA_SNDHC, RegionCentralityRSD, RegionCentralityRSE, TileDamage | Exhaustive two-circle placements, residual incident edges or degrees and interior crossings in two and three dimensions. |
-| PathAttackGreedySelector, PathAttackLPSelector, EigenScoreCutSelector, NaiveEdgeCutSelector | Minimum deletions for parallel routes with shorter and equal-length alternatives. |
-| CoreGDM, SHEARSelector | Exhaustive forest centroids and per-step reward and ANC from independent path queries. These checks cover individual stages of the learned methods. |
+| PathAttackGreedy, PathAttackLP, EigenScoreCut, NaiveEdgeCut | Minimum deletions for parallel routes with shorter and equal-length alternatives. |
+| CoreGDM, SHEAR | Exhaustive forest centroids and per-step reward and ANC from independent path queries. These checks cover individual stages of the learned methods. |

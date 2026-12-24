@@ -17,7 +17,7 @@ Choose nodes, edges or spatial regions to remove from a NetworkX graph, then mea
 
 ## Installation
 
-The examples below use the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
+The examples use the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
 
 ```bash
 python -m pip install "network-dismantling>=0.1.0"
@@ -45,7 +45,7 @@ from network_dismantling.evaluators import DismantlingEvaluator, LCCSizeMetric, 
 
 G = nx.karate_club_graph()
 dismantler = NetworkDismantler(Degree(), NodeRemovalOperator())
-dismantled_graph, removed_nodes = dismantler.dismantle(G, budget=5)
+dismantled_graph, removed_nodes = dismantler.dismantle(G, 5)
 print(f"Removed nodes: {removed_nodes}")
 
 # Evaluate the result
@@ -62,7 +62,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 ### Node Selection Algorithms
 
 #### State-of-the-Art (2023-2026)
-- **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGD_NA` (formerly `LGDNA`) supports RA2, CND and RA2num.
+- **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGD_NA` supports RA2, CND and RA2num.
 - **MIND** (AAAI 2026) learns node removal sequences from graph structure without handcrafted features.
 - **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This [CPU implementation](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#spr) trains on the input graph and ranks nodes by their learned scores.
 - **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
@@ -87,7 +87,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 
 #### Deep Learning
 - **MIND** runs the pretrained policy offline. Use `MIND(target_fraction=0.1)` for the paper’s stopping rule.
-- **DCRS** (formerly `DCRSSelector`) (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#nirm).
+- **DCRS** (WWW 2023) learns diffusion and role scores. **NIRM** (CIKM 2022) ranks nodes in one pass with [external weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#nirm).
 - **GDM** (2021) ranks nodes with graph attention. **CoreGDM** (2023) focuses on the residual 2-core. With [published weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#gdm-and-explosive-immunization), use `GDM(checkpoint=path)` or `CoreGDM(checkpoint=path)` for the authors’ attention direction.
 - **FINDER** supports the authors’ 78,000-step checkpoint and a local feature-based DQN. See [benchmark results](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#finder).
 - `GASC_BA()` trains on Barabási–Albert graphs. `GASC_CM(target_graph=G)` trains on configuration models tailored to the input graph. See the [training budgets](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#gasc).
@@ -107,9 +107,9 @@ For networks with geographic coordinates (`pos` attribute):
 - **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core. ShapleyCoreCut takes the [top edges from one sampled ranking](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#shapleycorecut-on-karate-club).
 - **GirvanNewman** recalculates edge betweenness after each cut.
-- **BPDH** (2024) uses belief propagation to remove edges. The local [BPDHAccurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdh_accurate-forest-target) (formerly `BPDH_Accurate`) variant removes the minimum number of edges needed to leave a forest.
-- **SHEAR** (formerly `SHEARSelector`) (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEAR.from_pretrained(seed=0)`.
-- **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLP` (formerly `PathAttackLPSelector`) or `PathAttackGreedy` (formerly `PathAttackGreedySelector`). **EigenScoreCut** (formerly `EigenScoreCutSelector`) and **NaiveEdgeCut** (formerly `NaiveEdgeCutSelector`) provide alternative rankings.
+- **BPDH** (2024) uses belief propagation to remove edges. The local [BPDHAccurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdhaccurate-forest-target) variant removes the minimum number of edges needed to leave a forest.
+- **SHEAR** (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEAR.from_pretrained(seed=0)`.
+- **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLP` or `PathAttackGreedy`. **EigenScoreCut** and **NaiveEdgeCut** provide alternative rankings.
 
 ### Directed Network Algorithms
 
@@ -148,7 +148,7 @@ For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree`
 
 **CPU time to select five nodes (milliseconds)**
 
-| Nodes | Degree | AdaptiveDegree | CoreHD | LGDNA (RA2) | MIND |
+| Nodes | Degree | AdaptiveDegree | CoreHD | LGD_NA (RA2) | MIND |
 |---:|---:|---:|---:|---:|---:|
 | 100 | 0.010 | 0.179 | 0.701 | 0.191 | 3.851 |
 | 1,000 | 0.101 | 1.913 | 7.445 | 2.100 | 26.352 |
@@ -203,14 +203,12 @@ print(f"{len(cells)} circles cover {len(nodes_to_remove)} distinct nodes")
 import networkx as nx
 from network_dismantling import NetworkDismantler
 from network_dismantling.node_selectors import NodeSelector
+from network_dismantling.selector import validate_budget
 from network_dismantling.operators import NodeRemovalOperator
 
 class Closeness(NodeSelector):
     def select(self, G, budget):
-        if isinstance(budget, bool) or not isinstance(budget, int):
-            raise TypeError("budget must be an integer")
-        if budget < 0:
-            raise ValueError("budget must be non-negative")
+        budget = validate_budget(budget)
         scores = nx.closeness_centrality(G)
         return sorted(scores, key=scores.get, reverse=True)[:budget]
 
@@ -330,4 +328,4 @@ The [2017–2026 index](https://github.com/c0mm4nd/network-dismantling/blob/dev/
 - [Changes since 0.0.1](https://github.com/c0mm4nd/network-dismantling/blob/dev/CHANGELOG.md)
 - **Issues**: [GitHub Issues](https://github.com/c0mm4nd/network-dismantling/issues)
 - [Example guide](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md)
-- [Release instructions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/releasing.md)\n
+- [Release instructions](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/releasing.md)

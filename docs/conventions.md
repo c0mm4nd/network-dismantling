@@ -1,9 +1,9 @@
 # Naming and public API conventions
 
 Use these rules for new code and for reviewing changes to the framework.
-The migration targets below describe future APIs. For working examples on
-**v0.1.0**, see the [quick start](../README.md#quick-start) and
-[architecture guide](../ARCHITECTURE.md).
+The [quick start](../README.md#quick-start) and [architecture guide](../ARCHITECTURE.md)
+use the development checkout. The [changelog](../CHANGELOG.md#unreleased)
+summarizes the changes since **v0.1.0**.
 
 ## Naming an algorithm
 
@@ -57,13 +57,13 @@ depends on the implementation.
 | `NetworkDismantler.dismantle` | `num_elements` |
 | `DismantlingEvaluator.compare_strategies` | `num_nodes_to_remove` |
 
-### Target API for new implementations and migrations
+### Development API
 
 Use `G` for the input graph and `budget` for the maximum number of elements
 to select. Support both positional and keyword calls. Preserve positional
 order when migrating the following interfaces.
 
-| Target call | Result |
+| Call | Result |
 |---|---|
 | `selector.select(G, budget=k)` | Ordered list of node IDs or edge pairs |
 | `operator.operate(G, elements)` | Residual graph copied from the input |
@@ -85,9 +85,9 @@ order when migrating the following interfaces.
   indices and covered vertices. A circle budget can cover many vertices.
 
 **Compatibility case.** In v0.1.0, `MinSum.select(G, 0)` and `MinSum.select(G)`
-request the full dismantling order. Introduce a named full-order method before
-migrating this behavior. Keep the legacy calls working during the transition
-and distinguish them from the new explicit `budget=0` call.
+request the full dismantling order. Use `MinSum.dismantling_set(G)` to request
+that order explicitly. Both older calls and `num_nodes=0` still work.
+The explicit `budget=0` and the dismantler's zero budget select nothing.
 
 ### Parameters and documentation
 
@@ -106,19 +106,41 @@ a naming change.
 
 ## Migrating existing names
 
-The right column lists proposed public spellings. Use the left column in
-examples until the corresponding migration ships.
+The development checkout exports the names in the right column. Earlier
+spellings remain available through explicit imports. Benchmark rows and
+evaluator result keys retain their original identifiers.
 
-| v0.1.0 | Target |
+| v0.1.0 | Development checkout |
 |---|---|
 | `GASC_BA`, `GASC_CM`, `GA_SNDHC`, `DNE_MF` | Unchanged |
 | `LGDNA` (LGD-NA) | `LGD_NA` |
+| `node_selectors.lgdna` | `node_selectors.lgd_na` |
 | `BPDH_Accurate` | `BPDHAccurate` |
 | `DCRSSelector`, `SHEARSelector` | `DCRS`, `SHEAR` |
 | `PathAttackLPSelector`, `PathAttackGreedySelector` | `PathAttackLP`, `PathAttackGreedy` |
 | `NaiveEdgeCutSelector`, `EigenScoreCutSelector` | `NaiveEdgeCut`, `EigenScoreCut` |
+| Optional `LLMNodeSelector`, `LLMEdgeSelector` | `LLMNode`, `LLMEdge` in the corresponding `llm` modules |
 | `evaluators.global_effiency` | `evaluators.global_efficiency` |
 | `TemporalNodeNeighborEgdesRemovalOperator` | `TemporalNodeNeighborEdgesRemovalOperator` |
+
+| Entry point | Earlier parameter | Current parameter |
+|---|---|---|
+| `MHRL`, `AMH`, `CEP` | `random_state` | `seed` |
+| `FitnessCentrality`, `MinSum` | `max_iter` | `max_iterations` |
+| `ExplosiveImmunization` | `num_iterations` | `max_iterations` (legacy deterministic trial count) |
+| `MinSum` | `T`, `tree_break_threshold_C`, `rg_target_C` | `time_horizon`, `tree_break_size`, `reinsertion_size` |
+| `CoreHD.dismantling_set`, `target_count`, `reinsert` | `fraction` | `target_fraction` |
+| `BruteForce`, `CEP`, FINDER's `NetworkEnvironment` | `target_size_ratio`, `dismantling_threshold`, `target_lcc_ratio` respectively | `target_fraction` |
+| `TileDamage.select_tiles` | `num_tiles` | `budget` in whole tiles |
+| `AcquaintanceImmunization.select_sparse`, `BruteForce.greedy_fallback` | `num_nodes` | `budget` in vertices |
+
+For CoreHD, BruteForce and the removal-curve helpers, the maximum component
+size is inclusive and relative to the original node count. CEP splits groups
+above that fraction of the original graph. FINDER's environment uses an
+inclusive fraction of the initial largest component. MIND uses a strict
+cutoff relative to the original node count when the fraction is positive.
+
+### Migration checklist
 
 1. **Check for collisions.** The [DCRS module](../network_dismantling/node_selectors/dcrs.py)
    already defines a neural network called `DCRS`. A package-level selector

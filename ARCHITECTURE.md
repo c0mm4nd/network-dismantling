@@ -45,7 +45,7 @@ The library operates on NetworkX graphs. A selector chooses elements, an operato
 
 ### Strategy comparison
 
-The following example compares two selectors on the same graph. When dismantlers share a class, the result keys include the selector name. Repeated selectors get suffixes such as `#2`. A unique dismantler class retains its class name as the key.
+The following example compares two selectors on the same graph. When dismantlers share a class, the result keys include the stable selector ID used in benchmark results. Repeated selectors get suffixes such as `#2`. A unique dismantler class retains its class name as the key.
 
 ```python
 import networkx as nx
@@ -73,14 +73,13 @@ A selector implements `select`. An evaluation metric supplies both `name` and `c
 
 ```python
 import networkx as nx
-from network_dismantling import ElementSelector, EvaluationMetric
+from network_dismantling import EvaluationMetric
+from network_dismantling.node_selectors import NodeSelector
+from network_dismantling.selector import validate_budget
 
-class IsolatesFirst(ElementSelector):
+class IsolatesFirst(NodeSelector):
     def select(self, G, budget):
-        if isinstance(budget, bool) or not isinstance(budget, int):
-            raise TypeError("budget must be an integer")
-        if budget < 0:
-            raise ValueError("budget must be non-negative")
+        budget = validate_budget(budget)
         return list(nx.isolates(G))[:budget]
 
 class EdgeCountMetric(EvaluationMetric):

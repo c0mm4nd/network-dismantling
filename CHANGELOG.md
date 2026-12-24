@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Python API
+
+- Call `selector.select(G, budget=5)`, `dismantler.dismantle(G, budget=5)` or
+  `DismantlingEvaluator.compare_strategies(G, models, budget=5, evaluator=ev)`.
+  Positional calls and the former keywords still work. Supplying both names
+  for one argument raises `TypeError`. Negative budgets now raise `ValueError`.
+  Zero returns an empty selection.
+- Use `MinSum().dismantling_set(G)` for the variable-size order. Direct
+  `select(G)`, `select(G, 0)` and `select(G, num_nodes=0)` retain that behavior.
+  Use `select(G, budget=0)` for an empty list.
+- Import `LGD_NA`, `BPDHAccurate`, `DCRS`, `SHEAR`, `PathAttackLP`,
+  `PathAttackGreedy`, `EigenScoreCut` and `NaiveEdgeCut` from the appropriate
+  selector packages. The DCRS network remains at `node_selectors.dcrs.DCRS`.
+  Optional integrations use `LLMNode` and `LLMEdge` in their respective modules.
+- Prefer `seed`, `max_iterations` and `target_fraction` for the corresponding
+  options. The [migration tables](docs/conventions.md#migrating-existing-names)
+  list the old spellings, including the corrected global efficiency module
+  and temporal removal operator. Previous imports and keywords are deprecated
+  aliases with no scheduled removal. Wildcard imports expose one spelling per
+  algorithm. Existing CSV identifiers and evaluation labels remain stable.
+
 ## [0.1.0](https://github.com/c0mm4nd/network-dismantling/releases/tag/v0.1.0) · 2026-12-23
 
 [PyPI distribution](https://pypi.org/project/network-dismantling/0.1.0/) · [Source code](https://github.com/c0mm4nd/network-dismantling/tree/v0.1.0)

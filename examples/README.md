@@ -1,13 +1,13 @@
 # Network Dismantling Examples
 
-These 14 tutorials use the API in version 0.1.0 and later. The scripts live in the Git repository. For a short example that runs with the PyPI package alone, see the [Quick Start](../README.md#quick-start).
+These 14 tutorials use the API in the `dev` checkout. The scripts live in the Git repository. For a short example that runs with the PyPI package alone, see the [Quick Start](../README.md#quick-start).
 
 ## Quick Start
 
 Use Python 3.10–3.13. Run the scripts from the repository root.
 
 ```bash
-git clone https://github.com/c0mm4nd/network-dismantling.git
+git clone --branch dev https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
 python -m pip install -e .
 python examples/01_basic_node_selection.py

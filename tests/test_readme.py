@@ -4,7 +4,7 @@ import csv
 import re
 from pathlib import Path
 
-from benchmarks import selection_time
+from benchmarks import coverage, selection_time
 
 ROOT = Path(__file__).resolve().parents[1]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -18,8 +18,17 @@ def test_catalog_and_literature_totals():
     with (ROOT / "benchmarks/results/methods.csv").open() as source:
         methods = list(csv.DictReader(source))
     catalog = section("Algorithm Catalog")
-    for row in methods:
-        assert re.search(rf"\b{row['method']}\b", catalog), row["method"]
+    by_id = coverage.selectors()
+    assert set(by_id) == {row["method"] for row in methods}
+    names = [
+        name
+        for module in (coverage.node, coverage.edge, coverage.directed, coverage.spatial)
+        for name in module.__all__
+        if getattr(module, name) in by_id.values()
+    ]
+    assert len(names) == len(methods)
+    for name in names:
+        assert re.search(rf"\b{name}\b", catalog), name
     compared = [r for r in methods if int(r["literature_points"])]
     passed = sum(r["literature_met"] == r["literature_points"] for r in compared)
     points = sum(int(r["literature_points"]) for r in compared)
@@ -54,7 +63,7 @@ def test_measurement_table_matches_recorded_runs():
         results = list(csv.DictReader(source))
     guide = section("Performance Guide")
     names = ["Degree", "AdaptiveDegree", "CoreHD", "LGDNA", "MIND"]
-    assert "| Nodes | Degree | AdaptiveDegree | CoreHD | LGDNA (RA2) | MIND |" in guide
+    assert "| Nodes | Degree | AdaptiveDegree | CoreHD | LGD_NA (RA2) | MIND |" in guide
     assert len(results) == len(names) * len(selection_time.SIZES)
     for n in selection_time.SIZES:
         rows = [r for r in results if int(r["nodes"]) == n]
