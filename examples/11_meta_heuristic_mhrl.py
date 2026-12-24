@@ -172,7 +172,7 @@ def example_operator_learning():
     )
 
     # Run selection
-    removed = selector.select(G, num_nodes=5)
+    removed = selector.select(G, budget=5)
 
     print(f"\nRemoved nodes: {removed}")
     print("\nNote: MHRL uses Q-learning to learn which operators (Swap, Shift, Reverse)")

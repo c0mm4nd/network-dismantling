@@ -4,7 +4,7 @@ from collections.abc import Hashable
 import random
 import networkx as nx
 
-from .._api import legacy_attribute, selection
+from .._api import legacy_attribute, renamed_keywords, selection
 from .node_selector import NodeSelector
 from ..utils.common import require_simple_undirected
 
@@ -98,18 +98,19 @@ class MHRL(_Search):
     "reverse") as operators. Action IDs are stable across all subsets.
     """
 
+    @renamed_keywords(random_state="seed")
     def __init__(
         self,
         max_iterations=4000,
         alpha=0.1,
         gamma=0.9,
         epsilon=0.3,
-        random_state=None,
+        seed=None,
         sigma=0.7,
         *,
         operators=None,
     ):
-        super().__init__(max_iterations, random_state)
+        super().__init__(max_iterations, seed)
         names = self.action_space if operators is None else tuple(operators)
         if (
             not names

@@ -58,6 +58,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "CollectiveInfluence", None, "num_nodes"),
         (node_selectors, "ExplosiveImmunization", None, "num_nodes"),
         (node_selectors, "LGD_NA", "LGDNA", "num_nodes"),
+        (node_selectors, "MHRL", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -160,6 +161,18 @@ def test_corehd_fraction_alias():
     )
     with pytest.raises(TypeError):
         model.dismantling_set(graph, target_fraction=0.25, fraction=0.25)
+
+
+def test_random_state_for_mhrl():
+    cls = node_selectors.MHRL
+    instance = cls()
+    assert instance.Q_table is instance.q_table
+    model = cls(random_state=7)
+    assert model.seed == cls(seed=7).random_state == 7
+    model.random_state = 4
+    assert model.seed == 4
+    with pytest.raises(TypeError):
+        cls(random_state=7, seed=7)
 
 
 def test_explosive_immunization_iterations():
