@@ -1,11 +1,13 @@
-import networkx as nx
-from typing import List
-from openai import OpenAI
 import os
 import warnings
+from collections.abc import Hashable
+
+import networkx as nx
+from openai import OpenAI
 from pydantic import BaseModel, Field, StrictInt
 
-from ..selector import ElementSelector
+from .._api import selection
+from .node_selector import NodeSelector
 
 
 class SelectionResponse(BaseModel):
@@ -13,19 +15,21 @@ class SelectionResponse(BaseModel):
     Model to represent the response from the LLM.
     """
 
-    nodes: List[StrictInt] = Field(
+    nodes: list[StrictInt] = Field(
         ..., description="List of node IDs selected by the LLM."
     )
 
 
-class LLMNodeSelector(ElementSelector):
+class LLMNode(NodeSelector):
     """
     Selects nodes using a Large Language Model (LLM) from OpenAI.
     """
 
+    _selector_id = "LLMNodeSelector"
+
     def __init__(self, api_key: str | None = None, model: str = "gpt-4o-mini"):
         """
-        Initializes the LLMNodeSelector.
+        Initializes the LLMNode.
 
         :param api_key: OpenAI API key. If None, it will use the OPENAI_API_KEY environment variable.
         :param model: The model to use for the completion.
@@ -64,15 +68,14 @@ class LLMNodeSelector(ElementSelector):
 
         return f"The network has {G.number_of_nodes()} nodes and {G.number_of_edges()} edges.\nNodes: {nodes}\nEdges: {edges}"
 
-    def select(self, G: nx.Graph, num_elements: int) -> List[int]:
-        """
-        Selects nodes to remove from the graph based on LLM's analysis.
+    @selection("num_elements")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        :param G: The input graph.
-        :param num_elements: The number of nodes to select.
-        :return: A list of nodes to be removed.
+        Send integer node IDs and graph data to OpenAI. Invalid replies use degree
+        ranking.
         """
-        budget = min(num_elements, G.number_of_nodes())
+        budget = min(budget, G.number_of_nodes())
         if budget <= 0:
             return []
         prompt = (
@@ -105,3 +108,6 @@ class LLMNodeSelector(ElementSelector):
             stacklevel=2,
         )
         return sorted(G, key=G.degree.__getitem__, reverse=True)[:budget]
+
+
+LLMNodeSelector = LLMNode

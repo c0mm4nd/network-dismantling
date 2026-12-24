@@ -37,3 +37,18 @@ def test_node_fallback_ranks_by_degree(selector, content):
 def test_no_request_for_zero_budget(selector):
     assert selector.select(nx.path_graph(3), 0) == []
     selector.client.chat.completions.create.assert_not_called()
+
+
+def test_budget_and_name_compatibility(selector):
+    from network_dismantling.node_selectors.llm import LLMNode
+    from network_dismantling.node_selectors import NodeSelector
+
+    assert LLMNode is LLMNodeSelector
+    assert isinstance(selector, NodeSelector)
+    graph = nx.path_graph(3)
+    assert selector.select(graph, budget=0) == selector.select(graph, num_elements=0) == []
+    with pytest.raises(ValueError):
+        selector.select(graph, -1)
+    with pytest.raises(TypeError):
+        selector.select(graph, num_elements=1, budget=1)
+    selector.client.chat.completions.create.assert_not_called()
