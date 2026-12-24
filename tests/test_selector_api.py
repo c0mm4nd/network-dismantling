@@ -41,6 +41,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "CIDR", None, "num_nodes"),
         (node_selectors, "CollapsedCore", None, "num_nodes"),
         (node_selectors, "CollapsedTruss", None, "num_nodes"),
+        (node_selectors, "CommunityBridge", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

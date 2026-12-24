@@ -1,10 +1,10 @@
 """Adaptive community dismantling following Musciotto and Miccichè (2023)."""
 
-from collections.abc import Callable, Iterable
-from typing import Any
+from collections.abc import Callable, Hashable, Iterable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -27,11 +27,17 @@ class CommunityBridge(NodeSelector):
         self.seed = seed
         self.global_ranking = global_ranking
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Target intercommunity bridges while eligible candidates remain. Requires a
+        simple undirected graph.
+        """
         require_simple_undirected(G)
         graph = G.copy()
         selected = []
-        for _ in range(num_nodes):
+        for _ in range(budget):
             if self.global_ranking and len(graph) <= 3:
                 break
             if not self.global_ranking and not graph.number_of_edges():
