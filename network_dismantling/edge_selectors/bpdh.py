@@ -10,6 +10,7 @@ This algorithm targets higher-order structures (k-cliques, k-cavities, k-plex, e
 by removing edges, transforming the network into a forest.
 """
 
+from collections.abc import Hashable
 from heapq import heapify, heappop, heappush
 
 import networkx as nx
@@ -17,6 +18,7 @@ import numpy as np
 from typing import List, Tuple
 from scipy.special import expit
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 
 from .edge_selector import EdgeSelector
@@ -42,11 +44,17 @@ class BPDH(EdgeSelector):
         self.x = x
         self.max_component = max_component
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple]:
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
+
+        Cut edges by belief propagation until the target core disappears or the budget
+        runs out. Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
         graph = G.copy()
         removed = []
-        for _ in range(min(num_edges, graph.number_of_edges())):
+        for _ in range(min(budget, graph.number_of_edges())):
             cores = nx.core_number(graph)
             if max(cores.values(), default=0) < self.target_k:
                 largest = max(nx.connected_components(graph), key=len)
