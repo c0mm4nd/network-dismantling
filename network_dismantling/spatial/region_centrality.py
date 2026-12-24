@@ -7,18 +7,15 @@ Disintegrating spatial networks based on region centrality.
 Chaos, 31(6), 061101. DOI: 10.1063/5.0046731
 """
 
+from collections.abc import Hashable
 import networkx as nx
 from typing import List
 from tqdm import tqdm
 
-from network_dismantling.selector import ElementSelector
+from .._api import selection
+from ..node_selectors.node_selector import NodeSelector
 from ._grid import circles
 from .utils import SpatialUtils, Circle
-
-
-class NodeSelector(ElementSelector):
-    """Base class for node selectors - compatibility wrapper."""
-    pass
 
 
 class RegionCentralityRSD(NodeSelector):
@@ -59,16 +56,11 @@ class RegionCentralityRSD(NodeSelector):
         """All RSD vertices under the circle budget on the intersection grid."""
         return circles(G, self, edges=False, seed=seed)
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List:
-        """
-        Select nodes using RSD (Recalculated Sum of Degrees).
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs from the selected set.
 
-        Args:
-            G: Spatial graph
-            num_nodes: Target number of nodes (approximation)
-
-        Returns:
-            List of nodes to remove
+        Select circles by degree sum using 2D positions and truncate the covered set.
         """
         if G.number_of_nodes() == 0:
             return []
@@ -120,7 +112,7 @@ class RegionCentralityRSD(NodeSelector):
             # Remove from working graph (recalculate for next iteration)
             G_work.remove_nodes_from(nodes_in_circle)
 
-        return list(selected_nodes)[:num_nodes]
+        return list(selected_nodes)[:budget]
 
 
 class RegionCentralityRSE(NodeSelector):
