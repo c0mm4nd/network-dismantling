@@ -22,7 +22,8 @@ def test_recalculation_and_oversized_budget():
     selected = FitnessCentrality(adaptive=True).select(graph, 20)
     assert selected[:2] == [0, 5]
     assert set(selected) == set(graph)
-    assert FitnessCentrality().select(graph, -1) == []
+    with pytest.raises(ValueError):
+        FitnessCentrality().select(graph, -1)
 
 
 def test_figure_three_chain_maxima():

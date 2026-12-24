@@ -48,6 +48,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "EntanglementCentrality", None, "num_nodes"),
         (node_selectors, "MultiscaleEntanglementCentrality", None, "num_nodes"),
         (node_selectors, "FINDER", None, "num_nodes"),
+        (node_selectors, "FitnessCentrality", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -130,3 +131,13 @@ def test_dcrs_model_is_separate():
 
     assert issubclass(DCRS, nn.Module)
     assert DCRS is not node_selectors.DCRS
+
+
+def test_max_iter_for_fitnesscentrality():
+    cls = node_selectors.FitnessCentrality
+    model = cls(max_iter=7)
+    assert model.max_iterations == cls(max_iterations=7).max_iter == 7
+    model.max_iter = 4
+    assert model.max_iterations == 4
+    with pytest.raises(TypeError):
+        cls(max_iter=7, max_iterations=7)
