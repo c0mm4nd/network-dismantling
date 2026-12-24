@@ -4,7 +4,7 @@ import networkx as nx
 
 from network_dismantling import NetworkDismantler
 from network_dismantling.directed import TAD
-from network_dismantling.node_selectors import LGDNA, MIND, AdaptiveDegree
+from network_dismantling.node_selectors import LGD_NA, MIND, AdaptiveDegree
 from network_dismantling.operators import NodeRemovalOperator
 
 
@@ -13,9 +13,9 @@ def main() -> None:
     print("Karate club | five-node budget")
     for name, selector in [
         ("Adaptive degree", AdaptiveDegree()),
-        ("LGD-NA / RA2", LGDNA()),
-        ("LGD-NA / CND", LGDNA("CND")),
-        ("LGD-NA / RA2num", LGDNA("RA2num")),
+        ("LGD-NA / RA2", LGD_NA()),
+        ("LGD-NA / CND", LGD_NA("CND")),
+        ("LGD-NA / RA2num", LGD_NA("RA2num")),
         ("MIND", MIND()),
     ]:
         dismantler = NetworkDismantler(selector, NodeRemovalOperator())

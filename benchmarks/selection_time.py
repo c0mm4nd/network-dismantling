@@ -1,6 +1,5 @@
 """Reproduce the README's CPU selection times with python -m benchmarks.selection_time."""
 
-from network_dismantling.selector import selector_id
 from statistics import median
 from time import perf_counter_ns
 
@@ -8,12 +7,13 @@ import networkx as nx
 import torch
 
 from network_dismantling.node_selectors import (
+    LGD_NA,
+    MIND,
     AdaptiveDegree,
     CoreHD,
     Degree,
-    LGDNA,
-    MIND,
 )
+from network_dismantling.selector import selector_id
 
 SIZES = (100, 1_000, 10_000, 20_000)
 BUDGET = 5
@@ -39,7 +39,7 @@ def measure(selector, graph):
 
 def main():
     torch.set_num_threads(1)
-    selectors = [Degree(), AdaptiveDegree(), CoreHD(seed=0), LGDNA(), MIND()]
+    selectors = [Degree(), AdaptiveDegree(), CoreHD(seed=0), LGD_NA(), MIND()]
     print("nodes,edges,selector,median_ms,lcc")
     for n in SIZES:
         graph = nx.barabasi_albert_graph(n, 2, seed=42)

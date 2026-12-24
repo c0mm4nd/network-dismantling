@@ -12,7 +12,7 @@ For higher-order networks, see the [SPR adaptation](#spr) below.
 
 [Adler et al.](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) evaluated dynamic removal using the area under the largest connected component (LCC) curve. Their local rules ranked highly across domains, while recomputed node betweenness led overall. Figure 2 covers 1,296 networks without reinsertion and 1,237 with reinsertion.
 
-[`LGDNA`](../network_dismantling/node_selectors/lgdna.py) implements the dynamic CPU variant without reinsertion. For adjacent nodes with degrees `d_i`, `d_j` and `c` shared neighbors, it scores each edge according to the selected rule.
+[`LGD_NA`](../network_dismantling/node_selectors/lgdna.py) implements the dynamic CPU variant without reinsertion. For adjacent nodes with degrees `d_i`, `d_j` and `c` shared neighbors, it scores each edge according to the selected rule.
 
 | Rule | Edge weight |
 |---|---|

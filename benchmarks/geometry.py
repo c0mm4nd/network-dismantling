@@ -1,8 +1,10 @@
 """Adler et al. Table 17, undirected projection of College Messages."""
 
-from scipy.integrate import simpson
 import networkx as nx
-from network_dismantling.node_selectors import LGDNA
+from scipy.integrate import simpson
+
+from network_dismantling.node_selectors import LGD_NA
+
 from .review import graph
 
 TARGETS = {"CND": 0.1426, "RA2": 0.1427, "RA2num": 0.1431}
@@ -29,7 +31,7 @@ if __name__ == "__main__":
     for rule in TARGETS:
         h = g.copy()
         sizes = []
-        for v in LGDNA(rule).select(g, len(g)):
+        for v in LGD_NA(rule).select(g, len(g)):
             h.remove_node(v)
             sizes.append(max(map(len, nx.connected_components(h)), default=0))
             if sizes[-1] < 0.1 * len(g):

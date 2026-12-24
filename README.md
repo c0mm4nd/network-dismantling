@@ -62,7 +62,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 ### Node Selection Algorithms
 
 #### State-of-the-Art (2023-2026)
-- **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGDNA` supports RA2, CND and RA2num.
+- **LGD-NA** (ICLR 2026) ranks nodes using local edge distances. `LGD_NA` (formerly `LGDNA`) supports RA2, CND and RA2num.
 - **MIND** (AAAI 2026) learns node removal sequences from graph structure without handcrafted features.
 - **SPR** (Communications Physics 2026) combines structural roles with learned scores from vertices, edges and triangles. This [CPU implementation](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md#spr) trains on the input graph and ranks nodes by their learned scores.
 - **DomiRank** (2024) models competition between neighbors. **FitnessCentrality** (2025) gives more weight to low-fitness neighbors.
@@ -144,7 +144,7 @@ See [`examples/README.md`](https://github.com/c0mm4nd/network-dismantling/blob/d
 
 ## Performance Guide
 
-For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree` to recompute after every cut, `LGDNA` to update local edge scores, or `MIND` for pretrained inference. For a specific component size limit, use `CoreHD().dismantling_set(G, target_fraction=0.01)` and compare the number of removals needed to reach it.
+For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree` to recompute after every cut, `LGD_NA` to update local edge scores, or `MIND` for pretrained inference. For a specific component size limit, use `CoreHD().dismantling_set(G, target_fraction=0.01)` and compare the number of removals needed to reach it.
 
 **CPU time to select five nodes (milliseconds)**
 
@@ -157,7 +157,7 @@ For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree`
 
 Each cell is the median of five timed `select` calls after one warm-up on a Barabási–Albert graph (`m=2`, seed 42). The run used an Apple M3, Python 3.12.9, NetworkX 3.7 and PyTorch 2.7.1 with one CPU thread. Graph generation, selector initialization and model loading are excluded. Run `python -m benchmarks.selection_time` from a checkout to [repeat the measurement](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/selection_time.py).
 
-**How much did the network fragment?** On the 100-node graph, the largest connected component (LCC) had 84 nodes after `Degree` and 77 after `LGDNA`. At 10,000 nodes both left 9,988. Five cuts represent a much smaller fraction of the larger graph. See the [timings and residual sizes](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/selection_time.csv) before extrapolating to a different budget or graph family.
+**How much did the network fragment?** On the 100-node graph, the largest connected component (LCC) had 84 nodes after `Degree` and 77 after `LGD_NA`. At 10,000 nodes both left 9,988. Five cuts represent a much smaller fraction of the larger graph. See the [timings and residual sizes](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/selection_time.csv) before extrapolating to a different budget or graph family.
 
 **Match the method to the objective**
 

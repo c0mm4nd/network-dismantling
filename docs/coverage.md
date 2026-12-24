@@ -22,7 +22,7 @@ The selection includes major AI, data mining and web conferences, multidisciplin
 |---|---|---|
 | AAAI | [Learning Network Dismantling Without Handcrafted Inputs](https://doi.org/10.1609/aaai.v40i31.39790) | [`MIND`](../network_dismantling/node_selectors/mind.py) |
 | AAAI student abstract | [DDIN: Reinforcement Learning with Asymmetric GNNs for Dismantling Directed Interdependent Networks (Student Abstract)](https://doi.org/10.1609/aaai.v40i48.42209) | Reference |
-| ICLR | [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) | [`LGDNA`](../network_dismantling/node_selectors/lgdna.py) |
+| ICLR | [Latent Geometry-Driven Network Automata for Complex Network Dismantling](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) | [`LGD_NA`](../network_dismantling/node_selectors/lgd_na.py) |
 | WWW | [Network Dismantling via Reverse Dismantling: Static and Dynamic Algorithms](https://doi.org/10.1145/3774904.3792316) | Reference |
 | Communications Physics | [Dismantling complex networks based on higher-order graph neural network](https://doi.org/10.1038/s42005-026-02601-y) | CPU adaptation · [`SPR`](methods.md#spr) |
 | EJOR | [An exact algorithm for network dismantling based on Logic-Based Benders Decomposition](https://doi.org/10.1016/j.ejor.2026.11.039) | Reference |

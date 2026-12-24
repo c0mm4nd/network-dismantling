@@ -148,7 +148,7 @@ Use the [CPU measurements](../README.md#performance-guide) for a five-node budge
 
 - `Degree` sorts one ranking. `AdaptiveDegree` scans the remaining degrees for every cut.
 - `Betweenness` computes shortest paths across the graph. `AdaptiveBetweenness` repeats that work after each removal.
-- `LGDNA` updates the scores of affected neighbors. `MIND` runs the policy on the residual graph for each action.
+- `LGD_NA` updates the scores of affected neighbors. `MIND` runs the policy on the residual graph for each action.
 - `EntanglementCentrality` evaluates spectra for candidate detachments. The multiscale variant reuses the spectra across diffusion times.
 
 ## Testing Examples

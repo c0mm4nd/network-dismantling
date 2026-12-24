@@ -57,6 +57,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "CoreHD", None, "num_nodes"),
         (node_selectors, "CollectiveInfluence", None, "num_nodes"),
         (node_selectors, "ExplosiveImmunization", None, "num_nodes"),
+        (node_selectors, "LGD_NA", "LGDNA", "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -170,3 +171,19 @@ def test_explosive_immunization_iterations():
     )
     with pytest.raises(TypeError):
         cls(num_iterations=3, max_iterations=3)
+
+
+def test_lgd_na_module_and_evaluator_labels():
+    from network_dismantling import NetworkDismantler
+    from network_dismantling.evaluators import AbsoluteValueStrategy, DismantlingEvaluator
+    from network_dismantling.node_selectors.lgd_na import LGD_NA
+    from network_dismantling.node_selectors.lgdna import LGDNA
+    from network_dismantling.operators import NodeRemovalOperator
+
+    assert LGD_NA is LGDNA
+    graph = nx.path_graph(["a", "b", "c"])
+    assert LGD_NA().select(graph, budget=1) == LGDNA().select(graph, num_nodes=1)
+    models = [NetworkDismantler(cls(), NodeRemovalOperator()) for cls in (LGD_NA, LGDNA)]
+    ev = DismantlingEvaluator([], AbsoluteValueStrategy())
+    results = ev.compare_strategies(graph, models, budget=1, evaluator=ev)
+    assert list(results) == ["NetworkDismantler/LGDNA", "NetworkDismantler/LGDNA #2"]
