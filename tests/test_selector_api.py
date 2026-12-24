@@ -55,6 +55,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "CoreGDM", None, "num_nodes"),
         (node_selectors, "GND", None, "num_nodes"),
         (node_selectors, "CoreHD", None, "num_nodes"),
+        (node_selectors, "CollectiveInfluence", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

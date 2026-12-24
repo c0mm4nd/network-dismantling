@@ -1,8 +1,10 @@
+from collections.abc import Hashable
 from typing import List
 from math import sqrt
 import random
 import networkx as nx
 
+from .._api import selection
 from .node_selector import NodeSelector
 
 
@@ -22,18 +24,16 @@ class CollectiveInfluence(NodeSelector):
         """
         self.l = l  # Ball radius
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Dismantle the graph by removing nodes based on their collective influence.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        :param G: The graph to dismantle.
-        :param num_nodes: The number of nodes to remove.
-        :return: A list of node indices to remove.
+        Recompute collective influence on the residual graph after each removal.
         """
         nodes_to_remove: List[int] = []
         G_copy = G.copy()
 
-        while len(nodes_to_remove) < num_nodes:
+        while len(nodes_to_remove) < budget:
             ci_scores = self.compute_collective_influence(G_copy)
             if not ci_scores:
                 break
