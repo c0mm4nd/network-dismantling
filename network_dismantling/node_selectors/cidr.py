@@ -1,9 +1,10 @@
 """Collective influence with disjoint-set reinsertion, doi:10.1038/s41598-018-32874-5."""
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from ._cidr import _candidates, _reinsert
 from .influence import CollectiveInfluence
@@ -28,7 +29,7 @@ class CIDR(NodeSelector):
         self.ci = CollectiveInfluence(l=radius)
         self.pool_size = pool_size
 
-    def paper_order(self, G: nx.Graph) -> tuple[list[Any], int]:
+    def paper_order(self, G: nx.Graph) -> tuple[list[Hashable], int]:
         """Return the full ranking and CI pool size using Zhu's ER protocol.
 
         Check LCC every 1% of N removals and reinsert 0.1% of the initial
@@ -44,21 +45,25 @@ class CIDR(NodeSelector):
         ranking.extend(i for i in range(len(G)) if i not in excluded)
         return [labels[i] for i in ranking], len(removed)
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Reverse the reinsertion order of the collective influence candidate pool.
+        Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
-        if num_nodes <= 0:
-            return []
         if self.paper:
-            return self.paper_order(G)[0][:num_nodes]
-        budget = min(len(G), max(num_nodes, self.pool_size or 0))
-        pending = dict.fromkeys(self.ci.select(G, budget))
+            return self.paper_order(G)[0][:budget]
+        pool_budget = min(len(G), max(budget, self.pool_size or 0))
+        pending = dict.fromkeys(self.ci.select(G, pool_budget))
         active = set(G).difference(pending)
         parts = nx.utils.UnionFind(active)
         for u, v in G.edges:
             if u in active and v in active:
                 parts.union(u, v)
 
-        def rejoined(v: Any) -> int:
+        def rejoined(v: Hashable) -> int:
             roots = {parts[u] for u in G[v] if u in active}
             return sum(parts.weights[root] for root in roots)
 
@@ -69,4 +74,4 @@ class CIDR(NodeSelector):
             parts.union(node, *(u for u in G[node] if u in active))
             active.add(node)
             restored.append(node)
-        return restored[::-1][:num_nodes]
+        return restored[::-1][:budget]
