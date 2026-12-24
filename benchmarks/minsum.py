@@ -1,16 +1,18 @@
 """Huang et al. (2024), Table 1, 1% largest-component target on Grid."""
 
 import networkx as nx
+
 from network_dismantling.node_selectors import MinSum
+
 from .review import graph
 
 
 def evaluate(g, seed):
     limit = len(g) // 100
     model = MinSum(
-        max_iter=500, tree_break_threshold_C=limit, rg_target_C=limit, seed=seed
+        max_iterations=500, tree_break_size=limit, reinsertion_size=limit, seed=seed
     )
-    order = model.select(g, 0)
+    order = model.dismantling_set(g)
     h = g.copy()
     h.remove_nodes_from(order)
     return seed, len(order), max(map(len, nx.connected_components(h)))

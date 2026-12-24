@@ -12,7 +12,7 @@ For higher-order networks, see the [SPR adaptation](#spr) below.
 
 [Adler et al.](https://proceedings.iclr.cc/paper_files/paper/2026/hash/ab9f9cfe97da3665e08f50ade9f8c4d6-Abstract-Conference.html) evaluated dynamic removal using the area under the largest connected component (LCC) curve. Their local rules ranked highly across domains, while recomputed node betweenness led overall. Figure 2 covers 1,296 networks without reinsertion and 1,237 with reinsertion.
 
-[`LGD_NA`](../network_dismantling/node_selectors/lgdna.py) implements the dynamic CPU variant without reinsertion. For adjacent nodes with degrees `d_i`, `d_j` and `c` shared neighbors, it scores each edge according to the selected rule.
+[`LGD_NA`](../network_dismantling/node_selectors/lgd_na.py) implements the dynamic CPU variant without reinsertion. For adjacent nodes with degrees `d_i`, `d_j` and `c` shared neighbors, it scores each edge according to the selected rule.
 
 | Rule | Edge weight |
 |---|---|
@@ -70,7 +70,7 @@ Import these classes from `network_dismantling.node_selectors`.
 | Paper | Selector | Method in this repository |
 |---|---|---|
 | Morone & Makse (2015), [Optimal percolation](https://doi.org/10.1038/nature14604) | `CollectiveInfluence(l=2)` | Combine the node's excess degree with the excess degrees at distance `l`. Recompute after each removal. |
-| Braunstein et al. (2016), [Network dismantling](https://doi.org/10.1073/pnas.1605083113) | `MinSum` | Use the time-indexed cavity messages in Appendix C. CoreHD completes any residual cycles after the iteration limit. Split at tree centroids, then optionally reinsert nodes. Use `num_nodes=0` for the variable-size set. |
+| Braunstein et al. (2016), [Network dismantling](https://doi.org/10.1073/pnas.1605083113) | `MinSum` | Use the time-indexed cavity messages in Appendix C. CoreHD completes any residual cycles after the iteration limit. Split at tree centroids, then optionally reinsert nodes. Use `dismantling_set(G)` for the variable-size set. |
 | Zdeborová et al. (2016), [Fast and simple decycling and dismantling of networks](https://doi.org/10.1038/srep37954) | `CoreHD` | Peel the residual 2-core with seeded tie breaking. Use `decycle(g)` for a forest or `dismantling_set(g, target_fraction=0.01)` for centroid splitting and reinsertion. |
 | Clusella et al. (2016), [Explosive percolation](https://doi.org/10.1103/PhysRevLett.117.208301) | `ExplosiveImmunization` | Use `strategy="reverse"` for the two cluster-growth scores in Eqs. 1–3. The default `"pairs"` preserves the earlier batch heuristic. |
 | Ren et al. (2019), [Generalized network dismantling](https://doi.org/10.1073/pnas.1806108116) | `GND(node_costs=costs, use_reinsertion=True)` | Spectral partitioning with a node-to-cost mapping and optional reinsertion. |

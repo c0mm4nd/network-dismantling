@@ -60,6 +60,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "LGD_NA", "LGDNA", "num_nodes"),
         (node_selectors, "MHRL", None, "num_nodes"),
         (node_selectors, "AMH", None, "num_nodes"),
+        (node_selectors, "MinSum", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -184,6 +185,28 @@ def test_random_state_for_amh():
     assert model.seed == 4
     with pytest.raises(TypeError):
         cls(random_state=7, seed=7)
+
+
+def test_min_sum_explicit_zero_and_full_order():
+    from network_dismantling import NetworkDismantler
+    from network_dismantling.operators import NodeRemovalOperator
+
+    model = node_selectors.MinSum(
+        time_horizon=5, max_iterations=10, tree_break_size=2, reinsertion_size=2
+    )
+    old = node_selectors.MinSum(
+        T=5, max_iter=10, tree_break_threshold_C=2, rg_target_C=2
+    )
+    graph = nx.cycle_graph(10)
+    order = model.dismantling_set(graph)
+    assert order and order == model.select(graph) == old.select(graph, 0)
+    assert order == model.select(G=graph, num_nodes=0)
+    assert model.select(graph, budget=0) == []
+    assert model.select(graph, budget=2) == old.select(graph, num_nodes=2)
+    assert old.T == model.time_horizon and old.C1 == old.C2 == 2
+    assert NetworkDismantler(model, NodeRemovalOperator()).dismantle(graph, 0)[1] == []
+    with pytest.raises(TypeError):
+        node_selectors.MinSum(T=5, time_horizon=5)
 
 
 def test_explosive_immunization_iterations():

@@ -83,7 +83,7 @@ def example_minsum():
     # MinSum with limited iterations for demo
     dismantler = NetworkDismantler(
         selector=MinSum(
-            max_iter=50,        # Reduced for demo (default: 100)
+            max_iterations=50,        # Reduced for demo (default: 100)
             tolerance=1e-4       # Convergence tolerance
         ),
         operator=NodeRemovalOperator()

@@ -75,7 +75,7 @@ print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 - **BruteForce** finds a [minimum vertex cut](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bruteforce-component-size-target) for a component size limit on small graphs. If the search depth or budget is insufficient, it falls back to adaptive degree.
 - **GND** (2019) uses spectral bisection with optional node costs. Set `use_reinsertion=True` for GNDR.
 - **CoreHD** (2016) decycles the 2-core and splits the remaining trees.
-- **MinSum** (2016) combines min-sum messages, tree splitting and optional reinsertion.
+- **MinSum** (2016) combines min-sum messages, tree splitting and optional reinsertion. Use `MinSum().dismantling_set(G)` for its variable-size result.
 - **ExplosiveImmunization** (2016) uses inverse cluster growth with `strategy="reverse"`.
 - **CollectiveInfluence** (2015) recomputes scores from excess degrees at a chosen radius after each removal.
 - **Degree / Betweenness** rank nodes once. **AdaptiveDegree / AdaptiveBetweenness** recompute after each removal.

@@ -87,7 +87,7 @@ def target(model):
     def feasible(c):
         return largest(residual(g, c)) <= 5
 
-    cut = model.select(g.copy(), 0 if isinstance(model, node.MinSum) else len(g))
+    cut = model.dismantling_set(g.copy()) if isinstance(model, node.MinSum) else model.select(g.copy(), budget=len(g))
     if not feasible(cut):
         raise ValueError("Missed target size")
     return "Florentine", "cuts for LCC<=5", "", len(cut), first_feasible(g, feasible)
@@ -181,7 +181,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
     g = nx.Graph(nx.karate_club_graph().edges)
     if cls in (node.MinSum, node.BruteForce):
         return target(
-            node.MinSum(T=8, tree_break_threshold_C=5, rg_target_C=5)
+            node.MinSum(time_horizon=8, tree_break_size=5, reinsertion_size=5)
             if cls is node.MinSum
             else cls(target_fraction=5 / 15)
         )
