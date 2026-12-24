@@ -63,6 +63,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "MinSum", None, "num_nodes"),
         (node_selectors, "MIND", None, "num_nodes"),
         (node_selectors, "MultiplexHDA", None, "num_nodes"),
+        (node_selectors, "NetShield", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
