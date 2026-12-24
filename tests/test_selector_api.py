@@ -56,6 +56,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "GND", None, "num_nodes"),
         (node_selectors, "CoreHD", None, "num_nodes"),
         (node_selectors, "CollectiveInfluence", None, "num_nodes"),
+        (node_selectors, "ExplosiveImmunization", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -158,3 +159,14 @@ def test_corehd_fraction_alias():
     )
     with pytest.raises(TypeError):
         model.dismantling_set(graph, target_fraction=0.25, fraction=0.25)
+
+
+def test_explosive_immunization_iterations():
+    cls = node_selectors.ExplosiveImmunization
+    assert (
+        cls(num_iterations=3).max_iterations
+        == cls(max_iterations=3).num_iterations
+        == 3
+    )
+    with pytest.raises(TypeError):
+        cls(num_iterations=3, max_iterations=3)

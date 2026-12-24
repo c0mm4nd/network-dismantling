@@ -1,10 +1,10 @@
-from collections.abc import Hashable
-from typing import List
-from math import sqrt
 import random
+from collections.abc import Hashable
+from math import sqrt
+
 import networkx as nx
 
-from .._api import selection
+from .._api import legacy_attribute, renamed_keywords, selection
 from .node_selector import NodeSelector
 
 
@@ -30,16 +30,16 @@ class CollectiveInfluence(NodeSelector):
 
         Recompute collective influence on the residual graph after each removal.
         """
-        nodes_to_remove: List[int] = []
-        G_copy = G.copy()
+        nodes_to_remove: list[Hashable] = []
+        working_graph = G.copy()
 
         while len(nodes_to_remove) < budget:
-            ci_scores = self.compute_collective_influence(G_copy)
+            ci_scores = self.compute_collective_influence(working_graph)
             if not ci_scores:
                 break
             node_to_remove = max(ci_scores, key=ci_scores.get)
             nodes_to_remove.append(node_to_remove)
-            G_copy.remove_node(node_to_remove)
+            working_graph.remove_node(node_to_remove)
 
         return nodes_to_remove
 
@@ -64,13 +64,17 @@ class ExplosiveImmunization(NodeSelector):
     """Clusella et al. (2016), inverse construction by cluster merging.
 
     Use strategy="reverse" for Eqs. 1–3. Legacy fixed-budget experiments
-    use the pair-disconnection heuristic and its batch size q.
+    use the pair-disconnection heuristic and its batch size q. The legacy iteration limit is
+    retained for compatibility. Identical deterministic trials are evaluated once.
     """
 
+    num_iterations = legacy_attribute("max_iterations")
+
+    @renamed_keywords(num_iterations="max_iterations")
     def __init__(
         self,
         q=0.1,
-        num_iterations=10,
+        max_iterations=10,
         *,
         strategy="pairs",
         candidates=1000,
@@ -85,35 +89,33 @@ class ExplosiveImmunization(NodeSelector):
         self.candidates = candidates
         self.hub_cutoff = hub_cutoff
         self.seed = seed
-        if not 0 < q <= 1 or num_iterations < 1:
-            raise ValueError("q must be in (0,1] and num_iterations positive")
+        if not 0 < q <= 1 or max_iterations < 1:
+            raise ValueError("q must be in (0,1] and max_iterations positive")
         self.q = q  # Fraction of nodes to remove in each iteration
-        self.num_iterations = num_iterations
+        self.max_iterations = max_iterations
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Dismantle the graph by removing nodes based on their explosive immunization score.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        :param G: The graph to dismantle.
-        :param num_nodes: The number of nodes to remove.
-        :return: A list of node indices to remove.
+        Use reverse insertion or the configured adaptive immunization heuristic.
         """
         if self.strategy == "reverse":
-            return self._reverse(G)[: max(0, num_nodes)]
-        nodes_to_remove: List[int] = []
-        G_copy = G.copy()
+            return self._reverse(G)[: budget]
+        nodes_to_remove: list[Hashable] = []
+        working_graph = G.copy()
 
-        while len(nodes_to_remove) < num_nodes:
-            scores = self.compute_ei_scores(G_copy)
+        while len(nodes_to_remove) < budget:
+            scores = self.compute_ei_scores(working_graph)
             if not scores:
                 break
             candidates = sorted(scores.items(), key=lambda x: x[1], reverse=True)
             num_to_remove = min(
-                max(1, int(self.q * len(G_copy))), num_nodes - len(nodes_to_remove)
+                max(1, int(self.q * len(working_graph))), budget - len(nodes_to_remove)
             )
             for node, _ in candidates[:num_to_remove]:
                 nodes_to_remove.append(node)
-                G_copy.remove_node(node)
+                working_graph.remove_node(node)
 
         return nodes_to_remove
 
@@ -126,7 +128,7 @@ class ExplosiveImmunization(NodeSelector):
         """
         # This local proxy maximizes disconnected ordered pairs.
         # The per-candidate calculation is deterministic, so repeating the
-        # same trial num_iterations times would not change its average.
+        # same trial max_iterations times would not change its average.
         scores = {}
         for component in nx.connected_components(G):
             if len(component) > 1:
@@ -144,9 +146,9 @@ class ExplosiveImmunization(NodeSelector):
         :param node: The node.
         :return: The explosive immunization score of the node.
         """
-        G_copy = G.copy()
-        G_copy.remove_node(node)
-        new_components = list(nx.connected_components(G_copy))
+        working_graph = G.copy()
+        working_graph.remove_node(node)
+        new_components = list(nx.connected_components(working_graph))
         return sum(len(c) * (len(c) - 1) for c in new_components)
 
     def _effective_degree(self, g):
