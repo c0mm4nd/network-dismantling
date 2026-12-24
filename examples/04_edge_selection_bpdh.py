@@ -3,7 +3,7 @@ BPDH Edge Selection Examples
 =============================
 
 Higher-order structure dismantling (k-cores, triangles).
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -40,10 +40,10 @@ def example_bpdh_fast():
         operator=EdgeRemovalOperator()
     )
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, budget=20)
+    residual, removed_edges = dismantler.dismantle(G, budget=20)
 
     # Results
-    dismantled_triangles = count_triangles(G_dismantled)
+    dismantled_triangles = count_triangles(residual)
     triangle_reduction = (1 - dismantled_triangles/original_triangles) * 100
 
     print(f"\nAfter removing {len(removed_edges)} edges:")
@@ -76,10 +76,10 @@ def example_bpdh_accurate():
         operator=EdgeRemovalOperator()
     )
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, budget=50)
+    residual, removed_edges = dismantler.dismantle(G, budget=50)
 
-    dismantled_2core = len(nx.k_core(G_dismantled, k=2).nodes())
-    dismantled_3core = len(nx.k_core(G_dismantled, k=3).nodes())
+    dismantled_2core = len(nx.k_core(residual, k=2).nodes())
+    dismantled_3core = len(nx.k_core(residual, k=3).nodes())
 
     print(f"\nAfter removing {len(removed_edges)} edges:")
     print(f"  2-core: {original_2core} → {dismantled_2core} nodes")
@@ -107,9 +107,9 @@ def example_bpdh_triangle_elimination():
         operator=EdgeRemovalOperator()
     )
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, budget=15)
+    residual, removed_edges = dismantler.dismantle(G, budget=15)
 
-    dismantled_triangles = count_triangles(G_dismantled)
+    dismantled_triangles = count_triangles(residual)
     reduction = (1 - dismantled_triangles/original_triangles) * 100
 
     print(f"\nWith just {len(removed_edges)} edges removed:")

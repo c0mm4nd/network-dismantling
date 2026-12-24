@@ -3,7 +3,7 @@ Basic Node Selection Examples
 ==============================
 
 Demonstrates simple node selection algorithms for network dismantling.
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -29,15 +29,15 @@ def example_degree_centrality():
     )
 
     # Remove 5 nodes
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
 
     print(f"Removed nodes: {removed}")
     print(f"LCC: {original_lcc} → {dismantled_lcc}")
-    print(f"Components: 1 → {nx.number_connected_components(G_dismantled)}")
+    print(f"Components: 1 → {nx.number_connected_components(residual)}")
 
 
 def example_betweenness_centrality():
@@ -53,10 +53,10 @@ def example_betweenness_centrality():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
 
     print(f"Removed nodes: {removed}")
     print(f"LCC: {original_lcc} → {dismantled_lcc}")
@@ -76,10 +76,10 @@ def example_corehd():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=10)
+    residual, removed = dismantler.dismantle(G, budget=10)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(removed)} nodes")

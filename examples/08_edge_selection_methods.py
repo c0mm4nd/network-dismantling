@@ -3,7 +3,7 @@ Edge Selection Methods
 =======================
 
 Edge removal algorithms for network dismantling.
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -24,11 +24,11 @@ def example_edge_betweenness():
     sorted_edges = sorted(edge_betweenness.items(), key=lambda x: x[1], reverse=True)
     edges_to_remove = [edge for edge, _ in sorted_edges[:10]]
 
-    G_dismantled = G.copy()
-    G_dismantled.remove_edges_from(edges_to_remove)
+    residual = G.copy()
+    residual.remove_edges_from(edges_to_remove)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(edges_to_remove)} edges")
@@ -51,11 +51,11 @@ def example_random_edges():
     random.seed(42)
     edges_to_remove = random.sample(list(G.edges()), 15)
 
-    G_dismantled = G.copy()
-    G_dismantled.remove_edges_from(edges_to_remove)
+    residual = G.copy()
+    residual.remove_edges_from(edges_to_remove)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(edges_to_remove)} edges")
@@ -81,11 +81,11 @@ def example_high_degree_edges():
     sorted_edges = sorted(edge_scores.items(), key=lambda x: x[1], reverse=True)
     edges_to_remove = [edge for edge, _ in sorted_edges[:10]]
 
-    G_dismantled = G.copy()
-    G_dismantled.remove_edges_from(edges_to_remove)
+    residual = G.copy()
+    residual.remove_edges_from(edges_to_remove)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(edges_to_remove)} edges")

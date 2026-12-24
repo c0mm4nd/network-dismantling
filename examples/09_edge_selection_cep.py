@@ -5,7 +5,7 @@ Community-based Edge Percolation (CEP) Examples
 Demonstrates state-of-the-art edge-based network dismantling using
 community detection and explosive percolation.
 
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -35,16 +35,16 @@ def example_basic_cep():
     )
 
     # Remove 10 edges
-    G_dismantled, removed_edges = dismantler.dismantle(G, budget=10)
+    residual, removed_edges = dismantler.dismantle(G, budget=10)
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed edges: {len(removed_edges)}")
     print(f"LCC: {original_lcc} → {dismantled_lcc} ({reduction:.1f}% reduction)")
-    print(f"Components: 1 → {nx.number_connected_components(G_dismantled)}")
+    print(f"Components: 1 → {nx.number_connected_components(residual)}")
 
 
 def example_community_structure():
@@ -67,7 +67,7 @@ def example_community_structure():
     selector = CEP(target_fraction=0.01, use_reordering=True)
     dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
 
-    G_dismantled, removed_edges = dismantler.dismantle(G, budget=20)
+    residual, removed_edges = dismantler.dismantle(G, budget=20)
 
     # Get community statistics
     stats = selector.get_community_statistics()
@@ -76,10 +76,10 @@ def example_community_structure():
 
     # Results
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
 
     print(f"LCC: {original_lcc} → {dismantled_lcc}")
-    print(f"Components: 1 → {nx.number_connected_components(G_dismantled)}")
+    print(f"Components: 1 → {nx.number_connected_components(residual)}")
 
 
 def example_comparison_with_baselines():
@@ -98,8 +98,8 @@ def example_comparison_with_baselines():
     print("\n1. CEP (Community-based):")
     selector_cep = CEP(target_fraction=0.01)
     dismantler_cep = NetworkDismantler(selector_cep, EdgeRemovalOperator())
-    G_cep, _ = dismantler_cep.dismantle(G, budget=num_edges)
-    lcc_cep = len(max(nx.connected_components(G_cep), key=len))
+    graph_cep, _ = dismantler_cep.dismantle(G, budget=num_edges)
+    lcc_cep = len(max(nx.connected_components(graph_cep), key=len))
     print(f"   LCC size: {lcc_cep}")
 
     # Method 2: Edge Betweenness
@@ -107,9 +107,9 @@ def example_comparison_with_baselines():
     edge_betweenness = nx.edge_betweenness_centrality(G)
     edges_to_remove = sorted(edge_betweenness.items(),
                             key=lambda x: x[1], reverse=True)[:num_edges]
-    G_bet = G.copy()
-    G_bet.remove_edges_from([e for e, _ in edges_to_remove])
-    lcc_bet = len(max(nx.connected_components(G_bet), key=len))
+    graph_bet = G.copy()
+    graph_bet.remove_edges_from([e for e, _ in edges_to_remove])
+    lcc_bet = len(max(nx.connected_components(graph_bet), key=len))
     print(f"   LCC size: {lcc_bet}")
 
     # Method 3: Random edges
@@ -117,9 +117,9 @@ def example_comparison_with_baselines():
     import random
     random.seed(42)
     random_edges = random.sample(list(G.edges()), num_edges)
-    G_rand = G.copy()
-    G_rand.remove_edges_from(random_edges)
-    lcc_rand = len(max(nx.connected_components(G_rand), key=len))
+    graph_rand = G.copy()
+    graph_rand.remove_edges_from(random_edges)
+    lcc_rand = len(max(nx.connected_components(graph_rand), key=len))
     print(f"   LCC size: {lcc_rand}")
 
     # Summary
@@ -149,10 +149,10 @@ def example_different_algorithms():
                 community_algorithm=algo
             )
             dismantler = NetworkDismantler(selector, EdgeRemovalOperator())
-            G_dismantled, removed = dismantler.dismantle(G, budget=num_edges)
+            residual, removed = dismantler.dismantle(G, budget=num_edges)
 
             stats = selector.get_community_statistics()
-            lcc = len(max(nx.connected_components(G_dismantled), key=len))
+            lcc = len(max(nx.connected_components(residual), key=len))
 
             print(f"Communities: {stats['num_communities']}")
             print(f"LCC: {lcc}")

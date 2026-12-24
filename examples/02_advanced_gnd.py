@@ -3,7 +3,7 @@ GND (Generalized Network Dismantling) Examples
 ==============================================
 
 Demonstrates GND spectral bisection algorithm with cost weighting.
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -27,10 +27,10 @@ def example_gnd_basic():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed nodes: {removed}")
@@ -51,10 +51,10 @@ def example_gnd_with_reinsertion():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed nodes: {removed}")
@@ -86,7 +86,7 @@ def example_gnd_with_costs():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     # Check if low-degree nodes were preferred
     avg_degree = sum(G.degree(n) for n in removed) / len(removed)

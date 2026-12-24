@@ -3,7 +3,7 @@ Entanglement Centrality Examples
 =================================
 
 Physics-based functional dismantling using von Neumann entropy.
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -28,10 +28,10 @@ def example_entanglement_basic():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
 
     print(f"Removed nodes: {removed}")
     print(f"LCC: {original_lcc} → {dismantled_lcc}")
@@ -52,7 +52,7 @@ def example_entanglement_short_range():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     print(f"Removed nodes: {removed}")
     print("Targets nodes with high local information impact")
@@ -75,10 +75,10 @@ def example_multiscale_entanglement():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=8)
+    residual, removed = dismantler.dismantle(G, budget=8)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(removed)} nodes")

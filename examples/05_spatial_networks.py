@@ -3,7 +3,7 @@ Spatial Network Dismantling Examples
 ====================================
 
 Algorithms for networks with geographic coordinates.
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -36,11 +36,11 @@ def example_region_centrality_rsd():
     removed_nodes = selector.select_circles(G, seed=42)
 
     # Evaluate
-    G_dismantled = G.copy()
-    G_dismantled.remove_nodes_from(removed_nodes)
+    residual = G.copy()
+    residual.remove_nodes_from(removed_nodes)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(removed_nodes)} nodes")
@@ -70,11 +70,11 @@ def example_circle_model_tabu():
     removed_nodes = selector.select_lcc(G, seed=42)
 
     # Evaluate
-    G_dismantled = G.copy()
-    G_dismantled.remove_nodes_from(removed_nodes)
+    residual = G.copy()
+    residual.remove_nodes_from(removed_nodes)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(removed_nodes)} nodes")
@@ -105,11 +105,11 @@ def example_ga_sndhc():
     cells, removed_nodes = selector.optimize_regions(G, seed=42)
 
     # Evaluate
-    G_dismantled = G.copy()
-    G_dismantled.remove_nodes_from(removed_nodes)
+    residual = G.copy()
+    residual.remove_nodes_from(removed_nodes)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     # Overlapping circles each incur the full cost of the nodes they cover.
@@ -148,11 +148,11 @@ def example_region_centrality_rse():
 
     removed_edges = selector.select_edges(G, seed=42)
 
-    G_dismantled = G.copy()
-    G_dismantled.remove_edges_from(removed_edges)
+    residual = G.copy()
+    residual.remove_edges_from(removed_edges)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(removed_edges)} edges")

@@ -3,7 +3,7 @@ Machine Learning Dismantling Methods
 =====================================
 
 Deep learning approaches for network dismantling.
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -28,10 +28,10 @@ def example_gdm():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed nodes: {removed}")
@@ -54,10 +54,10 @@ def example_gasc_ba():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=8)
+    residual, removed = dismantler.dismantle(G, budget=8)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed: {len(removed)} nodes")
@@ -80,10 +80,10 @@ def example_gasc_cm():
         operator=NodeRemovalOperator()
     )
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=5)
+    residual, removed = dismantler.dismantle(G, budget=5)
 
     original_lcc = len(max(nx.connected_components(G), key=len))
-    dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+    dismantled_lcc = len(max(nx.connected_components(residual), key=len))
     reduction = (1 - dismantled_lcc/original_lcc) * 100
 
     print(f"Removed nodes: {removed}")
@@ -111,10 +111,10 @@ def example_comparison():
             operator=NodeRemovalOperator()
         )
 
-        G_dismantled, removed = dismantler.dismantle(G.copy(), budget=10)
+        residual, removed = dismantler.dismantle(G.copy(), budget=10)
 
         original_lcc = len(max(nx.connected_components(G), key=len))
-        dismantled_lcc = len(max(nx.connected_components(G_dismantled), key=len))
+        dismantled_lcc = len(max(nx.connected_components(residual), key=len))
         reduction = (1 - dismantled_lcc/original_lcc) * 100
 
         print(f"\n{name}:")

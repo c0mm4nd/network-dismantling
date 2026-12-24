@@ -8,7 +8,7 @@ information field theory and random walk dynamics.
 Note: DNE is specifically designed for directed networks (nx.DiGraph).
 For undirected networks, use EntanglementCentrality instead.
 
-Assumes: pip install network-dismantling
+Install the development checkout with python -m pip install -e .
 """
 
 import networkx as nx
@@ -37,11 +37,11 @@ def example_basic_dne():
     )
 
     # Remove 2 nodes
-    G_dismantled, removed_nodes = dismantler.dismantle(G, budget=2)
+    residual, removed_nodes = dismantler.dismantle(G, budget=2)
 
     # Results
     sccs_before = list(nx.strongly_connected_components(G))
-    sccs_after = list(nx.strongly_connected_components(G_dismantled))
+    sccs_after = list(nx.strongly_connected_components(residual))
     largest_before = max((len(c) for c in sccs_before), default=0)
     largest_after = max((len(c) for c in sccs_after), default=0)
 
@@ -68,9 +68,9 @@ def example_exact_vs_meanfield():
     print("\n1. DNE (Exact calculation):")
     selector_exact = DNE(tau=0.001, use_mean_field=False)
     dismantler_exact = NetworkDismantler(selector_exact, NodeRemovalOperator())
-    G_exact, removed_exact = dismantler_exact.dismantle(G, budget=num_nodes)
+    graph_exact, removed_exact = dismantler_exact.dismantle(G, budget=num_nodes)
 
-    sccs_exact = list(nx.strongly_connected_components(G_exact))
+    sccs_exact = list(nx.strongly_connected_components(graph_exact))
     largest_exact = max((len(c) for c in sccs_exact), default=0)
     print(f"   Removed: {removed_exact}")
     print(f"   Largest SCC: {largest_exact}")
@@ -79,9 +79,9 @@ def example_exact_vs_meanfield():
     print("\n2. DNE_MF (Mean-field, faster):")
     selector_mf = DNE_MF(tau=0.001)
     dismantler_mf = NetworkDismantler(selector_mf, NodeRemovalOperator())
-    G_mf, removed_mf = dismantler_mf.dismantle(G, budget=num_nodes)
+    graph_mf, removed_mf = dismantler_mf.dismantle(G, budget=num_nodes)
 
-    sccs_mf = list(nx.strongly_connected_components(G_mf))
+    sccs_mf = list(nx.strongly_connected_components(graph_mf))
     largest_mf = max((len(c) for c in sccs_mf), default=0)
     print(f"   Removed: {removed_mf}")
     print(f"   Largest SCC: {largest_mf}")
@@ -117,7 +117,7 @@ def example_regulatory_network():
     selector = DNE_MF(tau=0.001)
     dismantler = NetworkDismantler(selector, NodeRemovalOperator())
 
-    G_dismantled, removed = dismantler.dismantle(G, budget=3)
+    residual, removed = dismantler.dismantle(G, budget=3)
 
     # Analyze impact
     in_degrees = dict(G.in_degree())
@@ -128,7 +128,7 @@ def example_regulatory_network():
         print(f"  Node {node}: in-degree={in_degrees[node]}, out-degree={out_degrees[node]}")
 
     sccs_before = list(nx.strongly_connected_components(G))
-    sccs_after = list(nx.strongly_connected_components(G_dismantled))
+    sccs_after = list(nx.strongly_connected_components(residual))
 
     print("\nImpact:")
     print(f"  SCCs: {len(sccs_before)} → {len(sccs_after)}")
@@ -157,8 +157,8 @@ def example_comparison_with_baselines():
     print("\n1. DNE (Information flow-based):")
     selector_dne = DNE_MF(tau=0.001)
     dismantler_dne = NetworkDismantler(selector_dne, NodeRemovalOperator())
-    G_dne, removed_dne = dismantler_dne.dismantle(G, budget=num_nodes)
-    largest_dne = max((len(c) for c in nx.strongly_connected_components(G_dne)), default=0)
+    graph_dne, removed_dne = dismantler_dne.dismantle(G, budget=num_nodes)
+    largest_dne = max((len(c) for c in nx.strongly_connected_components(graph_dne)), default=0)
     print(f"   Removed: {removed_dne}")
     print(f"   Largest SCC: {largest_dne}")
 
@@ -167,9 +167,9 @@ def example_comparison_with_baselines():
     out_degrees = dict(G.out_degree())
     sorted_out = sorted(out_degrees.items(), key=lambda x: x[1], reverse=True)
     removed_out = [node for node, _ in sorted_out[:num_nodes]]
-    G_out = G.copy()
-    G_out.remove_nodes_from(removed_out)
-    largest_out = max((len(c) for c in nx.strongly_connected_components(G_out)), default=0)
+    graph_out = G.copy()
+    graph_out.remove_nodes_from(removed_out)
+    largest_out = max((len(c) for c in nx.strongly_connected_components(graph_out)), default=0)
     print(f"   Removed: {removed_out}")
     print(f"   Largest SCC: {largest_out}")
 
@@ -178,9 +178,9 @@ def example_comparison_with_baselines():
     betweenness = nx.betweenness_centrality(G)
     sorted_bet = sorted(betweenness.items(), key=lambda x: x[1], reverse=True)
     removed_bet = [node for node, _ in sorted_bet[:num_nodes]]
-    G_bet = G.copy()
-    G_bet.remove_nodes_from(removed_bet)
-    largest_bet = max((len(c) for c in nx.strongly_connected_components(G_bet)), default=0)
+    graph_bet = G.copy()
+    graph_bet.remove_nodes_from(removed_bet)
+    largest_bet = max((len(c) for c in nx.strongly_connected_components(graph_bet)), default=0)
     print(f"   Removed: {removed_bet}")
     print(f"   Largest SCC: {largest_bet}")
 
@@ -213,11 +213,11 @@ def example_nri_metric():
 
     # Remove nodes
     removed = selector.select(G, budget=1)
-    G_after = G.copy()
-    G_after.remove_nodes_from(removed)
+    graph_after = G.copy()
+    graph_after.remove_nodes_from(removed)
 
     # Compute NRI after
-    nri_after = selector.compute_nri(G_after, reference=G)
+    nri_after = selector.compute_nri(graph_after, reference=G)
     print(f"NRI after removing {removed}: {nri_after:.4f}")
     print(f"NRI reduction: {(nri_before - nri_after)/nri_before*100:.2f}%")
 
