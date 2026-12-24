@@ -8,18 +8,22 @@ of complex networks. Chaos, Solitons and Fractals, 194, 116148.
 DOI: 10.1016/j.chaos.2025.116148
 """
 
+from collections.abc import Hashable
+from typing import Optional
+
 import networkx as nx
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch_geometric.nn import GATConv
 from torch_geometric.data import Batch, Data
+from torch_geometric.nn import GATConv
 from torch_geometric.utils import from_networkx
-import numpy as np
-from typing import List, Optional
 from tqdm import tqdm
 
 from network_dismantling.utils.early_stopper import EarlyStopper
+
+from .._api import selection
 from .node_selector import NodeSelector
 
 
@@ -286,18 +290,13 @@ class GASC_BA(NodeSelector):
                 print(f"Early stopping at epoch {epoch + 1}")
                 break
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
-        """
-        Select nodes to remove using trained GASC-BA model.
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
 
-        Args:
-            G: Graph to dismantle
-            num_nodes: Number of nodes to select
-
-        Returns:
-            List of node indices to remove
+        Rank vertices by the policy trained on synthetic networks at initialization.
         """
-        if not G or num_nodes <= 0:
+        if not G:
             return []
         self.model.eval()
 
@@ -312,8 +311,8 @@ class GASC_BA(NodeSelector):
         node_score_pairs = [(node, scores[i]) for i, node in enumerate(G.nodes())]
         node_score_pairs.sort(key=lambda x: x[1], reverse=True)
 
-        # Select top num_nodes
-        selected_nodes = [node for node, _ in node_score_pairs[:num_nodes]]
+        # Select top budget
+        selected_nodes = [node for node, _ in node_score_pairs[:budget]]
 
         return selected_nodes
 
