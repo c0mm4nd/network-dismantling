@@ -1,12 +1,15 @@
 """Peng et al., Tables 1 and 2. Cycle elimination and component splitting on Email."""
 
-from network_dismantling.selector import selector_id
+import sys
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
-from io import BytesIO
-import sys
+
 import networkx as nx
-from network_dismantling.edge_selectors import BPDH, BPDH_Accurate
+
+from network_dismantling.edge_selectors import BPDH, BPDHAccurate
+from network_dismantling.selector import selector_id
+
 from .cache import load
 
 
@@ -31,7 +34,7 @@ if __name__ == "__main__":
     g = graph(Path(sys.argv[1]))
     # Accurate is a separate local heuristic. Both use the same forest stage.
     model = (
-        BPDH_Accurate() if sys.argv[2] == "BPDH_Accurate" else BPDH(max_iterations=10)
+        BPDHAccurate() if sys.argv[2] in {"BPDHAccurate", "BPDH_Accurate"} else BPDH(max_iterations=10)
     )
     cuts = model.select(g, g.size())
     h = g.copy()

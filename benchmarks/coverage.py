@@ -212,7 +212,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
 
         model = cls(use_mean_field=False) if cls is directed.DNE else cls()
         return fixed(h, "Florentine (asymmetric)", model, 2, metric, score)
-    if cls in (edge.BPDH, edge.BPDH_Accurate):
+    if cls in (edge.BPDH, edge.BPDHAccurate):
         h = nx.convert_node_labels_to_integers(nx.florentine_families_graph())
         order = cls().select(h.copy(), h.size())
         if not nx.is_forest(residual(h, order, True)):

@@ -55,9 +55,9 @@ Physics-based functional dismantling using von Neumann entropy:
 ---
 
 ### 4. Edge Selection - BPDH (`04_edge_selection_bpdh.py`)
-**Algorithms**: BPDH, BPDH_Accurate
+**Algorithms**: BPDH, BPDHAccurate
 
-Compare the 2-core size and triangle count after edge cuts. `BPDH` uses belief propagation. For a zero 2-core target, the local `BPDH_Accurate` variant removes non-bridge edges until the graph is a forest or the budget runs out.
+Compare the 2-core size and triangle count after edge cuts. `BPDH` uses belief propagation. For a zero 2-core target, the local `BPDHAccurate` variant removes non-bridge edges until the graph is a forest or the budget runs out.
 
 ---
 

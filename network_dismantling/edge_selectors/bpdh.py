@@ -15,12 +15,10 @@ from heapq import heapify, heappop, heappush
 
 import networkx as nx
 import numpy as np
-from typing import List, Tuple
 from scipy.special import expit
 
-from .._api import selection
+from .._api import renamed_keywords, selection
 from ..utils.common import require_simple_undirected
-
 from .edge_selector import EdgeSelector
 
 
@@ -119,7 +117,7 @@ class BPDH(EdgeSelector):
         return dict(zip(edges, scores.tolist()))
 
 
-class BPDH_Accurate(EdgeSelector):
+class BPDHAccurate(EdgeSelector):
     """
     More accurate BPDH implementation with actual k-core size testing.
 
@@ -127,6 +125,8 @@ class BPDH_Accurate(EdgeSelector):
     the actual reduction in k-core size. For a zero 2-core target it cuts
     only non-bridges, achieving the minimum number of forest cuts.
     """
+
+    _selector_id = "BPDH_Accurate"
 
     def __init__(
         self,
@@ -147,23 +147,19 @@ class BPDH_Accurate(EdgeSelector):
             k: 0.0 for k in range(2, target_k + 1)
         }
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple]:
-        """
-        Select edges using accurate BPDH algorithm.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        Args:
-            G: Graph to dismantle
-            num_edges: Number of edges to select
-
-        Returns:
-            List of edges to remove
+        Reduce the target cores, using the local forest variant for complete 2-core
+        removal. Requires a simple undirected graph.
         """
         require_simple_undirected(G)
         graph = G.copy()
         if self.target_k == 2 and self.dismantling_targets == {2: 0.0}:
-            return self._forest_cuts(graph, num_edges)
+            return self._forest_cuts(graph, budget)
         removed = []
-        for _ in range(min(num_edges, graph.number_of_edges())):
+        for _ in range(min(budget, graph.number_of_edges())):
             if self._check_targets_met(graph):
                 break
 
@@ -226,26 +222,27 @@ class BPDH_Accurate(EdgeSelector):
         Returns:
             True if all targets met, False otherwise
         """
-        N = G.number_of_nodes()
-        if N == 0:
+        node_count = G.number_of_nodes()
+        if node_count == 0:
             return True
 
         for k, target_proportion in self.dismantling_targets.items():
             k_core = nx.k_core(G, k=k)
-            proportion_in_kcore = k_core.number_of_nodes() / N
+            proportion_in_kcore = k_core.number_of_nodes() / node_count
 
             if proportion_in_kcore > target_proportion:
                 return False
 
         return True
 
-    def _compute_kcore_reduction(self, G_before: nx.Graph, G_after: nx.Graph) -> float:
+    @renamed_keywords(G_before="original_graph", G_after="dismantled_graph")
+    def _compute_kcore_reduction(self, original_graph: nx.Graph, dismantled_graph: nx.Graph) -> float:
         """
         Compute reduction in k-core sizes.
 
         Args:
-            G_before: Graph before edge removal
-            G_after: Graph after edge removal
+            original_graph: Graph before edge removal
+            dismantled_graph: Graph after edge removal
 
         Returns:
             Total reduction across all k-cores
@@ -253,8 +250,8 @@ class BPDH_Accurate(EdgeSelector):
         total_reduction = 0.0
 
         for k in range(2, self.target_k + 1):
-            kcore_before = nx.k_core(G_before, k=k)
-            kcore_after = nx.k_core(G_after, k=k)
+            kcore_before = nx.k_core(original_graph, k=k)
+            kcore_after = nx.k_core(dismantled_graph, k=k)
 
             reduction = kcore_before.number_of_nodes() - kcore_after.number_of_nodes()
             total_reduction += reduction
@@ -281,14 +278,14 @@ class HigherOrderMetrics:
         Returns:
             Dict mapping k to proportion of nodes in k-core
         """
-        N = G.number_of_nodes()
-        if N == 0:
+        node_count = G.number_of_nodes()
+        if node_count == 0:
             return {}
 
         distribution = {}
         for k in range(2, max_k + 1):
             k_core = nx.k_core(G, k=k)
-            proportion = k_core.number_of_nodes() / N
+            proportion = k_core.number_of_nodes() / node_count
             distribution[k] = proportion
 
         return distribution
@@ -318,3 +315,6 @@ class HigherOrderMetrics:
             Number of triangles
         """
         return sum(nx.triangles(G).values()) // 3
+
+
+BPDH_Accurate = BPDHAccurate

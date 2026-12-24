@@ -31,12 +31,14 @@ from .shear import SHEARSelector
 from .pathattack import PathAttackLPSelector, PathAttackGreedySelector
 from .eigen_score import EigenScoreCutSelector
 from .naive import NaiveEdgeCutSelector
-from .bpdh import BPDH, BPDH_Accurate, HigherOrderMetrics
+from .bpdh import BPDH, BPDHAccurate, HigherOrderMetrics
 from .cep import CEP
 from .laplacian_edge import LaplacianEdgeDismantling
 from .tile_damage import TileDamage
 from .greedy_core_cut import GreedyCoreCut
 from .shapley_core_cut import ShapleyCoreCut
+
+from .bpdh import BPDH_Accurate as BPDH_Accurate
 
 __all__ = [
     "ShapleyCoreCut",
@@ -51,7 +53,7 @@ __all__ = [
     "NaiveEdgeCutSelector",
     "EigenScoreCutSelector",
     "BPDH",
-    "BPDH_Accurate",
+    "BPDHAccurate",
     "HigherOrderMetrics",
     "CEP",
 ]

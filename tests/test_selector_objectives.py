@@ -21,7 +21,7 @@ from network_dismantling.operators import NodeRemovalOperator, EdgeRemovalOperat
 # Keep a coverage map. A new public selector must acquire a test group.
 GROUPS = {
     "bridge": "Degree Betweenness AdaptiveDegree AdaptiveBetweenness APTA CollectiveInfluence CIDR CoreHD GND LGDNA DomiRank CommunityBridge ExplosiveImmunization MIND EntanglementCentrality MultiscaleEntanglementCentrality MHRL AMH",
-    "core": "CollapsedCore WeakNeighbor CollapsedTruss GreedyCoreCut ShapleyCoreCut BPDH BPDH_Accurate",
+    "core": "CollapsedCore WeakNeighbor CollapsedTruss GreedyCoreCut ShapleyCoreCut BPDH BPDHAccurate",
     "edge": "GirvanNewman LaplacianEdgeDismantling CEP",
     "directed": "StrongPairGreedy TAD DNE DNE_MF",
     "region": "DisintegrationCircleModel GA_SNDHC RegionCentralityRSD RegionCentralityRSE",

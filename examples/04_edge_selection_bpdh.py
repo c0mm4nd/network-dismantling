@@ -8,7 +8,7 @@ Assumes: pip install network-dismantling
 
 import networkx as nx
 from network_dismantling import NetworkDismantler
-from network_dismantling.edge_selectors import BPDH, BPDH_Accurate
+from network_dismantling.edge_selectors import BPDH, BPDHAccurate
 from network_dismantling.operators import EdgeRemovalOperator
 
 
@@ -54,7 +54,7 @@ def example_bpdh_fast():
 def example_bpdh_accurate():
     """Measure progress toward an empty 2-core with a limited edge budget."""
     print("\n" + "="*60)
-    print("Example 2: BPDH_Accurate (50-edge budget)")
+    print("Example 2: BPDHAccurate (50-edge budget)")
     print("="*60)
 
     G = nx.barabasi_albert_graph(80, 4, seed=42)
@@ -69,7 +69,7 @@ def example_bpdh_accurate():
 
     # This local variant stops at the forest target or the edge budget.
     dismantler = NetworkDismantler(
-        selector=BPDH_Accurate(
+        selector=BPDHAccurate(
             target_k=2,
             dismantling_targets={2: 0.0}  # Reduce to 0%
         ),

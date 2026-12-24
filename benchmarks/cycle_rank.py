@@ -2,7 +2,7 @@
 
 import networkx as nx
 
-from network_dismantling.edge_selectors import BPDH_Accurate
+from network_dismantling.edge_selectors import BPDHAccurate
 
 
 def cases():
@@ -32,6 +32,6 @@ def certify(g, cuts):
 
 
 def compare():
-    model = BPDH_Accurate()
+    model = BPDHAccurate()
     for name, g in cases():
         yield name, "BPDH_Accurate-forest-cost", *certify(g, model.select(g, g.size()))

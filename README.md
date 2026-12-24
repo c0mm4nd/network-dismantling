@@ -107,7 +107,7 @@ For networks with geographic coordinates (`pos` attribute):
 - **LaplacianEdgeDismantling** (2023) cuts across spectral partitions.
 - **GreedyCoreCut** (CIKM 2018) and **ShapleyCoreCut** (AAMAS 2020) rank cuts by their effect on the k-core. ShapleyCoreCut takes the [top edges from one sampled ranking](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#shapleycorecut-on-karate-club).
 - **GirvanNewman** recalculates edge betweenness after each cut.
-- **BPDH** (2024) uses belief propagation to remove edges. The local [BPDH_Accurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdh_accurate-forest-target) variant removes the minimum number of edges needed to leave a forest.
+- **BPDH** (2024) uses belief propagation to remove edges. The local [BPDHAccurate](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#bpdh_accurate-forest-target) (formerly `BPDH_Accurate`) variant removes the minimum number of edges needed to leave a forest.
 - **SHEARSelector** (2023) learns edge removal orders with a graph encoder and deep Q-learning. Load [pretrained weights](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#full-shear-training) with `SHEARSelector.from_pretrained(seed=0)`.
 - **PATHATTACK** protects a chosen path and cuts competing routes with `PathAttackLPSelector` or `PathAttackGreedySelector`. **EigenScoreCutSelector** and **NaiveEdgeCutSelector** provide alternative rankings.
 
@@ -165,7 +165,7 @@ Each cell is the median of five timed `select` calls after one warm-up on a Bara
 |---|---|---|
 | Fragment a directed network | `TAD` or `StrongPairGreedy` | Largest strongly connected component for TAD, mutually reachable pairs for StrongPairGreedy |
 | Remove nodes with unequal costs | `GND(node_costs=costs)` | Total removal cost at a fixed LCC limit |
-| Break cycles by cutting edges | `BPDH(target_k=2)` or the local `BPDH_Accurate` variant | Edges removed until the 2-core is empty |
+| Break cycles by cutting edges | `BPDH(target_k=2)` or the local `BPDHAccurate` variant | Edges removed until the 2-core is empty |
 | Weaken a core or truss | `CollapsedCore`, `WeakNeighbor`, `CollapsedTruss` | Vertices left in the target core or truss at a fixed budget |
 | Disrupt information flow | `EntanglementCentrality` or directed `DNE_MF` | Diffusion or random-walk metrics at the same time scale |
 | Remove spatial regions | `RegionCentralityRSD`, `GA_SNDHC`, `TileDamage` | Residual connectivity or surviving edges at equal radius, cost or tile budget |
@@ -314,7 +314,7 @@ The [2017–2026 index](https://github.com/c0mm4nd/network-dismantling/blob/dev/
 | Spatial networks | [TileDamage (Communications Physics 2025)](https://doi.org/10.1038/s42005-025-02228-5) · [Region centrality (Chaos 2021)](https://doi.org/10.1063/5.0046731) · [Disintegration circle model (Chaos 2019)](https://doi.org/10.1063/1.5093201) |
 | Multiplex networks | [MultiplexHDA (Nature Communications 2017)](https://doi.org/10.1038/s41467-017-01442-2) |
 
-`MultiscaleEntanglementCentrality` and `BPDH_Accurate` are local extensions. The [experiment notes](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#additional-performance-comparisons) distinguish them from the original methods and describe the independent checks for `BruteForce`.
+`MultiscaleEntanglementCentrality` and `BPDHAccurate` are local extensions. The [experiment notes](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/experiments.md#additional-performance-comparisons) distinguish them from the original methods and describe the independent checks for `BruteForce`.
 
 ## License
 
