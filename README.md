@@ -144,7 +144,7 @@ See [`examples/README.md`](https://github.com/c0mm4nd/network-dismantling/blob/d
 
 ## Performance Guide
 
-For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree` to recompute after every cut, `LGDNA` to update local edge scores, or `MIND` for pretrained inference. For a specific component size limit, use `CoreHD().dismantling_set(G, fraction=0.01)` and compare the number of removals needed to reach it.
+For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree` to recompute after every cut, `LGDNA` to update local edge scores, or `MIND` for pretrained inference. For a specific component size limit, use `CoreHD().dismantling_set(G, target_fraction=0.01)` and compare the number of removals needed to reach it.
 
 **CPU time to select five nodes (milliseconds)**
 

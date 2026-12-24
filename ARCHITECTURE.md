@@ -18,7 +18,7 @@ The library operates on NetworkX graphs. A selector chooses elements, an operato
 
 ### Node and edge selection
 
-[Node selectors](network_dismantling/node_selectors/) include static rankings, adaptive heuristics, exact search and learned policies. A fixed number of cuts and a target component size answer different questions. For example, use `CoreHD().dismantling_set(graph, fraction=0.01)` to ask how many vertices need to be removed.
+[Node selectors](network_dismantling/node_selectors/) include static rankings, adaptive heuristics, exact search and learned policies. A fixed number of cuts and a target component size answer different questions. For example, use `CoreHD().dismantling_set(graph, target_fraction=0.01)` to ask how many vertices need to be removed.
 
 [Edge selectors](network_dismantling/edge_selectors/) return endpoint pairs. Compare methods using the intended objective. A fragmented graph can still contain cycles, and a forest can have a large connected component. For PATHATTACK, check that the protected path is the unique shortest path after the cuts.
 

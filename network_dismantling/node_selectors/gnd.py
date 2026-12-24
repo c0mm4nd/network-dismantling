@@ -1,13 +1,12 @@
 from collections.abc import Hashable
+
 import networkx as nx
 import numpy as np
 from scipy.sparse import diags
 
-from .._api import selection
+from .._api import renamed_keywords, selection, validate_budget
 from ..utils.common import require_simple_undirected
-from typing import List
 from ..utils.trees import split_forest
-
 from .node_selector import NodeSelector
 
 
@@ -93,17 +92,18 @@ class GND(NodeSelector):
             return self._reinsertion(G, removed, costs)
         return removed
 
-    def _power_iteration(self, Lw, power, epsilon, max_iterations):
+    @renamed_keywords(Lw="weighted_laplacian")
+    def _power_iteration(self, weighted_laplacian, power, epsilon, max_iterations):
         """Shift the spectrum and project out the constant mode (Ren et al.)."""
-        n = Lw.shape[0]
+        n = weighted_laplacian.shape[0]
         v = np.random.default_rng(0).normal(size=n)
         v -= v.mean()
         v /= np.linalg.norm(v)
-        bound = np.asarray(abs(Lw).sum(axis=1)).max()
+        bound = np.asarray(abs(weighted_laplacian).sum(axis=1)).max()
         for _ in range(max_iterations):
             previous = v
             for _ in range(power):
-                candidate = bound * v - Lw @ v
+                candidate = bound * v - weighted_laplacian @ v
                 candidate -= candidate.mean()
                 norm = np.linalg.norm(candidate)
                 if norm < 1e-14:
@@ -163,13 +163,16 @@ class CoreHD(NodeSelector):
     def __init__(self, seed=0):
         self.seed = seed
 
-    def decycle(self, graph, budget=None):
+    @renamed_keywords(graph="G")
+    def decycle(self, G: nx.Graph, budget: int | None = None) -> list[Hashable]:
         """Algorithm 1. Peel vertices falling below degree two after each cut."""
         import random
 
-        require_simple_undirected(graph)
+        require_simple_undirected(G)
+        if budget is not None:
+            budget = validate_budget(budget)
         rng = random.Random(self.seed)
-        core = nx.k_core(graph, k=2)
+        core = nx.k_core(G, k=2)
         removed = []
         while core and (budget is None or len(removed) < budget):
             maximum = max(dict(core.degree).values())
@@ -183,21 +186,27 @@ class CoreHD(NodeSelector):
                     core.remove_node(v)
         return removed
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list:
-        if num_nodes <= 0 or not G:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Decycle by highest core degree, then split the remaining trees.
+        """
+        if not G:
             return []
-        order = self.decycle(G, num_nodes)
+        order = self.decycle(G, budget)
         forest = G.copy()
         forest.remove_nodes_from(order)
-        order.extend(split_forest(forest, num_nodes - len(order)))
+        order.extend(split_forest(forest, budget - len(order)))
         return order
 
-    def dismantling_set(self, G: nx.Graph, fraction=0.01) -> list:
-        """Decycle, split trees and restore vertices up to the LCC limit."""
+    @renamed_keywords(fraction="target_fraction")
+    def dismantling_set(self, G: nx.Graph, target_fraction=0.01) -> list[Hashable]:
+        """Target an LCC of at most target_fraction times the original node count."""
         from ..utils.removal_curve import reinsert
 
         order = self.decycle(G)
         forest = G.copy()
         forest.remove_nodes_from(order)
-        order.extend(split_forest(forest, len(forest), fraction * len(G)))
-        return reinsert(G, order + list(forest), fraction)
+        order.extend(split_forest(forest, len(forest), target_fraction * len(G)))
+        return reinsert(G, order + list(forest), target_fraction)

@@ -54,6 +54,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "GDM", None, "num_nodes"),
         (node_selectors, "CoreGDM", None, "num_nodes"),
         (node_selectors, "GND", None, "num_nodes"),
+        (node_selectors, "CoreHD", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):
@@ -146,3 +147,13 @@ def test_max_iter_for_fitnesscentrality():
     assert model.max_iterations == 4
     with pytest.raises(TypeError):
         cls(max_iter=7, max_iterations=7)
+
+
+def test_corehd_fraction_alias():
+    model = node_selectors.CoreHD()
+    graph = nx.path_graph(8)
+    assert model.dismantling_set(graph, target_fraction=0.25) == model.dismantling_set(
+        graph, fraction=0.25
+    )
+    with pytest.raises(TypeError):
+        model.dismantling_set(graph, target_fraction=0.25, fraction=0.25)
