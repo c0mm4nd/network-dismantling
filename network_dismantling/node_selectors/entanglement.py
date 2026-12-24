@@ -11,12 +11,14 @@ This algorithm uses statistical physics and information theory to identify nodes
 whose removal maximally impacts the diversity of flow pathways in the network.
 """
 
+from collections.abc import Hashable
 import networkx as nx
 import numpy as np
 from scipy import linalg
 from typing import List
 
 
+from .._api import selection
 from .node_selector import NodeSelector
 
 
@@ -51,20 +53,13 @@ class EntanglementCentrality(NodeSelector):
         super().__init__()
         self.tau = tau
 
-    def select(self, G: nx.Graph, num_nodes: int) -> List[int]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Recompute entropy gains after each removal.
         """
-        Select nodes based on entanglement centrality.
-
-        Iteratively removes nodes with maximum entanglement (maximum entropy increase).
-
-        Args:
-            G: Graph to dismantle
-            num_nodes: Number of nodes to select
-
-        Returns:
-            List of node indices to remove
-        """
-        return self._adaptive_order(G, num_nodes, self.gains)
+        return self._adaptive_order(G, budget, self.gains)
 
     @staticmethod
     def _adaptive_order(G, num_nodes, gains):
