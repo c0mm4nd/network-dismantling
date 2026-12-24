@@ -1,13 +1,14 @@
 """NIRM one-pass inference, Zhang & Wang, CIKM 2022, doi:10.1145/3511808.3557290."""
 
+from collections.abc import Hashable
 from pathlib import Path
-from typing import Any
 
 import networkx as nx
 import torch
 from torch import Tensor, nn
 from torch_geometric.nn import GATConv
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
@@ -83,9 +84,15 @@ class NIRM(NodeSelector):
         self.model = _load(checkpoint)
 
     @torch.inference_mode()
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Rank vertices in one forward pass with the supplied one-pass checkpoint.
+        Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
-        if not G or num_nodes <= 0:
+        if not G:
             return []
         ids = {v: i for i, v in enumerate(G)}
         arcs = [(ids[u], ids[v]) for u in G for v in G[u]]
@@ -94,5 +101,5 @@ class NIRM(NodeSelector):
         nodes = list(ids)
         return [
             nodes[i]
-            for i in scores.argsort(descending=True, stable=True)[:num_nodes].tolist()
+            for i in scores.argsort(descending=True, stable=True)[:budget].tolist()
         ]
