@@ -1,19 +1,22 @@
 import time
-import numpy as np
+from collections.abc import Hashable
+
 import networkx as nx
-from typing import List, Tuple, Any
+import numpy as np
 
 from network_dismantling.edge_selectors.edge_selector import EdgeSelector
 from network_dismantling.utils.common import (
-    prepare_path_graph,
-    validate_desired_path,
-    shortest_alternative,
     get_edges,
     get_path_length,
+    prepare_path_graph,
+    shortest_alternative,
+    validate_desired_path,
 )
 
+from .._api import selection
 
-class NaiveEdgeCutSelector(EdgeSelector):
+
+class NaiveEdgeCut(EdgeSelector):
     """
     Naive edge cutting selector.
 
@@ -22,8 +25,10 @@ class NaiveEdgeCutSelector(EdgeSelector):
     the shortest path.
     """
 
+    _selector_id = "NaiveEdgeCutSelector"
+
     def __init__(
-        self, source: Any, target: Any, desired_path: List[Any], verbose: bool = False
+        self, source: Hashable, target: Hashable, desired_path: list[Hashable], verbose: bool = False
     ):
         """
         Initialize the Naive Edge Cut selector.
@@ -41,21 +46,16 @@ class NaiveEdgeCutSelector(EdgeSelector):
 
         validate_desired_path(source, target, desired_path)
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """
-        Select edges to cut using the naive edge cutting algorithm.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        Args:
-            G: Input graph
-            num_edges: Maximum cut prefix to return
-
-        Returns:
-            List of selected edges to cut
+        Cut competing routes in greedy order while protecting the desired path.
         """
         G = prepare_path_graph(G, self.desired_path)
-        return self._naive_edge_cut(G)[:num_edges] if num_edges > 0 else []
+        return self._naive_edge_cut(G)[:budget]
 
-    def _naive_edge_cut(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
+    def _naive_edge_cut(self, G: nx.Graph) -> list[tuple[Hashable, Hashable]]:
         """
         Run the naive edge cutting algorithm.
 
@@ -129,3 +129,6 @@ class NaiveEdgeCutSelector(EdgeSelector):
             print(f"Edges removed: {len(edges_removed)}")
 
         return edges_removed
+
+
+NaiveEdgeCutSelector = NaiveEdgeCut

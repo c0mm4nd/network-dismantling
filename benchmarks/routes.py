@@ -12,14 +12,14 @@ import numpy as np
 from network_dismantling.edge_selectors import (
     PathAttackLPSelector,
     PathAttackGreedySelector,
-    NaiveEdgeCutSelector,
+    NaiveEdgeCut,
     EigenScoreCut,
 )
 
 METHODS = (
     PathAttackLPSelector,
     PathAttackGreedySelector,
-    NaiveEdgeCutSelector,
+    NaiveEdgeCut,
     EigenScoreCut,
 )
 

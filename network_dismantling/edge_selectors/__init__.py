@@ -30,7 +30,7 @@ from .girvan_newman import GirvanNewman
 from .shear import SHEARSelector
 from .pathattack import PathAttackLPSelector, PathAttackGreedySelector
 from .eigen_score import EigenScoreCut
-from .naive import NaiveEdgeCutSelector
+from .naive import NaiveEdgeCut
 from .bpdh import BPDH, BPDHAccurate, HigherOrderMetrics
 from .cep import CEP
 from .laplacian_edge import LaplacianEdgeDismantling
@@ -42,6 +42,8 @@ from .bpdh import BPDH_Accurate as BPDH_Accurate
 
 from .eigen_score import EigenScoreCutSelector as EigenScoreCutSelector
 
+from .naive import NaiveEdgeCutSelector as NaiveEdgeCutSelector
+
 __all__ = [
     "ShapleyCoreCut",
     "GreedyCoreCut",
@@ -52,7 +54,7 @@ __all__ = [
     "SHEARSelector",
     "PathAttackLPSelector",
     "PathAttackGreedySelector",
-    "NaiveEdgeCutSelector",
+    "NaiveEdgeCut",
     "EigenScoreCut",
     "BPDH",
     "BPDHAccurate",

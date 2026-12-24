@@ -193,7 +193,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
         edge.PathAttackLPSelector,
         edge.PathAttackGreedySelector,
         edge.EigenScoreCut,
-        edge.NaiveEdgeCutSelector,
+        edge.NaiveEdgeCut,
     ):
         return route(cls)
     if hasattr(spatial, cls.__name__):
