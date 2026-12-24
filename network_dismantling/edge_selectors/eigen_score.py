@@ -1,23 +1,24 @@
 import time
-from typing import List, Tuple, Any
+from collections.abc import Hashable
+
+import networkx as nx
 import numpy as np
 import scipy.sparse.linalg
-import networkx as nx
 
 from network_dismantling.utils.common import (
-    prepare_path_graph,
-    validate_desired_path,
-    shortest_alternative,
     get_edges,
     get_path_length,
+    prepare_path_graph,
+    shortest_alternative,
     sort_dict,
+    validate_desired_path,
 )
 
-
+from .._api import selection
 from .edge_selector import EdgeSelector
 
 
-class EigenScoreCutSelector(EdgeSelector):
+class EigenScoreCut(EdgeSelector):
     """
     Eigen score based edge cutting selector.
 
@@ -25,11 +26,13 @@ class EigenScoreCutSelector(EdgeSelector):
     (scaled by cost) that does not align with the desired path.
     """
 
+    _selector_id = "EigenScoreCutSelector"
+
     def __init__(
         self,
-        source: Any,
-        target: Any,
-        desired_path: List[Any],
+        source: Hashable,
+        target: Hashable,
+        desired_path: list[Hashable],
         use_abs: bool = True,
         verbose: bool = False,
     ):
@@ -51,21 +54,16 @@ class EigenScoreCutSelector(EdgeSelector):
 
         validate_desired_path(source, target, desired_path)
 
-    def select(self, G: nx.Graph, num_edges: int) -> List[Tuple[Any, Any]]:
-        """
-        Select edges to cut using the eigen score cutting algorithm.
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
 
-        Args:
-            G: Input graph
-            num_edges: Maximum cut prefix to return
-
-        Returns:
-            List of selected edges to cut
+        Cut competing routes by eigenvector score, leaving the desired path intact.
         """
         G = prepare_path_graph(G, self.desired_path)
-        return self._eigen_score_cut(G)[:num_edges] if num_edges > 0 else []
+        return self._eigen_score_cut(G)[:budget]
 
-    def _eigen_score_cut(self, G: nx.Graph) -> List[Tuple[Any, Any]]:
+    def _eigen_score_cut(self, G: nx.Graph) -> list[tuple[Hashable, Hashable]]:
         """
         Run the eigen score cutting algorithm.
 
@@ -185,3 +183,6 @@ class EigenScoreCutSelector(EdgeSelector):
             print(f"Edges removed: {len(edges_removed)}")
 
         return edges_removed
+
+
+EigenScoreCutSelector = EigenScoreCut

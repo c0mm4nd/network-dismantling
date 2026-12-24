@@ -25,7 +25,7 @@ GROUPS = {
     "edge": "GirvanNewman LaplacianEdgeDismantling CEP",
     "directed": "StrongPairGreedy TAD DNE DNE_MF",
     "region": "DisintegrationCircleModel GA_SNDHC RegionCentralityRSD RegionCentralityRSE",
-    "pathattack": "PathAttackGreedySelector PathAttackLPSelector EigenScoreCutSelector NaiveEdgeCutSelector",
+    "pathattack": "PathAttackGreedySelector PathAttackLPSelector EigenScoreCut NaiveEdgeCutSelector",
     "gasc": "GASC_BA GASC_CM",
     "classical_selectors": "NetShield AcquaintanceImmunization",
     "trained": "SHEARSelector FINDER",

@@ -21,6 +21,7 @@ from network_dismantling.selector import selector_id
         (edge_selectors, "BPDH", None, "num_edges"),
         (edge_selectors, "BPDHAccurate", "BPDH_Accurate", "num_edges"),
         (edge_selectors, "CEP", None, "num_edges"),
+        (edge_selectors, "EigenScoreCut", "EigenScoreCutSelector", "num_edges"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

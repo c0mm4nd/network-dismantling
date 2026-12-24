@@ -192,7 +192,7 @@ def run(cls, weights, nirm, *, replay_shear=False):
     if cls in (
         edge.PathAttackLPSelector,
         edge.PathAttackGreedySelector,
-        edge.EigenScoreCutSelector,
+        edge.EigenScoreCut,
         edge.NaiveEdgeCutSelector,
     ):
         return route(cls)

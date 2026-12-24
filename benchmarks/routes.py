@@ -13,14 +13,14 @@ from network_dismantling.edge_selectors import (
     PathAttackLPSelector,
     PathAttackGreedySelector,
     NaiveEdgeCutSelector,
-    EigenScoreCutSelector,
+    EigenScoreCut,
 )
 
 METHODS = (
     PathAttackLPSelector,
     PathAttackGreedySelector,
     NaiveEdgeCutSelector,
-    EigenScoreCutSelector,
+    EigenScoreCut,
 )
 
 
