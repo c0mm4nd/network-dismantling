@@ -1,12 +1,12 @@
 """Grid intersection model of Blagojević et al., Communications Physics (2025)."""
 
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Hashable, Iterator
 from math import floor
-from typing import Any
 
 import networkx as nx
 
+from .._api import renamed_keywords, selection, validate_budget
 from ..utils.common import require_simple_undirected
 from .edge_selector import EdgeSelector
 
@@ -43,7 +43,7 @@ class TileDamage(EdgeSelector):
             result.add(tile(x + t * (y - x) for x, y in zip(start, end)))
         return result
 
-    def _batches(self, G: nx.Graph) -> Iterator[list[tuple[Any, Any]]]:
+    def _batches(self, G: nx.Graph) -> Iterator[list[tuple[Hashable, Hashable]]]:
         require_simple_undirected(G)
         points = {
             v: tuple(map(float, data.get("pos", ()))) for v, data in G.nodes(data=True)
@@ -69,18 +69,29 @@ class TileDamage(EdgeSelector):
                     if not hits[t]:
                         del hits[t]
 
-    def select_tiles(self, G: nx.Graph, num_tiles: int) -> list[tuple[Any, Any]]:
+    @renamed_keywords(num_tiles="budget")
+    def select_tiles(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
         """Return all affected edges under a whole-tile budget."""
         from itertools import islice
 
+        budget = validate_budget(budget)
         return [
             edge
-            for batch in islice(self._batches(G), max(0, num_tiles))
+            for batch in islice(self._batches(G), min(budget, G.number_of_edges()))
             for edge in batch
         ]
 
-    def select(self, G: nx.Graph, num_edges: int) -> list[tuple[Any, Any]]:
-        """Apply an edge budget, potentially truncating the last tile."""
+    @selection("num_edges", edges=True)
+    def select(self, G: nx.Graph, budget: int) -> list[tuple[Hashable, Hashable]]:
+        """Return up to budget edge pairs in removal order.
+
+        Cut edges in greedy tile order using unit-box positions. A budget can split a
+        tile.
+        """
         from itertools import chain, islice
 
-        return list(islice(chain.from_iterable(self._batches(G)), max(0, num_edges)))
+        return list(
+            islice(
+                chain.from_iterable(self._batches(G)), min(budget, G.number_of_edges())
+            )
+        )

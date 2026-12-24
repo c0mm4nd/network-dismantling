@@ -79,6 +79,25 @@ def test_temporal_operator_spelling_and_binding():
     assert nx.utils.graphs_equal(graph, original)
 
 
+def test_tile_budget_counts_tiles():
+    from network_dismantling.edge_selectors import TileDamage
+
+    model = TileDamage(1)
+    graph = nx.path_graph(3)
+    nx.set_node_attributes(graph, {i: (0.25 * i, 0.5) for i in graph}, "pos")
+    assert (
+        model.select_tiles(graph, budget=1)
+        == model.select_tiles(graph, num_tiles=1)
+        == list(graph.edges)
+    )
+    assert len(model.select(graph, budget=1)) == 1
+    assert model.select_tiles(graph, budget=10**30) == list(graph.edges)
+    with pytest.raises(ValueError):
+        model.select_tiles(graph, -1)
+    with pytest.raises(TypeError):
+        model.select_tiles(graph, num_tiles=1, budget=1)
+
+
 def test_component_fraction_aliases():
     from network_dismantling.utils.removal_curve import reinsert, target_count
 
