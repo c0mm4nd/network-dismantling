@@ -34,6 +34,7 @@ from network_dismantling.selector import selector_id
         (node_selectors, "AcquaintanceImmunization", None, "num_nodes"),
         (node_selectors, "AdaptiveDegree", None, "num_nodes"),
         (node_selectors, "AdaptiveBetweenness", None, "num_nodes"),
+        (node_selectors, "APTA", None, "num_nodes"),
     ],
 )
 def test_selector_api(package, name, old_name, keyword):

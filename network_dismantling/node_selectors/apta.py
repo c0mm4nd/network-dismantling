@@ -1,14 +1,15 @@
 """Articulation point targeted attack, Tian et al. (2017), doi:10.1038/ncomms14223."""
 
-from typing import Any
+from collections.abc import Hashable
 
 import networkx as nx
 
+from .._api import selection
 from ..utils.common import require_simple_undirected
 from .node_selector import NodeSelector
 
 
-def _fragment_sizes(component: nx.Graph) -> dict[Any, int]:
+def _fragment_sizes(component: nx.Graph) -> dict[Hashable, int]:
     """Largest surviving fragment for each cut vertex in one connected component.
 
     In a DFS tree each child subtree with no back edge above its parent
@@ -59,11 +60,17 @@ class APTA(NodeSelector):
     none of these components has a cut vertex. Each round takes O(n + m).
     """
 
-    def select(self, G: nx.Graph, num_nodes: int) -> list[Any]:
+    @selection("num_nodes")
+    def select(self, G: nx.Graph, budget: int) -> list[Hashable]:
+        """Return up to budget node IDs in removal order.
+
+        Split the largest component until no eligible articulation point remains.
+        Requires a simple undirected graph.
+        """
         require_simple_undirected(G)
         graph = G.copy()
         selected = []
-        for _ in range(min(num_nodes, len(graph))):
+        for _ in range(min(budget, len(graph))):
             components = list(nx.connected_components(graph))
             largest = max(map(len, components))
             if largest < 3:
