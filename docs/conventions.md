@@ -69,6 +69,8 @@ order when migrating the following interfaces.
 | `operator.operate(G, elements)` | Residual graph copied from the input |
 | `dismantler.dismantle(G, budget=k)` | `(residual_graph, selected_elements)` |
 | `dismantler.run(G, budget=k, metrics=names, record_curve=True)` | `DismantlingResult` with residual graph, cuts, metrics, counts and optional curve |
+| `evaluate_metrics(G, metrics)` | Absolute values keyed by built-in names or metric instance names |
+| `removal_curve(G, removed, metrics=names, sample_every=k)` | Full connectivity series and sampled additional metrics |
 | `evaluator.evaluate(original_graph, dismantled_graph)` | Mapping from metric names to values |
 | `DismantlingEvaluator.compare_strategies(G, dismantlers, budget=k, evaluator=evaluator)` | One result per strategy in input order |
 

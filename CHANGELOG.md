@@ -11,6 +11,15 @@
 
 ### Python API
 
+- Discover built-in objectives with `available_metrics` and measure graphs
+  with `evaluate_metrics`. New objectives cover hop limits, spectral radius,
+  residual counts, directed efficiency and reachability.
+- Record sampled `curve_metrics` in `run` or replay a saved order with
+  `removal_curve`. Support fixed node or edge costs, weak connectivity and
+  thresholds relative to the initial largest component.
+- Run [independent trials](ARCHITECTURE.md#independent-trials) with
+  `experiments.compare` and export trial, summary and curve tables to CSV or JSON.
+
 - `registry` lists and describes selectors without loading their implementations.
   Explicit imports retain legacy names. Wildcard imports omit unavailable ML methods.
 - `NetworkDismantler(selector)` infers the removal operator. Conflicting declared

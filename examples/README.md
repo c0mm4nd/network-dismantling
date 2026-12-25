@@ -1,6 +1,6 @@
 # Network Dismantling Examples
 
-These 14 tutorials use the API in the `dev` checkout. The scripts live in the Git repository. For a short example that runs with the PyPI package alone, see the [Quick Start](../README.md#quick-start).
+These 15 tutorials use the API in the `dev` checkout. The scripts live in the Git repository. For a short example that runs with the PyPI package alone, see the [Quick Start](../README.md#quick-start).
 
 ## Quick Start
 
@@ -128,6 +128,10 @@ Compare three LGD-NA rules and pretrained MIND against adaptive degree on the ka
 
 Compare DomiRank, FitnessCentrality and SPR by largest component size. Then count surviving pairs within two hops, measure the residual 4-core and inspect a whole-tile budget. The example uses a short training run for SPR.
 
+### 15. [Evaluation and repeated trials](15_evaluation.py)
+
+Compare Degree with seeded acquaintance immunization on two graphs at two budgets. The example uses the original degree plus one as the cost of each node. It prints the mean LCC reduction and how many trials reach half the original node count. Save the three tables and a combined JSON file with `python examples/15_evaluation.py --output results`. See [independent trials](../ARCHITECTURE.md#independent-trials) for the aggregation rules.
+
 ## Algorithm Selection Guide
 
 ### By Network Size
@@ -143,6 +147,7 @@ Use the [CPU measurements](../README.md#performance-guide) for a five-node budge
 | Which edge cuts break cycles? | [04](04_edge_selection_bpdh.py) | Residual 2-core size and cuts used |
 | Does direction matter? | [10](10_directed_networks_dne.py), [13](13_recent_selectors.py) | Information flow for DNE or largest strongly connected component for TAD |
 | What survives at a fixed budget? | [14](14_removal_objectives.py) | Short paths, core vertices or edges after tile removal |
+| How stable is a method across seeds? | [15](15_evaluation.py) | Sample standard deviation, valid counts and target success rate |
 
 ### By Complexity
 

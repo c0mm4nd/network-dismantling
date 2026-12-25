@@ -91,6 +91,36 @@ the selector. Repeated selectors get a sequence number starting at 2.
    >>> [result["LCC Size"] for result in comparison.values()]
    [7, 5]
 
+Sample costs and compare trials
+-------------------------------
+
+Use :mod:`network_dismantling.evaluators` to replay an existing order. Costs
+are fixed attributes on the original graph.
+
+.. doctest::
+
+   >>> from network_dismantling.evaluators import evaluate_metrics, removal_curve
+   >>> path = nx.path_graph(4)
+   >>> nx.set_node_attributes(path, {0: 2, 1: 6, 2: 1, 3: 1}, "cost")
+   >>> evaluate_metrics(path, ["connected_pairs"])
+   {'connected_pairs': 6}
+   >>> trace = removal_curve(path, [1, 2], metrics=["edges"], sample_every=2, cost_attr="cost")
+   >>> trace.steps, trace.metrics["edges"], trace.target_cost(0.5)
+   ((0, 2), (3, 0), 6.0)
+
+Use :mod:`network_dismantling.experiments` to run a fresh model per budget
+and seed. Each factory controls how the seed is used.
+
+.. doctest::
+
+   >>> from network_dismantling.experiments import compare
+   >>> from network_dismantling.node_selectors import AcquaintanceImmunization
+   >>> def factory(seed):
+   ...     return NetworkDismantler(AcquaintanceImmunization(seed=seed))
+   >>> report = compare({"path": path}, {"sample": factory}, budgets=[1, 2], seeds=[0, 1])
+   >>> len(report.records())
+   4
+
 Choose a method
 ---------------
 
@@ -100,7 +130,7 @@ Choose a method
   and six locally trained SHEAR checkpoints. The
   `method guide <https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/methods.md>`_
   explains when you need external weights.
-* To run the `14 tutorials <https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md>`_
+* To run the `15 tutorials <https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md>`_
   or reproduce the `published comparisons <https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#running-the-checks>`_,
   use a Git checkout. The PyPI distributions omit those scripts and datasets.
 

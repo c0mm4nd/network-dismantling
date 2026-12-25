@@ -125,7 +125,7 @@ For directed networks (use `nx.DiGraph`):
 
 ## Examples
 
-Run these 14 tutorials from the repository root after the source installation above.
+Run these 15 tutorials from the repository root after the source installation above.
 
 ```bash
 python examples/01_basic_node_selection.py      # Degree, Betweenness, CoreHD
@@ -142,6 +142,7 @@ python examples/11_meta_heuristic_mhrl.py       # MHRL reinforcement learning
 python examples/12_classical_selectors.py       # Adaptive rankings, APTA, NetShield, Girvan–Newman
 python examples/13_recent_selectors.py          # LGD-NA, pretrained MIND, directed TAD
 python examples/14_removal_objectives.py        # LCC, short paths, k-cores and spatial cells
+python examples/15_evaluation.py                # Repeated trials, costs and curve sampling
 ```
 
 See [`examples/README.md`](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/README.md) for detailed algorithm selection guide.
@@ -244,19 +245,25 @@ for selector in (Degree(), GND()):
 For a single run on `dev`, request final metrics and a connectivity curve. Index zero is the original graph. `target_count` returns `None` if the observed removals never reach the threshold.
 
 ```python
-from network_dismantling import registry
+from network_dismantling import evaluators, registry
 
 model = NetworkDismantler(registry.create("GirvanNewman"))
-run = model.run(G, budget=5, metrics=["lcc", "components"], record_curve=True)
+run = model.run(G, budget=5, metrics=["lcc", "components"],
+                curve_metrics=["efficiency"], sample_every=2)
 print(run.removed, run.metrics, run.curve.target_count(0.5))
+print(run.curve.steps, run.curve.metrics["efficiency"])
+print(evaluators.evaluate_metrics(run.residual, ["connected_pairs"]))
 ```
 
 See [curve definitions](https://github.com/c0mm4nd/network-dismantling/blob/dev/ARCHITECTURE.md#removal-curves) for normalization, complete orders and directed connectivity.
+
+Use `evaluators.available_metrics(directed=True)` to discover directed objectives and `evaluators.evaluate_metrics(G, ["connected_pairs"])` to measure an undirected graph directly. For independent budgets and repeated seeds, [example 15](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/15_evaluation.py) uses `network_dismantling.experiments.compare` and exports CSV and JSON tables.
 
 ## Architecture
 
 ```
 network_dismantling/
+├── experiments.py      # Independent trials and reports
 ├── registry.py         # Selector metadata and construction
 ├── node_selectors/     # Node selection algorithms
 ├── edge_selectors/     # Edge selection algorithms
