@@ -5,9 +5,18 @@ from dataclasses import dataclass
 from itertools import accumulate
 from math import comb, fsum, isfinite
 from numbers import Real
+from operator import index
 from typing import Any, Literal
 
 import networkx as nx
+
+from .evaluator import EvaluationMetric
+from .lcc_size import LCCSizeMetric
+from .metrics import _resolve_metrics
+from .objectives import ConnectedPairsMetric
+from .structure import GSCCSizeMetric, GWCCSizeMetric, StronglyConnectedPairsMetric
+
+_Samples = tuple[tuple[str, tuple[float, ...]], ...]
 
 
 @dataclass(frozen=True)
@@ -27,6 +36,34 @@ class RemovalCurve:
     cost_attr: str | None = None
     costs: tuple[float, ...] = ()
     _total_cost: float | None = None
+    sample_every: int = 1
+    _samples: _Samples = ()
+
+    @property
+    def steps(self) -> tuple[int, ...]:
+        """Sampled cut counts, always including the original and last state."""
+        return _steps(len(self.sizes) - 1, self.sample_every)
+
+    @property
+    def metrics(self) -> dict[str, tuple[float, ...]]:
+        """Additional metric series aligned to steps. Connectivity stays full resolution."""
+        return dict(self._samples)
+
+    def records(self) -> list[dict[str, float]]:
+        """Return sampled rows with metric keys prefixed by 'metric.'."""
+        costs = self.cumulative_costs
+        ratios = self.lcc_ratio
+        return [
+            {
+                "step": step,
+                "cost": costs[step],
+                "size": self.sizes[step],
+                "lcc_ratio": ratios[step],
+                "pairs": self.pairs[step],
+                **{f"metric.{key}": values[i] for key, values in self._samples},
+            }
+            for i, step in enumerate(self.steps)
+        ]
 
     @property
     def total_cost(self) -> float:
@@ -214,6 +251,54 @@ def _directed(
     return tuple(sizes), tuple(counts)
 
 
+def _steps(last: int, stride: int) -> tuple[int, ...]:
+    return (*range(0, last, stride), last)
+
+
+def _sample_metrics(
+    G: nx.Graph,
+    order: list[Any],
+    element: str,
+    connectivity: str,
+    metrics: dict[str, EvaluationMetric],
+    stride: int,
+    sizes: tuple[int, ...],
+    pairs: tuple[int, ...],
+) -> _Samples:
+    if not metrics:
+        return ()
+    steps = _steps(len(order), stride)
+    # Reuse the full trace when an objective is already known. In particular a
+    # request for LCC alone should retain reverse union-find performance.
+    cached: dict[type, tuple[int, ...]] = {}
+    if connectivity == "connected":
+        cached = {LCCSizeMetric: sizes, ConnectedPairsMetric: pairs}
+    elif connectivity == "strong":
+        cached = {GSCCSizeMetric: sizes, StronglyConnectedPairsMetric: pairs}
+    else:
+        cached = {GWCCSizeMetric: sizes}
+    values: dict[str, list[float]] = {key: [] for key in metrics}
+    pending = {}
+    for key, metric in metrics.items():
+        series = cached.get(type(metric))
+        if series is None:
+            pending[key] = metric
+        else:
+            values[key].extend(series[i] for i in steps)
+    if pending:
+        graph = G.copy()
+        remove = (
+            graph.remove_nodes_from if element == "node" else graph.remove_edges_from
+        )
+        previous = 0
+        for step in steps:
+            remove(order[previous:step])
+            previous = step
+            for key, metric in pending.items():
+                values[key].append(metric.compute(graph))
+    return tuple((key, tuple(series)) for key, series in values.items())
+
+
 def removal_curve(
     G: nx.Graph,
     removed: Iterable[Any],
@@ -221,6 +306,8 @@ def removal_curve(
     element: Literal["node", "edge"] = "node",
     connectivity: Literal["connected", "strong", "weak"] | None = None,
     cost_attr: str | None = None,
+    metrics: Iterable[str | EvaluationMetric] = (),
+    sample_every: int = 1,
 ) -> RemovalCurve:
     """Evaluate one partial or complete order without running a selector.
 
@@ -228,8 +315,12 @@ def removal_curve(
     strong (default) or weak components after each cut, preserving orientation.
     Supply cost_attr for nonnegative costs on all original nodes or edges.
     The default is unit cost. Parallel edges require keyed cuts and are unsupported.
+    Additional metrics are computed at zero, every sample_every cuts and the
+    final cut, including when the order stops early.
     """
-    return _CurvePlan(G, element, connectivity, cost_attr).evaluate(removed)
+    return _CurvePlan(
+        G, element, connectivity, cost_attr, metrics, sample_every
+    ).evaluate(removed)
 
 
 def _cost(value: Any, attr: str, item: Any) -> float:
@@ -252,7 +343,13 @@ class _CurvePlan:
         element: Literal["node", "edge"],
         connectivity: Literal["connected", "strong", "weak"] | None,
         cost_attr: str | None,
+        metrics: Iterable[str | EvaluationMetric],
+        sample_every: int,
     ) -> None:
+        if isinstance(sample_every, bool) or index(sample_every) < 1:
+            raise ValueError("sample_every must be a positive integer")
+        self.stride = index(sample_every)
+        self.metrics = _resolve_metrics(G.is_directed(), metrics)
         if G.is_multigraph():
             raise nx.NetworkXNotImplemented("Removal curves require a simple graph")
         if element not in ("node", "edge"):
@@ -320,4 +417,15 @@ class _CurvePlan:
             cost_attr=self.cost_attr,
             costs=tuple(costs),
             _total_cost=self.total,
+            sample_every=self.stride,
+            _samples=_sample_metrics(
+                G,
+                order,
+                element,
+                self.connectivity,
+                self.metrics,
+                self.stride,
+                sizes,
+                pairs,
+            ),
         )
