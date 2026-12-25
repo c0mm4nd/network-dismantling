@@ -1,13 +1,15 @@
 from abc import ABC, abstractmethod
 from collections import Counter
 from math import nan
+from typing import TYPE_CHECKING
 
 import networkx as nx
 
-from network_dismantling.dismantler import NetworkDismantler
-
 from .._api import renamed_keywords, validate_budget
 from ..selector import selector_id
+
+if TYPE_CHECKING:
+    from ..dismantler import NetworkDismantler
 
 
 class EvaluationMetric(ABC):
@@ -164,7 +166,7 @@ class DismantlingEvaluator:
     @renamed_keywords(original_graph="G", num_nodes_to_remove="budget")
     def compare_strategies(
         G: nx.Graph,
-        dismantlers: list[NetworkDismantler],
+        dismantlers: list["NetworkDismantler"],
         budget: int,
         evaluator: "DismantlingEvaluator",
     ) -> dict[str, dict[str, float]]:

@@ -21,7 +21,7 @@ available directly from this package.
 """
 
 from . import registry
-from .dismantler import DismantlingStrategy, NetworkDismantler
+from .dismantler import DismantlingResult, DismantlingStrategy, NetworkDismantler
 
 # Import key evaluator components for convenience
 from .evaluators.evaluator import EvaluationMetric, EvaluationStrategy
@@ -34,6 +34,7 @@ __email__ = "me@c0mm4nd.com"
 
 __all__ = [
     "registry",
+    "DismantlingResult",
     "DismantlingStrategy",
     "NetworkDismantler",
     "DismantlingOperator",
