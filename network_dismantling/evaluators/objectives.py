@@ -44,6 +44,16 @@ class ConnectedPairsMetric(EvaluationMetric):
         return sum(comb(len(c), 2) for c in nx.connected_components(G))
 
 
+class PairConnectivityMetric(EvaluationMetric):
+    """Fraction of remaining unordered pairs joined by a path, zero for fewer than two nodes."""
+
+    name = "Pair Connectivity"
+
+    def compute(self, G: nx.Graph) -> float:
+        pairs = ConnectedPairsMetric().compute(G)
+        return pairs / comb(len(G), 2) if len(G) >= 2 else 0.0
+
+
 class DistancePairsMetric(EvaluationMetric):
     """Count unordered pairs within an inclusive unweighted hop limit."""
 

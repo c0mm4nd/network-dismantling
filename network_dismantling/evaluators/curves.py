@@ -13,7 +13,7 @@ import networkx as nx
 from .evaluator import EvaluationMetric
 from .lcc_size import LCCSizeMetric
 from .metrics import _resolve_metrics
-from .objectives import ConnectedPairsMetric
+from .objectives import ConnectedPairsMetric, PairConnectivityMetric
 from .structure import GSCCSizeMetric, GWCCSizeMetric, StronglyConnectedPairsMetric
 
 _Samples = tuple[tuple[str, tuple[float, ...]], ...]
@@ -280,6 +280,12 @@ def _sample_metrics(
     values: dict[str, list[float]] = {key: [] for key in metrics}
     pending = {}
     for key, metric in metrics.items():
+        if type(metric) is PairConnectivityMetric and connectivity == "connected":
+            for step in steps:
+                remaining = len(G) - step if element == "node" else len(G)
+                denominator = comb(remaining, 2)
+                values[key].append(pairs[step] / denominator if denominator else 0.0)
+            continue
         series = cached.get(type(metric))
         if series is None:
             pending[key] = metric

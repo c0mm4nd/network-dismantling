@@ -40,12 +40,18 @@ from .evaluator import (
 )
 from .global_efficiency import GlobalEfficiencyMetric
 from .lcc_size import LCCSizeMetric
-from .metrics import available_metrics, evaluate_metrics
+from .metrics import (
+    MetricEvidence,
+    available_metrics,
+    evaluate_metrics,
+    metric_evidence,
+)
 from .objectives import (
     NodeCountMetric,
     EdgeCountMetric,
     NonisolatedNodesMetric,
     ConnectedPairsMetric,
+    PairConnectivityMetric,
     DistancePairsMetric,
     SpectralRadiusMetric,
     NumSCCMetric,
@@ -66,6 +72,9 @@ from .structure import (
 )
 
 __all__ = [
+    "MetricEvidence",
+    "metric_evidence",
+    "PairConnectivityMetric",
     "available_metrics",
     "evaluate_metrics",
     "NodeCountMetric",
