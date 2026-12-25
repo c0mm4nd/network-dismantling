@@ -110,6 +110,23 @@ class RemovalCurve:
                 return i
         return None
 
+    def critical_fraction(
+        self,
+        target_fraction: float,
+        *,
+        strict: bool = False,
+        relative_to: Literal["nodes", "initial"] = "nodes",
+    ) -> float | None:
+        """First qualifying cut count divided by the original number of nodes or edges.
+
+        Use strict=True for the edge threshold in Wu et al. (CEP), Eq. 1.
+        A missed target returns None even for a complete order.
+        """
+        step = self.target_count(
+            target_fraction, strict=strict, relative_to=relative_to
+        )
+        return None if step is None else step / (self.capacity or 1)
+
     def target_cost(
         self,
         target_fraction: float,
@@ -168,6 +185,36 @@ class RemovalCurve:
         if axis == "cost" and self.cost_attr is not None:
             span = fsum(self.costs) / (self.total_cost or 1)
         return span - self.auc(rule=rule, axis=axis)
+
+    def simpson_auc(self, target_fraction: float = 0.1) -> float | None:
+        """Normalized area for the LGD-NA College Messages protocol.
+
+        Integrate post-cut LCC/N at spacing 1/N through the first strict
+        crossing. Omit the intact graph. Return None if the target is missed.
+        Zero or one post-cut sample spans no interval and gives zero.
+        """
+        if self.element != "node" or self.connectivity != "connected":
+            raise ValueError("Simpson LCC replay requires an undirected node order")
+        step = self.target_count(target_fraction, strict=True)
+        if step is None:
+            return None
+        if step < 2:
+            return 0.0
+        from scipy.integrate import simpson
+
+        return float(simpson(self.sizes[1 : step + 1], dx=1) / self.original_nodes**2)
+
+    def tad_auc(self) -> float:
+        """TAD author protocol, mean pre-cut GSCC fraction over a complete node order."""
+        if (
+            self.element != "node"
+            or self.connectivity != "strong"
+            or len(self.sizes) != self.original_nodes + 1
+        ):
+            raise ValueError(
+                "TAD AUC requires a complete directed node order with strong connectivity"
+            )
+        return self.auc(rule="left")
 
     def schneider_r(self) -> float:
         """Mean post-removal LCC fraction for a complete undirected node order."""

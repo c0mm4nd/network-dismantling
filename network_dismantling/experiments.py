@@ -57,7 +57,7 @@ class TrialResult:
             "budget": self.budget,
         }
 
-    def _measurements(self, target_fraction: float | None) -> _Row:
+    def _measurements(self, target_fraction: float | None, strict: bool) -> _Row:
         row: _Row = {
             "cuts": len(self.removed),
             "removed_nodes": self.removed_nodes,
@@ -85,9 +85,12 @@ class TrialResult:
                 row["cost"] = curve.cumulative_costs[-1]
                 row["cost_auc"] = curve.auc(axis="cost")
             if target_fraction is not None:
-                step = curve.target_count(target_fraction)
+                step = curve.target_count(target_fraction, strict=strict)
                 row["target_reached"] = int(step is not None)
                 row["target_count"] = step
+                row["critical_fraction"] = (
+                    None if step is None else step / (curve.capacity or 1)
+                )
                 if curve.cost_attr is not None:
                     row["target_cost"] = (
                         None if step is None else curve.cumulative_costs[step]
@@ -101,6 +104,7 @@ class ExperimentReport:
 
     trials: tuple[TrialResult, ...]
     target_fraction: float | None = None
+    strict: bool = False
 
     def _context(self, trial: TrialResult) -> _Row:
         row = trial._group()
@@ -110,6 +114,7 @@ class ExperimentReport:
             )
         if self.target_fraction is not None:
             row["target_fraction"] = self.target_fraction
+            row["target_rule"] = "<" if self.strict else "<="
         return row
 
     def records(self) -> list[_Row]:
@@ -118,7 +123,7 @@ class ExperimentReport:
             {
                 **self._context(trial),
                 "seed": trial.seed,
-                **trial._measurements(self.target_fraction),
+                **trial._measurements(self.target_fraction, self.strict),
             }
             for trial in self.trials
         ]
@@ -147,7 +152,10 @@ class ExperimentReport:
             groups.setdefault(tuple(self._context(trial).values()), []).append(trial)
         result = []
         for group in groups.values():
-            rows = [trial._measurements(self.target_fraction) for trial in group]
+            rows = [
+                trial._measurements(self.target_fraction, self.strict)
+                for trial in group
+            ]
             for name in rows[0]:
                 values = [row[name] for row in rows if row[name] is not None]
                 result.append(
@@ -221,6 +229,7 @@ def compare(
     seeds: Iterable[int] = (0,),
     metrics: _Metrics = None,
     target_fraction: float | None = None,
+    strict: bool = False,
     record_curve: bool = False,
     cost_attr: str | None = None,
     connectivity: Literal["connected", "strong", "weak"] | None = None,
@@ -235,7 +244,9 @@ def compare(
     for trial isolation and the original baseline are outside both timers.
 
     Supplying target_fraction records the first prefix at or below that
-    fraction of the original vertex count. Other curve options follow run().
+    fraction of the original vertex count. Choose strict=True to exclude
+    equality. Other curve options follow run(). The auc column always uses
+    post-cut rectangles over the observed span, including partial orders.
     """
     limits = tuple(map(validate_budget, budgets))
     repeats = tuple(map(_seed, seeds))
@@ -243,6 +254,8 @@ def compare(
         raise ValueError("Provide graphs, methods, budgets and seeds")
     if len(set(limits)) != len(limits) or len(set(repeats)) != len(repeats):
         raise ValueError("Duplicate budgets or seeds")
+    if strict and target_fraction is None:
+        raise ValueError("strict requires target_fraction")
     if target_fraction is not None:
         if not 0 <= target_fraction <= 1:
             raise ValueError("target_fraction must be in [0, 1]")
@@ -294,4 +307,4 @@ def compare(
                 curve=result.curve,
             )
         )
-    return ExperimentReport(tuple(trials), target_fraction)
+    return ExperimentReport(tuple(trials), target_fraction, strict)
