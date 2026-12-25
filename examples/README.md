@@ -130,7 +130,7 @@ Compare DomiRank, FitnessCentrality and SPR by largest component size. Then coun
 
 ### 15. [Evaluation and repeated trials](15_evaluation.py)
 
-Compare Degree with seeded acquaintance immunization on two graphs at two budgets. The example uses the original degree plus one as the cost of each node. It prints the mean LCC reduction and how many trials reach half the original node count. Save the three tables and a combined JSON file with `python examples/15_evaluation.py --output results`. See [independent trials](../ARCHITECTURE.md#independent-trials) for the aggregation rules.
+Compare Degree with seeded acquaintance immunization on two graphs at two budgets. The [ND measures](../docs/evaluation.md#direct-nd-evidence) are LCC, SLCC, pair connectivity, component count and efficiency. The original degree plus one is an illustrative fixed cost for each node. It prints the mean LCC reduction and how many trials reach half the original node count. Save the three tables and a combined JSON file with `python examples/15_evaluation.py --output results`. See [independent trials](../ARCHITECTURE.md#independent-trials) for the aggregation rules.
 
 ## Algorithm Selection Guide
 

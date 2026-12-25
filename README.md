@@ -168,6 +168,8 @@ Each cell is the median of five timed `select` calls after one warm-up on a Bara
 
 **Match the method to the objective**
 
+Check the [metric sources and curve protocols](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/evaluation.md) before comparing areas. Schneider R averages post-cut sizes over a full node order. TAD averages pre-cut GSCC sizes. The LGD-NA benchmark uses Simpson integration through the first LCC below 10% of the original vertex count.
+
 | Goal | Starting point | Measure |
 |---|---|---|
 | Fragment a directed network | `TAD` or `StrongPairGreedy` | Largest strongly connected component for TAD, mutually reachable pairs for StrongPairGreedy |
@@ -252,12 +254,14 @@ run = model.run(G, budget=5, metrics=["lcc", "components"],
                 curve_metrics=["efficiency"], sample_every=2)
 print(run.removed, run.metrics, run.curve.target_count(0.5))
 print(run.curve.steps, run.curve.metrics["efficiency"])
-print(evaluators.evaluate_metrics(run.residual, ["connected_pairs"]))
+print(evaluators.evaluate_metrics(run.residual, ["pair_connectivity"]))
+print(evaluators.available_metrics(scope="nd"))
+print(evaluators.metric_evidence("slcc").source)
 ```
 
 See [curve definitions](https://github.com/c0mm4nd/network-dismantling/blob/dev/ARCHITECTURE.md#removal-curves) for normalization, complete orders and directed connectivity.
 
-Use `evaluators.available_metrics(directed=True)` to discover directed objectives and `evaluators.evaluate_metrics(G, ["connected_pairs"])` to measure an undirected graph directly. For independent budgets and repeated seeds, [example 15](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/15_evaluation.py) uses `network_dismantling.experiments.compare` and exports CSV and JSON tables.
+Use `scope="nd"` for observables used in dismantling papers, `"related"` for adjacent tasks or `"diagnostic"` for other checks. Add `directed=True` for directed graphs. For independent budgets and repeated seeds, [example 15](https://github.com/c0mm4nd/network-dismantling/blob/dev/examples/15_evaluation.py) uses `network_dismantling.experiments.compare` and exports CSV and JSON tables.
 
 ## Architecture
 

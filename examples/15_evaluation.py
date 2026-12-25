@@ -10,7 +10,6 @@ from pathlib import Path
 import networkx as nx
 
 from network_dismantling import NetworkDismantler
-from network_dismantling.evaluators import DistancePairsMetric
 from network_dismantling.experiments import compare
 from network_dismantling.node_selectors import AcquaintanceImmunization, Degree
 
@@ -35,7 +34,7 @@ def main() -> None:
         },
         budgets=[2, 5],
         seeds=[0, 1, 2],
-        metrics=["lcc", "connected_pairs", DistancePairsMetric(2)],
+        metrics=["lcc", "slcc", "pair_connectivity"],
         target_fraction=0.5,
         cost_attr="cost",
         curve_metrics=["components", "efficiency"],

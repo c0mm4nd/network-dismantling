@@ -69,6 +69,8 @@ order when migrating the following interfaces.
 | `operator.operate(G, elements)` | Residual graph copied from the input |
 | `dismantler.dismantle(G, budget=k)` | `(residual_graph, selected_elements)` |
 | `dismantler.run(G, budget=k, metrics=names, record_curve=True)` | `DismantlingResult` with residual graph, cuts, metrics, counts and optional curve |
+| `available_metrics(scope="nd")` | Named metrics with a matching dismantling study. Use `directed=True` for directed graphs. |
+| `metric_evidence(name)` | Research context, source link, location and interpretation |
 | `evaluate_metrics(G, metrics)` | Absolute values keyed by built-in names or metric instance names |
 | `removal_curve(G, removed, metrics=names, sample_every=k)` | Full connectivity series and sampled additional metrics |
 | `evaluator.evaluate(original_graph, dismantled_graph)` | Mapping from metric names to values |
@@ -142,6 +144,10 @@ size is inclusive and relative to the original node count. CEP splits groups
 above that fraction of the original graph. FINDER's environment uses an
 inclusive fraction of the initial largest component. MIND uses a strict
 cutoff relative to the original node count when the fraction is positive.
+
+### Evidence for new metrics
+
+Record the observable, graph type, denominator, and a primary source with a figure, equation or code location in the [metric guide](evaluation.md). Use `nd` only for a matching dismantling evaluation. Keep related tasks and diagnostics discoverable under their own scopes. Test threshold equality and endpoints for each curve protocol. A related paper, an input feature or a similarly named statistic alone does not establish an ND evaluation.
 
 ### Migration checklist
 

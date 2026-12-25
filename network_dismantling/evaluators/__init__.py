@@ -1,5 +1,9 @@
 """Measure the effect of a removal sequence on a graph.
 
+Use ``available_metrics(scope="nd")`` to list observables used in
+network dismantling studies. Call ``metric_evidence(name)`` for the
+source and definition. Use ``directed=True`` for directed graphs.
+
 Pass metrics and a strategy to ``DismantlingEvaluator``. The evaluator returns
 one entry per metric and a ``Removed Nodes`` entry.
 

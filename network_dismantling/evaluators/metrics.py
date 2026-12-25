@@ -109,8 +109,8 @@ _EVIDENCE = {
     ),
     PairConnectivityMetric: MetricEvidence(
         "nd",
-        "https://www.sciencedirect.com/science/article/pii/S0378437126010071",
-        "Network Fragmentation Entropy, pairwise connectivity (PC)",
+        "https://doi.org/10.1016/j.physa.2026.132261",
+        "Mu et al., Network Fragmentation Entropy, pairwise connectivity (PC)",
         "Probability that two distinct remaining vertices are connected. Fewer than two gives zero here.",
     ),
     GSCCSizeMetric: MetricEvidence(

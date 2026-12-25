@@ -1,5 +1,7 @@
 # Validation and reproduction
 
+See the [metric evidence guide](evaluation.md) for source locations, denominators, integration rules and the distinction between ND and related objectives.
+
 All **57 public selectors** have a [fixed small-graph quality check](../benchmarks/results/coverage.csv) with an independent minimum and a no-regression bound. The [method table](../benchmarks/results/methods.csv) lists each selector, objective and missed targets. CSV files and parametrized test IDs retain the [v0.1.0 names](conventions.md#migrating-existing-names). The [paper index](coverage.md) also lists papers without implementations.
 
 | Strongest comparison per selector | Selectors | Passing points of this type |

@@ -11,6 +11,11 @@
 
 ### Python API
 
+- Filter metrics by research context with `available_metrics(scope="nd")`
+  and inspect primary sources with `metric_evidence`. The [protocol guide](docs/evaluation.md)
+  distinguishes raw connected pairs from pair connectivity and documents
+  `critical_fraction`, `simpson_auc`, `tad_auc` and strict targets in `compare`.
+
 - Discover built-in objectives with `available_metrics` and measure graphs
   with `evaluate_metrics`. New objectives cover hop limits, spectral radius,
   residual counts, directed efficiency and reachability.

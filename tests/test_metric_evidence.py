@@ -77,3 +77,17 @@ def test_pair_connectivity_normalizes_over_survivors_for_node_and_edge_cuts():
         "connected_pairs": 1,
         "pair_connectivity": 1 / 3,
     }
+
+
+def test_metric_guide_cites_each_source_and_covers_every_key():
+    from pathlib import Path
+
+    guide = (Path(__file__).resolve().parents[1] / "docs/evaluation.md").read_text()
+    for directed in (False, True):
+        for name in available_metrics(directed=directed):
+            assert f"`{name}`" in guide
+            info = metric_evidence(name, directed=directed)
+            if info.source:
+                assert f"]({info.source})" in guide
+    for metric in (DistancePairsMetric(2), KCoreSizeMetric(2), KTrussSizeMetric(3)):
+        assert f"]({metric_evidence(metric).source})" in guide

@@ -91,6 +91,22 @@ the selector. Repeated selectors get a sequence number starting at 2.
    >>> [result["LCC Size"] for result in comparison.values()]
    [7, 5]
 
+Check a metric against its source
+---------------------------------
+
+Use the `metric guide <https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/evaluation.md>`_
+to match the graph type, objective and curve integration rule to a paper.
+
+.. doctest::
+
+   >>> from network_dismantling.evaluators import available_metrics, metric_evidence
+   >>> available_metrics(scope="nd", directed=True)
+   ('gscc', 'gwcc')
+   >>> metric_evidence("slcc").locator
+   'Grassia et al., Fig. 8'
+   >>> metric_evidence("spectral_radius").scope
+   'related'
+
 Sample costs and compare trials
 -------------------------------
 
@@ -102,11 +118,13 @@ are fixed attributes on the original graph.
    >>> from network_dismantling.evaluators import evaluate_metrics, removal_curve
    >>> path = nx.path_graph(4)
    >>> nx.set_node_attributes(path, {0: 2, 1: 6, 2: 1, 3: 1}, "cost")
-   >>> evaluate_metrics(path, ["connected_pairs"])
-   {'connected_pairs': 6}
-   >>> trace = removal_curve(path, [1, 2], metrics=["edges"], sample_every=2, cost_attr="cost")
-   >>> trace.steps, trace.metrics["edges"], trace.target_cost(0.5)
-   ((0, 2), (3, 0), 6.0)
+   >>> evaluate_metrics(path, ["pair_connectivity"])
+   {'pair_connectivity': 1.0}
+   >>> trace = removal_curve(path, [1, 2], metrics=["components"], sample_every=2, cost_attr="cost")
+   >>> trace.steps, trace.metrics["components"], trace.target_cost(0.5)
+   ((0, 2), (1, 2), 6.0)
+   >>> trace.critical_fraction(0.5, strict=True)
+   0.5
 
 Use :mod:`network_dismantling.experiments` to run a fresh model per budget
 and seed. Each factory controls how the seed is used.
