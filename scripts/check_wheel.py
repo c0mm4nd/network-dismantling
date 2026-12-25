@@ -8,6 +8,7 @@ from pathlib import Path
 import networkx as nx
 
 import network_dismantling as nd
+from network_dismantling.experiments import compare
 from network_dismantling.node_selectors import Degree
 
 
@@ -41,6 +42,17 @@ def main() -> None:
     edge_model = nd.NetworkDismantler(nd.registry.create("GirvanNewman"))
     run = edge_model.run(nx.path_graph(4), budget=1, record_curve=True)
     assert run.metrics == {"lcc": 2} and run.curve.sizes == (4, 2)
+    report = compare(
+        {"star": graph},
+        {"degree": lambda seed: nd.NetworkDismantler(Degree())},
+        budgets=[1],
+        metrics=["connected_pairs"],
+        curve_metrics=["components"],
+        target_fraction=0.2,
+    )
+    assert report.records()[0]["target_count"] == 1
+    assert report.records()[0]["metric.connected_pairs"] == 0
+    assert report.curve_records()[-1]["metric.components"] == 4
     names = nd.registry.list()
     assert not {"torch", "torch_geometric", "sklearn"}.intersection(sys.modules)
     if args.core_only:
