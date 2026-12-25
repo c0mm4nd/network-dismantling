@@ -2,7 +2,26 @@
 
 ## Unreleased
 
+### Installation
+
+- The development version is 0.2.0.dev0. Install `.[ml]` from a checkout for
+  the ten learning selectors. The base package drops PyTorch, PyG, scikit-learn,
+  Matplotlib and Gurobi. Use `.[benchmark]` for ML plus igraph or `.[all]`
+  for benchmarks and the optional OpenAI integrations.
+
 ### Python API
+
+- `registry` lists and describes selectors without loading their implementations.
+  Explicit imports retain legacy names. Wildcard imports omit unavailable ML methods.
+- `NetworkDismantler(selector)` infers the removal operator. Conflicting declared
+  element types fail early. `DismantlingStrategy` is now a plain abstract base.
+  Custom strategies relying on PyTorch module methods must inherit from and
+  initialize `torch.nn.Module` explicitly.
+- `run` returns a `DismantlingResult` with final metrics and an optional curve.
+  `dismantle` keeps its tuple return. New metrics cover directed connectivity,
+  second-largest components, cycles, cores and trusses. See the
+  [curve definitions](ARCHITECTURE.md#removal-curves) for areas, R and ANC.
+
 
 - Call `selector.select(G, budget=5)`, `dismantler.dismantle(G, budget=5)` or
   `DismantlingEvaluator.compare_strategies(G, models, budget=5, evaluator=ev)`.

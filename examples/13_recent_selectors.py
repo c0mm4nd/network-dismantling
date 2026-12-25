@@ -1,4 +1,7 @@
-"""Compare undirected LCC and directed GSCC changes in separate experiments."""
+"""Compare undirected LCC and directed GSCC changes in separate experiments.
+
+Install the development checkout with python -m pip install -e ".[ml]"
+"""
 
 import networkx as nx
 

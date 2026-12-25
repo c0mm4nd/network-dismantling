@@ -214,7 +214,9 @@ html_static_path = ["_static"]
 
 def skip_submodules(app, what, name, obj, skip, options):
     # Document the two re-exported bases once under evaluators.
-    return skip or what == "module" or name in {
+    if what == "module":
+        return skip or name != "network_dismantling.registry"
+    return skip or name.startswith("network_dismantling.registry._") or name in {
         "network_dismantling.EvaluationMetric",
         "network_dismantling.EvaluationStrategy",
     }

@@ -23,6 +23,11 @@ To run these examples, install the development branch in a fresh environment.
 
    $ python -m pip install git+https://github.com/c0mm4nd/network-dismantling.git@dev
 
+The development branch provides 47 selectors in the base installation.
+For all 57, install the ``ml`` extra from a checkout with
+``python -m pip install -e ".[ml]"``. The ``benchmark`` extra adds igraph
+to ML. The ``all`` extra also includes the OpenAI integration.
+
 Remove a node
 -------------
 
@@ -42,6 +47,33 @@ node leaves four isolated nodes. The original graph keeps all five nodes.
    [0]
    >>> len(graph), len(residual), nx.number_connected_components(residual)
    (5, 4, 4)
+
+Discover and evaluate a selector
+--------------------------------
+
+The :mod:`network_dismantling.registry` lists canonical names without
+loading weights. You can filter by element, objective, directed graph
+support, training or checkpoint requirements.
+
+.. doctest::
+
+   >>> from network_dismantling import registry
+   >>> "SHEAR" in registry.list(element="edge", supports_checkpoint=True)
+   True
+   >>> registry.describe("MIND").dependencies
+   ('ml',)
+   >>> edge_model = NetworkDismantler(registry.create("GirvanNewman"))
+   >>> run = edge_model.run(nx.path_graph(4), budget=1, metrics=["lcc", "components"], record_curve=True)
+   >>> run.removed, run.metrics
+   ([(1, 2)], {'lcc': 2, 'components': 2})
+   >>> run.curve.sizes, run.curve.target_count(0.5)
+   ((4, 2), 1)
+
+The standard operator is inferred from the selector. The curve starts
+with the intact graph and follows the selected order. The final metrics
+describe the residual graph. See the
+`curve definitions <https://github.com/c0mm4nd/network-dismantling/blob/dev/ARCHITECTURE.md#removal-curves>`_
+for partial orders, areas and directed connectivity.
 
 Compare node removals
 ---------------------

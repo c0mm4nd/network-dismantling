@@ -31,8 +31,10 @@ To run the tutorials or reproduce the benchmarks, install from a Git checkout. T
 ```bash
 git clone --branch dev https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
-python -m pip install -e .
+python -m pip install -e ".[ml]"
 ```
+
+On `dev`, `python -m pip install -e .` gives you 47 selectors without PyTorch. The `ml` extra adds the other 10, including MIND, SHEAR and SPR. Use `.[benchmark]` for ML and the igraph backend, `.[llm]` for OpenAI selectors or `.[all]` for both sets of extras.
 
 ## Quick Start
 
@@ -54,6 +56,8 @@ results = evaluator.evaluate(G, dismantled_graph)
 print(f"LCC size change: {results['LCC Size']:+.2%}")
 print(f"Removed nodes: {results['Removed Nodes']:.2%}")
 ```
+
+On `dev`, `NetworkDismantler(Degree())` infers the removal operator. Use `from network_dismantling import registry` to browse `registry.list(element="edge")` or inspect `registry.describe("MIND")` without loading models.
 
 ## Algorithm Catalog
 
@@ -146,6 +150,8 @@ See [`examples/README.md`](https://github.com/c0mm4nd/network-dismantling/blob/d
 
 For a fixed node budget, start with `Degree` as a baseline. Try `AdaptiveDegree` to recompute after every cut, `LGD_NA` to update local edge scores, or `MIND` for pretrained inference. For a specific component size limit, use `CoreHD().dismantling_set(G, target_fraction=0.01)` and compare the number of removals needed to reach it.
 
+When measuring many budgets for the same order, `run(..., record_curve=True)` evaluates every prefix in one run. Undirected graphs use reverse union-find. Directed graphs recompute strong components after each cut. The timings below cover selection alone.
+
 **CPU time to select five nodes (milliseconds)**
 
 | Nodes | Degree | AdaptiveDegree | CoreHD | LGD_NA (RA2) | MIND |
@@ -235,10 +241,23 @@ for selector in (Degree(), GND()):
     print(type(selector).__name__, {name: f"{value:+.2%}" for name, value in metrics.items()})
 ```
 
+For a single run on `dev`, request final metrics and a connectivity curve. Index zero is the original graph. `target_count` returns `None` if the observed removals never reach the threshold.
+
+```python
+from network_dismantling import registry
+
+model = NetworkDismantler(registry.create("GirvanNewman"))
+run = model.run(G, budget=5, metrics=["lcc", "components"], record_curve=True)
+print(run.removed, run.metrics, run.curve.target_count(0.5))
+```
+
+See [curve definitions](https://github.com/c0mm4nd/network-dismantling/blob/dev/ARCHITECTURE.md#removal-curves) for normalization, complete orders and directed connectivity.
+
 ## Architecture
 
 ```
 network_dismantling/
+├── registry.py         # Selector metadata and construction
 ├── node_selectors/     # Node selection algorithms
 ├── edge_selectors/     # Edge selection algorithms
 ├── directed/           # Directed network algorithms

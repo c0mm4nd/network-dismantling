@@ -68,6 +68,7 @@ order when migrating the following interfaces.
 | `selector.select(G, budget=k)` | Ordered list of node IDs or edge pairs |
 | `operator.operate(G, elements)` | Residual graph copied from the input |
 | `dismantler.dismantle(G, budget=k)` | `(residual_graph, selected_elements)` |
+| `dismantler.run(G, budget=k, metrics=names, record_curve=True)` | `DismantlingResult` with residual graph, cuts, metrics, counts and optional curve |
 | `evaluator.evaluate(original_graph, dismantled_graph)` | Mapping from metric names to values |
 | `DismantlingEvaluator.compare_strategies(G, dismantlers, budget=k, evaluator=evaluator)` | One result per strategy in input order |
 
@@ -152,8 +153,10 @@ cutoff relative to the original node count when the fraction is positive.
    deprecations and migration examples in the [changelog](../CHANGELOG.md)
    before removing any public spelling.
 3. **Count each algorithm once.** The [coverage runner](../benchmarks/coverage.py)
-   enumerates `__all__`. Keep one catalog entry per implementation and support
-   legacy imports separately. Preserve benchmark IDs, historical CSV keys and
+   uses `registry.list(builtins_only=True)`. Add one `SelectorInfo` per
+   implementation to the [registry](../network_dismantling/registry.py).
+   Run `python -m scripts.generate_exports` and commit the updated type stubs.
+   Keep legacy names in `aliases`. Preserve benchmark IDs, historical CSV keys and
    evaluator result labels when introducing aliases.
 4. **Verify each migration.** Test old and new imports and calls, boundary
    budgets, return types and input preservation. Compare outputs on the same

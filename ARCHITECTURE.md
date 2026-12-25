@@ -8,6 +8,7 @@ The library operates on NetworkX graphs. A selector chooses elements, an operato
 
 | Layer | Public entry point | Contract |
 |---|---|---|
+| Discovery | [registry](network_dismantling/registry.py) | Find selectors by element, objective, graph type and training or checkpoint requirements. |
 | Composition | [NetworkDismantler](network_dismantling/dismantler.py) | Call `selector.select(graph, budget=k)`, pass its output to `operator.operate`, then return the residual graph and selected elements. |
 | Selection | [ElementSelector](network_dismantling/selector.py) | Return node identifiers or endpoint pairs for a compatible operator. Some paper protocols use a separate entry point. |
 | Removal | [operators](network_dismantling/operators/) | `NodeRemovalOperator` removes vertices and incident edges. `EdgeRemovalOperator` keeps isolated vertices. |
@@ -15,6 +16,20 @@ The library operates on NetworkX graphs. A selector chooses elements, an operato
 | Experiments | [benchmarks](benchmarks/) | Reproduce paper-specific inputs, budgets and measurements from a source checkout. |
 
 ## Module Function Details
+
+### Selector discovery
+
+`registry.list()` and `registry.describe(name)` read metadata without importing model code. `registry.resolve(name)` loads the class. `registry.create(name, **kwargs)` calls its constructor, which may start training. The catalog includes optional methods even when their dependencies are absent. The `directed` filter identifies specialized directed methods. The `weighted` filter identifies explicit edge length or cost support. Check the method guide for parameter-dependent behavior.
+
+```python
+from network_dismantling import NetworkDismantler, registry
+
+assert "SHEAR" in registry.list(element="edge", supports_checkpoint=True)
+assert registry.describe("SHEAR").dependencies == ("ml",)
+model = NetworkDismantler(registry.create("GirvanNewman"))
+```
+
+The dismantler infers standard removal from `element_kind`. A conflicting operator raises `TypeError` before selection. For custom behavior, pass an explicit operator. A custom selector can join the process-local catalog with `registry.register(MySelector, objective="connectivity")` and leave with `registry.unregister("MySelector")`. Built-in names and aliases are reserved.
 
 ### Node and edge selection
 
@@ -39,7 +54,37 @@ The library operates on NetworkX graphs. A selector chooses elements, an operato
 
 `AbsoluteValueStrategy` reports residual values and the node count removed. `RelativeChangeStrategy` reports `(after - before) / before` and the fraction of nodes removed. An unchanged zero gives zero. A nonzero value reached from zero gives NaN. Built-in metrics return zero on an empty graph.
 
-`AvgPathLengthMetric` measures paths inside the largest connected component. The other built-in metrics report its size, the number of components, mean clustering and global efficiency. The `Removed Nodes` entry is zero for edge cuts. Use the length of the returned cut list to measure the edge budget.
+`AvgPathLengthMetric` measures paths inside the largest connected component. Use `SLCCSizeMetric` for the second-largest component, `GSCCSizeMetric` or `GWCCSizeMetric` for directed components and `StronglyConnectedPairsMetric` for unordered mutually reachable pairs. `KCoreSizeMetric(k)` and `KTrussSizeMetric(k)` count surviving vertices. `CycleRankMetric` measures independent cycles. The `Removed Nodes` entry is zero for edge cuts. Use the length of the returned cut list to measure the edge budget.
+
+### Removal curves
+
+`model.run(G, budget, metrics=..., record_curve=True)` selects once. Its `DismantlingResult` contains `residual`, `removed`, `metrics`, `curve`, `removed_nodes` and `removed_edges`. Counts measure graph differences, so node removals also count incident edge losses. `metrics` holds final absolute values. Supply metric instances or names from this table. The first name in each row is the default.
+
+| Graph | Metric names |
+|---|---|
+| Undirected | `lcc`, `slcc`, `components`, `efficiency`, `cycle_rank`, `avg_path_length`, `avg_clustering` |
+| Directed | `gscc`, `gwcc`, `strong_pairs` |
+
+Curves require standard removal on simple graphs. To reuse a saved order, pass it to `removal_curve`. Index zero describes the original graph. Index i describes the graph after i unit-cost cuts. Some algorithms optimize a set jointly, so a prefix can differ from a fresh run at that budget.
+
+```python
+import networkx as nx
+from network_dismantling.evaluators import removal_curve
+
+graph = nx.path_graph(4)
+curve = removal_curve(graph, [1, 2])
+assert curve.sizes == (4, 2, 1)
+assert curve.target_count(0.5) == 1
+assert curve.target_count(0.5, strict=True) == 2
+assert curve.auc() == 3 / 16
+```
+
+- `sizes` records the largest component and `pairs` counts unordered pairs within components. Directed curves default to strong connectivity. Pass `connectivity="weak"` for weak components.
+- `lcc_ratio` divides sizes by the original node count. `target_count` returns the first prefix at or below a fraction, or `None` if unreached. The strict option excludes equality.
+- `auc()` sums post-cut ratios divided by the original number of removable elements. Choose `rule="left"` or `rule="trapezoid"` for other integration rules. `aoc()` is the area above the curve through the observed removal fraction. Both areas stop at the actual last cut.
+- `schneider_r()` requires a full undirected node order and equals the sum of post-cut sizes divided by N². `anc()` requires a full undirected edge order (`element="edge"`) and averages post-cut pair counts relative to the initial count. Empty orders and zero initial pair counts give zero for the corresponding complete-order metric.
+
+Paper-specific benchmarks retain their stopping rules, cost models and integration conventions, including Simpson integration where applicable. See the [validation report](docs/validation.md).
 
 ## Usage Patterns
 

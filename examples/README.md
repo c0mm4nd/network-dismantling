@@ -9,12 +9,12 @@ Use Python 3.10–3.13. Run the scripts from the repository root.
 ```bash
 git clone --branch dev https://github.com/c0mm4nd/network-dismantling.git
 cd network-dismantling
-python -m pip install -e .
+python -m pip install -e ".[ml]"
 python examples/01_basic_node_selection.py
 python examples/13_recent_selectors.py
 ```
 
-Example 13 loads the bundled MIND policy without downloading weights. See the [method guide](../docs/methods.md) for selectors that use external checkpoints.
+Examples 06, 13 and 14 require `ml`. For the other examples, `python -m pip install -e .` suffices. Example 13 loads the bundled MIND policy without downloading weights. See the [method guide](../docs/methods.md) for selectors that use external checkpoints.
 
 ## Example Files
 

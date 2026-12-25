@@ -3,7 +3,7 @@ Machine Learning Dismantling Methods
 =====================================
 
 Deep learning approaches for network dismantling.
-Install the development checkout with python -m pip install -e .
+Install the development checkout with python -m pip install -e ".[ml]"
 """
 
 import networkx as nx

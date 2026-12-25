@@ -1,4 +1,7 @@
-"""Evaluate removals with the objective used to select them."""
+"""Evaluate removals with the objective used to select them.
+
+Install the development checkout with python -m pip install -e ".[ml]"
+"""
 
 import networkx as nx
 
