@@ -41,14 +41,31 @@ from .global_efficiency import GlobalEfficiencyMetric
 from .lcc_size import LCCSizeMetric
 from .num_components import NumComponentsMetric
 
+from .structure import (
+    CycleRankMetric,
+    GSCCSizeMetric,
+    GWCCSizeMetric,
+    KCoreSizeMetric,
+    KTrussSizeMetric,
+    SLCCSizeMetric,
+    StronglyConnectedPairsMetric,
+)
+
 __all__ = [
+    "CycleRankMetric",
+    "GSCCSizeMetric",
+    "GWCCSizeMetric",
+    "KCoreSizeMetric",
+    "KTrussSizeMetric",
+    "SLCCSizeMetric",
+    "StronglyConnectedPairsMetric",
     "AvgClusteringMetric",
     "AvgPathLengthMetric",
     "GlobalEfficiencyMetric",
     "EvaluationMetric",
     "EvaluationStrategy",
     "RelativeChangeStrategy",
-    "AbsoluteValueStrategy", 
+    "AbsoluteValueStrategy",
     "DismantlingEvaluator",
     "LCCSizeMetric",
     "NumComponentsMetric",
