@@ -7,7 +7,7 @@ import inspect
 from dataclasses import dataclass
 from importlib import import_module
 from importlib.util import find_spec
-from typing import Literal
+from typing import Any, Literal, cast
 
 from .selector import ElementSelector
 
@@ -520,10 +520,12 @@ def resolve(name: str) -> type[ElementSelector]:
             f"{info.name} requires the ML dependencies. "
             'Install with pip install "network-dismantling[ml]".'
         ) from exc
-    return getattr(module, info.implementation or info.name)
+    return cast(
+        type[ElementSelector], getattr(module, info.implementation or info.name)
+    )
 
 
-def create(name: str, *args, **kwargs) -> ElementSelector:
+def create(name: str, *args: Any, **kwargs: Any) -> ElementSelector:
     """Instantiate a selector. Its normal training and checkpoint rules apply."""
     return resolve(name)(*args, **kwargs)
 

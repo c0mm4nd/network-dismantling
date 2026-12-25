@@ -33,6 +33,14 @@ def main() -> None:
     dismantler = nd.NetworkDismantler(Degree())
     residual, removed = dismantler.dismantle(graph, budget=1)
     assert removed == [0] and residual.number_of_edges() == 0
+    assert package.locate_file("network_dismantling/py.typed").is_file()
+    for group in ("node_selectors", "edge_selectors", "directed", "spatial"):
+        assert package.locate_file(
+            f"network_dismantling/{group}/__init__.pyi"
+        ).is_file()
+    edge_model = nd.NetworkDismantler(nd.registry.create("GirvanNewman"))
+    run = edge_model.run(nx.path_graph(4), budget=1, record_curve=True)
+    assert run.metrics == {"lcc": 2} and run.curve.sizes == (4, 2)
     names = nd.registry.list()
     assert not {"torch", "torch_geometric", "sklearn"}.intersection(sys.modules)
     if args.core_only:

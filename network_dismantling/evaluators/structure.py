@@ -52,7 +52,7 @@ class CycleRankMetric(EvaluationMetric):
     name = "Cycle Rank"
 
     def compute(self, G: nx.Graph) -> int:
-        return G.number_of_edges() - len(G) + nx.number_connected_components(G)
+        return int(G.number_of_edges() - len(G) + nx.number_connected_components(G))
 
 
 class KCoreSizeMetric(EvaluationMetric):

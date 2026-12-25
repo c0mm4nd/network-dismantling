@@ -177,7 +177,7 @@ class DismantlingEvaluator:
         """
         budget = validate_budget(budget)
         classes = Counter(type(d).__name__ for d in dismantlers)
-        counts = Counter()
+        counts: Counter[str] = Counter()
         results = {}
         for dismantler in dismantlers:
             label = type(dismantler).__name__

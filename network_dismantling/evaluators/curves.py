@@ -1,6 +1,6 @@
 """Measure connectivity along one observed removal order."""
 
-from collections.abc import Iterable
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from math import comb
 from typing import Any, Literal
@@ -49,7 +49,7 @@ class RemovalCurve:
 
     def auc(self, *, rule: Literal["right", "left", "trapezoid"] = "right") -> float:
         """Area under the size ratio versus fraction removed, through the last cut."""
-        total = sum(self.sizes[1:])
+        total: float = sum(self.sizes[1:])
         delta = self.sizes[0] - self.sizes[-1]
         if rule == "left":
             total += delta
@@ -82,7 +82,9 @@ class RemovalCurve:
             raise ValueError(f"Expected a complete undirected {element} order")
 
 
-def _undirected(G, order, element, removed):
+def _undirected(
+    G: nx.Graph, order: list[Any], element: str, removed: set[Hashable]
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
     # Restore elements in reverse, tracking each newly connected pair once.
     active = set(G)
     if element == "node":
@@ -91,7 +93,7 @@ def _undirected(G, order, element, removed):
     largest = int(bool(active))
     pairs = 0
 
-    def merge(u, v):
+    def merge(u: Hashable, v: Hashable) -> None:
         nonlocal largest, pairs
         a, b = parts[u], parts[v]
         if a != b:
@@ -121,7 +123,9 @@ def _undirected(G, order, element, removed):
     return tuple(reversed(sizes)), tuple(reversed(counts))
 
 
-def _directed(G, order, element, connectivity):
+def _directed(
+    G: nx.DiGraph, order: list[Any], element: str, connectivity: str
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
     components = (
         nx.strongly_connected_components
         if connectivity == "strong"
@@ -162,7 +166,7 @@ def removal_curve(
     if connectivity is None:
         connectivity = "strong" if G.is_directed() else "connected"
     order = list(removed)
-    seen = set()
+    seen: set[Hashable] = set()
     for item in order:
         if element == "node":
             if item not in G:

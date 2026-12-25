@@ -1,14 +1,14 @@
 """Combine selection and removal without depending on a learning framework."""
 
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any
 
 import networkx as nx
 
-from ._api import renamed_keywords, validate_budget
 from . import evaluators as ev
+from ._api import renamed_keywords, validate_budget
 from .operators import DismantlingOperator, EdgeRemovalOperator, NodeRemovalOperator
 from .selector import ElementSelector
 
@@ -25,7 +25,7 @@ class DismantlingResult:
     removed_edges: int
 
 
-_UNDIRECTED = {
+_UNDIRECTED: dict[str, Callable[[], ev.EvaluationMetric]] = {
     "lcc": ev.LCCSizeMetric,
     "slcc": ev.SLCCSizeMetric,
     "components": ev.NumComponentsMetric,
@@ -34,7 +34,7 @@ _UNDIRECTED = {
     "avg_path_length": ev.AvgPathLengthMetric,
     "avg_clustering": ev.AvgClusteringMetric,
 }
-_DIRECTED = {
+_DIRECTED: dict[str, Callable[[], ev.EvaluationMetric]] = {
     "gscc": ev.GSCCSizeMetric,
     "gwcc": ev.GWCCSizeMetric,
     "strong_pairs": ev.StronglyConnectedPairsMetric,
