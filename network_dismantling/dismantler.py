@@ -3,12 +3,13 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import networkx as nx
 
 from . import evaluators as ev
 from ._api import renamed_keywords, validate_budget
+from .evaluators.curves import _CurvePlan
 from .evaluators.metrics import _resolve_metrics
 from .operators import DismantlingOperator, EdgeRemovalOperator, NodeRemovalOperator
 from .selector import ElementSelector
@@ -80,33 +81,33 @@ class NetworkDismantler(DismantlingStrategy):
         *,
         metrics: Iterable[str | ev.EvaluationMetric] | None = None,
         record_curve: bool = False,
+        connectivity: Literal["connected", "strong", "weak"] | None = None,
+        cost_attr: str | None = None,
     ) -> DismantlingResult:
         """Select once and measure the residual graph.
 
         Supply metric names or EvaluationMetric instances. The default measures
         LCC size on undirected graphs and GSCC size on directed graphs. Pass
         an empty list to skip final metrics. The optional curve always tracks
-        connectivity and pairs, using strong connectivity for directed graphs.
+        connectivity and pairs, defaulting to strong connectivity for directed graphs.
+        Choosing connectivity or a cost attribute enables curve recording.
         Edge loss includes edges incident to removed nodes.
         """
         requested = _resolve_metrics(G.is_directed(), metrics)
-        if record_curve:
+        plan = None
+        if record_curve or connectivity is not None or cost_attr is not None:
             if type(self.operator) not in (NodeRemovalOperator, EdgeRemovalOperator):
                 raise TypeError(
                     "Curves require a standard node or edge removal operator"
                 )
-            if G.is_multigraph():
-                raise nx.NetworkXNotImplemented("Removal curves require a simple graph")
-        residual, removed = self.dismantle(G, budget)
-        curve = None
-        if record_curve:
-            curve = ev.removal_curve(
+            plan = _CurvePlan(
                 G,
-                removed,
-                element=(
-                    "node" if isinstance(self.operator, NodeRemovalOperator) else "edge"
-                ),
+                "node" if isinstance(self.operator, NodeRemovalOperator) else "edge",
+                connectivity,
+                cost_attr,
             )
+        residual, removed = self.dismantle(G, budget)
+        curve = plan.evaluate(removed) if plan is not None else None
         return DismantlingResult(
             residual=residual,
             removed=removed,

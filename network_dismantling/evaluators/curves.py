@@ -2,7 +2,9 @@
 
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
-from math import comb
+from itertools import accumulate
+from math import comb, fsum, isfinite
+from numbers import Real
 from typing import Any, Literal
 
 import networkx as nx
@@ -22,6 +24,21 @@ class RemovalCurve:
     original_edges: int
     sizes: tuple[int, ...]
     pairs: tuple[int, ...]
+    cost_attr: str | None = None
+    costs: tuple[float, ...] = ()
+    _total_cost: float | None = None
+
+    @property
+    def total_cost(self) -> float:
+        """Cost of all original elements, including those outside the supplied order."""
+        return float(self.capacity) if self._total_cost is None else self._total_cost
+
+    @property
+    def cumulative_costs(self) -> tuple[float, ...]:
+        """Cost paid through each prefix, including zero before the first cut."""
+        if self.cost_attr is None:
+            return tuple(map(float, range(len(self.sizes))))
+        return tuple(accumulate(self.costs, initial=0.0))
 
     @property
     def capacity(self) -> int:
@@ -34,34 +51,86 @@ class RemovalCurve:
         return tuple(s / (self.original_nodes or 1) for s in self.sizes)
 
     def target_count(
-        self, target_fraction: float, *, strict: bool = False
+        self,
+        target_fraction: float,
+        *,
+        strict: bool = False,
+        relative_to: Literal["nodes", "initial"] = "nodes",
     ) -> int | None:
         """First prefix with ratio <= target_fraction (or < if strict).
 
-        Return None if the observed order never reaches the target.
+        Use the original vertex count or the initial largest component as
+        denominator. Return None if the observed order never reaches the target.
         """
         if not 0 <= target_fraction <= 1:
             raise ValueError("target_fraction must be in [0, 1]")
-        for i, ratio in enumerate(self.lcc_ratio):
+        if relative_to not in ("nodes", "initial"):
+            raise ValueError("Expected nodes or initial")
+        base = self.original_nodes if relative_to == "nodes" else self.sizes[0]
+        for i, size in enumerate(self.sizes):
+            ratio = size / (base or 1)
             if ratio < target_fraction or (not strict and ratio == target_fraction):
                 return i
         return None
 
-    def auc(self, *, rule: Literal["right", "left", "trapezoid"] = "right") -> float:
-        """Area under the size ratio versus fraction removed, through the last cut."""
+    def target_cost(
+        self,
+        target_fraction: float,
+        *,
+        strict: bool = False,
+        relative_to: Literal["nodes", "initial"] = "nodes",
+    ) -> float | None:
+        """Cumulative cost at the first qualifying cut, or None if unreached."""
+        step = self.target_count(
+            target_fraction, strict=strict, relative_to=relative_to
+        )
+        return None if step is None else self.cumulative_costs[step]
+
+    def auc(
+        self,
+        *,
+        rule: Literal["right", "left", "trapezoid"] = "right",
+        axis: Literal["count", "cost"] = "count",
+    ) -> float:
+        """Integrate the largest component fraction over count or cost fraction."""
+        if rule not in ("right", "left", "trapezoid"):
+            raise ValueError("Expected right, left or trapezoid")
+        if axis not in ("count", "cost"):
+            raise ValueError("Expected count or cost")
+        if axis == "cost" and self.cost_attr is not None:
+            if not self.total_cost:
+                return 0.0
+
+            def height(i: int) -> float:
+                if rule == "left":
+                    return self.sizes[i]
+                if rule == "right":
+                    return self.sizes[i + 1]
+                return (self.sizes[i] + self.sizes[i + 1]) / 2
+
+            return fsum(
+                (cost / self.total_cost) * (height(i) / self.original_nodes)
+                for i, cost in enumerate(self.costs)
+            )
         total: float = sum(self.sizes[1:])
         delta = self.sizes[0] - self.sizes[-1]
         if rule == "left":
             total += delta
         elif rule == "trapezoid":
             total += delta / 2
-        elif rule != "right":
-            raise ValueError("Expected right, left or trapezoid")
         return total / (self.capacity * self.original_nodes or 1)
 
-    def aoc(self, *, rule: Literal["right", "left", "trapezoid"] = "right") -> float:
-        """Area above the curve up to the observed removal fraction."""
-        return (len(self.sizes) - 1) / (self.capacity or 1) - self.auc(rule=rule)
+    def aoc(
+        self,
+        *,
+        rule: Literal["right", "left", "trapezoid"] = "right",
+        axis: Literal["count", "cost"] = "count",
+    ) -> float:
+        """Area above the curve up to the observed count or cost fraction."""
+        span = (len(self.sizes) - 1) / (self.capacity or 1)
+        if axis == "cost" and self.cost_attr is not None:
+            span = fsum(self.costs) / (self.total_cost or 1)
+        return span - self.auc(rule=rule, axis=axis)
 
     def schneider_r(self) -> float:
         """Mean post-removal LCC fraction for a complete undirected node order."""
@@ -151,46 +220,104 @@ def removal_curve(
     *,
     element: Literal["node", "edge"] = "node",
     connectivity: Literal["connected", "strong", "weak"] | None = None,
+    cost_attr: str | None = None,
 ) -> RemovalCurve:
     """Evaluate one partial or complete order without running a selector.
 
     Use reverse union-find for undirected graphs. On directed graphs recompute
     strong (default) or weak components after each cut, preserving orientation.
-    Each element costs one unit. Parallel edges require keyed cuts and are
-    unsupported.
+    Supply cost_attr for nonnegative costs on all original nodes or edges.
+    The default is unit cost. Parallel edges require keyed cuts and are unsupported.
     """
-    if G.is_multigraph():
-        raise nx.NetworkXNotImplemented("Removal curves require a simple graph")
-    if element not in ("node", "edge"):
-        raise ValueError("Expected node or edge")
-    if connectivity is None:
-        connectivity = "strong" if G.is_directed() else "connected"
-    order = list(removed)
-    seen: set[Hashable] = set()
-    for item in order:
-        if element == "node":
-            if item not in G:
-                raise ValueError(f"Unknown node {item!r}")
-            key = item
-        else:
-            if (
-                not isinstance(item, (list, tuple))
-                or len(item) != 2
-                or not G.has_edge(*item)
-            ):
-                raise ValueError(f"Expected an existing edge pair, got {item!r}")
-            key = tuple(item) if G.is_directed() else frozenset(item)
-        if key in seen:
-            raise ValueError(f"Repeated {element} {item!r}")
-        seen.add(key)
-    if G.is_directed():
-        if connectivity not in ("strong", "weak"):
-            raise ValueError("Use strong or weak connectivity for directed graphs")
-        sizes, pairs = _directed(G, order, element, connectivity)
-    else:
-        if connectivity != "connected":
+    return _CurvePlan(G, element, connectivity, cost_attr).evaluate(removed)
+
+
+def _cost(value: Any, attr: str, item: Any) -> float:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, Real)
+        or not isfinite(value)
+        or value < 0
+    ):
+        raise ValueError(f"Expected a finite nonnegative {attr!r} cost on {item!r}")
+    return float(value)
+
+
+class _CurvePlan:
+    """Validate graph options before calling a potentially expensive selector."""
+
+    def __init__(
+        self,
+        G: nx.Graph,
+        element: Literal["node", "edge"],
+        connectivity: Literal["connected", "strong", "weak"] | None,
+        cost_attr: str | None,
+    ) -> None:
+        if G.is_multigraph():
+            raise nx.NetworkXNotImplemented("Removal curves require a simple graph")
+        if element not in ("node", "edge"):
+            raise ValueError("Expected node or edge")
+        if connectivity is None:
+            connectivity = "strong" if G.is_directed() else "connected"
+        if G.is_directed():
+            if connectivity not in ("strong", "weak"):
+                raise ValueError("Use strong or weak connectivity for directed graphs")
+        elif connectivity != "connected":
             raise ValueError("Use connected for undirected graphs")
-        sizes, pairs = _undirected(G, order, element, seen)
-    return RemovalCurve(
-        element, connectivity, len(G), G.number_of_edges(), sizes, pairs
-    )
+        self.G = G
+        self.element = element
+        self.connectivity = connectivity
+        self.cost_attr = cost_attr
+        self.total: float | None = None
+        if cost_attr is not None:
+            items = G.nodes if element == "node" else G.edges
+            try:
+                self.total = fsum(
+                    _cost(items[item].get(cost_attr), cost_attr, item) for item in items
+                )
+            except OverflowError as exc:
+                raise ValueError("Total cost must be finite") from exc
+            if items and not self.total:
+                raise ValueError(
+                    "Total cost must be positive on a nonempty set of elements"
+                )
+
+    def evaluate(self, removed: Iterable[Any]) -> RemovalCurve:
+        G, element = self.G, self.element
+        costs = []
+        order = list(removed)
+        seen: set[Hashable] = set()
+        for item in order:
+            if element == "node":
+                if item not in G:
+                    raise ValueError(f"Unknown node {item!r}")
+                key = item
+            else:
+                if (
+                    not isinstance(item, (list, tuple))
+                    or len(item) != 2
+                    or not G.has_edge(*item)
+                ):
+                    raise ValueError(f"Expected an existing edge pair, got {item!r}")
+                key = tuple(item) if G.is_directed() else frozenset(item)
+            if key in seen:
+                raise ValueError(f"Repeated {element} {item!r}")
+            seen.add(key)
+            if self.cost_attr is not None:
+                data = G.nodes[item] if element == "node" else G.edges[tuple(item)]
+                costs.append(float(data[self.cost_attr]))
+        if G.is_directed():
+            sizes, pairs = _directed(G, order, element, self.connectivity)
+        else:
+            sizes, pairs = _undirected(G, order, element, seen)
+        return RemovalCurve(
+            element,
+            self.connectivity,
+            len(G),
+            G.number_of_edges(),
+            sizes,
+            pairs,
+            cost_attr=self.cost_attr,
+            costs=tuple(costs),
+            _total_cost=self.total,
+        )
