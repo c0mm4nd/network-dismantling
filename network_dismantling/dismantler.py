@@ -1,42 +1,51 @@
+"""Combine selection and removal without depending on a learning framework."""
+
 from abc import ABC, abstractmethod
 from typing import Any
 
 import networkx as nx
-import torch.nn as nn
 
 from ._api import renamed_keywords, validate_budget
-from .operators.operator import DismantlingOperator
+from .operators import DismantlingOperator, EdgeRemovalOperator, NodeRemovalOperator
 from .selector import ElementSelector
 
 
-class DismantlingStrategy(nn.Module, ABC):
-    """
-    Abstract class for dismantling strategies.
-
-    A dismantling strategy is a method to remove nodes from a graph in order to dismantle it.
-    """
+class DismantlingStrategy(ABC):
+    """Return a residual graph and the selected elements in removal order."""
 
     @abstractmethod
     @renamed_keywords(num_nodes="budget")
     def dismantle(self, G: nx.Graph, budget: int) -> tuple[nx.Graph, list[Any]]:
-        """Return the residual graph and the elements chosen in removal order."""
+        """Apply at most budget removals to a copy of G."""
 
 
-class NetworkDismantler:
+class NetworkDismantler(DismantlingStrategy):
+    """Pair a selector with the matching removal operator.
+
+    Node and edge selectors declare their element kind. Other selectors can
+    supply an explicit operator. A custom operator can declare element_kind
+    to opt into compatibility checks.
     """
-    Class to dismantle a network using a given selector and operator.
 
-    The network dismantler dismantles a network by selecting elements (nodes or edges) using a selector and then removing
-    them using an operator.
-    """
-
-    def __init__(self, selector: ElementSelector, operator: DismantlingOperator):
-        """
-        Initialize the network dismantler.
-
-        :param selector: Element selector
-        :param operator: Dismantling operator
-        """
+    def __init__(
+        self, selector: ElementSelector, operator: DismantlingOperator | None = None
+    ):
+        kind = getattr(selector, "element_kind", None)
+        if operator is None:
+            if kind == "node":
+                operator = NodeRemovalOperator()
+            elif kind == "edge":
+                operator = EdgeRemovalOperator()
+            else:
+                raise TypeError(
+                    "Provide an operator for a selector without an element kind"
+                )
+        expected = getattr(operator, "element_kind", None)
+        if kind is not None and expected is not None and kind != expected:
+            raise TypeError(
+                f"{type(selector).__name__} selects {kind} elements, "
+                f"but {type(operator).__name__} expects {expected} elements"
+            )
         self.selector = selector
         self.operator = operator
 

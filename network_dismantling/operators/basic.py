@@ -13,6 +13,8 @@ class NodeRemovalOperator(DismantlingOperator):
     This dismantling operator removes nodes from the graph.
     """
 
+    element_kind = "node"
+
     def operate(self, G: nx.Graph, elements: list[Hashable]) -> nx.Graph:
         """
         Remove nodes from the graph.
@@ -28,6 +30,8 @@ class NodeRemovalOperator(DismantlingOperator):
 
 class TemporalNodeNeighborEdgesRemovalOperator(DismantlingOperator):
     """Remove outgoing interactions of the specified vertices on a MultiDiGraph."""
+
+    element_kind = "node"
 
     def operate(self, G: nx.Graph, elements: list[Hashable]) -> nx.Graph:
         """
@@ -122,6 +126,8 @@ class EdgeRemovalOperator(DismantlingOperator):
     This dismantling operator removes edges from the graph.
     """
 
+    element_kind = "edge"
+
     def operate(self, G: nx.Graph, elements: list[tuple[Hashable, Hashable]]) -> nx.Graph:
         """
         Remove edges from the graph.
@@ -141,6 +147,8 @@ class TemporalEdgeRemovalOperator(DismantlingOperator):
 
     This dismantling operator removes edges from the graph.
     """
+
+    element_kind = "edge"
 
     def operate(self, G: nx.Graph, elements: list[tuple[Hashable, Hashable]]) -> nx.Graph:
         """

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Hashable
-from typing import Generic, TypeVar
+from typing import ClassVar, Literal, Generic, TypeVar
 
 import networkx as nx
 
@@ -13,6 +13,8 @@ _Element = TypeVar("_Element", bound=Hashable)
 
 class ElementSelector(ABC, Generic[_Element]):
     """Choose distinct nodes or edges without mutating the input graph."""
+
+    element_kind: ClassVar[Literal["node", "edge"] | None] = None
 
     @abstractmethod
     def select(self, G: nx.Graph, budget: int) -> list[_Element]:

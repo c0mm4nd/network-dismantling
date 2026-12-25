@@ -1,10 +1,12 @@
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import ClassVar, Literal, Any
 
 import networkx as nx
 
 
 class DismantlingOperator(ABC):
+    element_kind: ClassVar[Literal["node", "edge"] | None] = None
+
     @abstractmethod
     def operate(self, G: nx.Graph, elements: list[Any]) -> nx.Graph:
         """
