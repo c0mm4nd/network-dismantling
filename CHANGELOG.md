@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## [0.2.0b1](https://github.com/c0mm4nd/network-dismantling/releases/tag/v0.2.0b1) · Beta 1
+
+[PyPI beta](https://pypi.org/project/network-dismantling/0.2.0b1/) · [Source code](https://github.com/c0mm4nd/network-dismantling/tree/v0.2.0b1)
 
 ### Installation
 
-- The development version is 0.2.0.dev0. Install `.[ml]` from a checkout for
+- Install `network-dismantling[ml]==0.2.0b1` for
   the ten learning selectors. The base package drops PyTorch, PyG, scikit-learn,
   Matplotlib and Gurobi. Use `.[benchmark]` for ML plus igraph or `.[all]`
   for benchmarks and the optional OpenAI integrations.
@@ -35,7 +37,6 @@
   `dismantle` keeps its tuple return. New metrics cover directed connectivity,
   second-largest components, cycles, cores and trusses. See the
   [curve definitions](ARCHITECTURE.md#removal-curves) for areas, R and ANC.
-
 
 - Call `selector.select(G, budget=5)`, `dismantler.dismantle(G, budget=5)` or
   `DismantlingEvaluator.compare_strategies(G, models, budget=5, evaluator=ev)`.

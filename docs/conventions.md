@@ -2,7 +2,7 @@
 
 Use these rules for new code and for reviewing changes to the framework.
 The [quick start](../README.md#quick-start) and [architecture guide](../ARCHITECTURE.md)
-use the development checkout. The [changelog](../CHANGELOG.md#unreleased)
+use the development checkout. The [changelog](../CHANGELOG.md)
 summarizes the changes since **v0.1.0**.
 
 ## Naming an algorithm

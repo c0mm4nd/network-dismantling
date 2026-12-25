@@ -8,24 +8,24 @@ from a copy of the graph, and the evaluator measures how the graph changed.
 Installation
 ------------
 
-The examples require Python 3.10–3.13 and the development checkout.
+The examples require Python 3.10–3.13 and version 0.2.0b1 or the development checkout.
 On PyPI 0.1.0, pass positive budgets positionally, as in ``model.dismantle(graph, 1)``.
 Install the package from `PyPI <https://pypi.org/project/network-dismantling/>`_
 in a virtual environment.
 
 .. code-block:: console
 
-   $ python -m pip install "network-dismantling>=0.1.0"
+   $ python -m pip install "network-dismantling==0.2.0b1"
 
-To run these examples, install the development branch in a fresh environment.
+To work from source, install the development branch in a fresh environment.
 
 .. code-block:: console
 
    $ python -m pip install git+https://github.com/c0mm4nd/network-dismantling.git@dev
 
-The development branch provides 47 selectors in the base installation.
-For all 57, install the ``ml`` extra from a checkout with
-``python -m pip install -e ".[ml]"``. The ``benchmark`` extra adds igraph
+The beta provides 47 selectors in the base installation.
+For all 57, install the ``ml`` extra with
+``python -m pip install "network-dismantling[ml]==0.2.0b1"``. The ``benchmark`` extra adds igraph
 to ML. The ``all`` extra also includes the OpenAI integration.
 
 Remove a node

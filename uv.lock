@@ -903,7 +903,7 @@ wheels = [
 
 [[package]]
 name = "network-dismantling"
-version = "0.2.0.dev0"
+version = "0.2.0b1"
 source = { editable = "." }
 dependencies = [
     { name = "networkx" },

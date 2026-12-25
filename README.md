@@ -17,14 +17,15 @@ Choose nodes, edges or spatial regions to remove from a NetworkX graph, then mea
 
 ## Installation
 
-The examples use the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
+The examples use **0.2.0b1** or the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. Python 3.13 uses NumPy 2.1 or later in the 2.x series. Earlier supported Python versions use NumPy 1.x.
 
 ```bash
-python -m pip install "network-dismantling>=0.1.0"
+# Beta with all 57 selectors
+python -m pip install "network-dismantling[ml]==0.2.0b1"
 python -c "import network_dismantling as nd; print(nd.__version__)"
 ```
 
-For the optional OpenAI selectors, use `python -m pip install "network-dismantling[llm]>=0.1.0"`. See [PyPI](https://pypi.org/project/network-dismantling/) for available versions and [GitHub Releases](https://github.com/c0mm4nd/network-dismantling/releases) for release notes.
+For the core beta use `python -m pip install network-dismantling==0.2.0b1`. For the optional OpenAI selectors add the `llm` extra. For the stable release use `python -m pip install network-dismantling==0.1.0`. See [PyPI](https://pypi.org/project/network-dismantling/) for available versions and [GitHub Releases](https://github.com/c0mm4nd/network-dismantling/releases) for release notes.
 
 To run the tutorials or reproduce the benchmarks, install from a Git checkout. The wheel and source archive contain the library and its bundled weights. The examples, datasets and benchmark scripts live in the repository.
 
@@ -34,7 +35,7 @@ cd network-dismantling
 python -m pip install -e ".[ml]"
 ```
 
-On `dev`, `python -m pip install -e .` gives you 47 selectors without PyTorch. The `ml` extra adds the other 10, including MIND, SHEAR and SPR. Use `.[benchmark]` for ML and the igraph backend, `.[llm]` for OpenAI selectors or `.[all]` for both sets of extras.
+In the checkout, `python -m pip install -e .` gives you 47 selectors without PyTorch. The `ml` extra adds the other 10, including MIND, SHEAR and SPR. Use `.[benchmark]` for ML and the igraph backend, `.[llm]` for OpenAI selectors or `.[all]` for both sets of extras.
 
 ## Quick Start
 
@@ -305,7 +306,7 @@ Cite the [software version](https://github.com/c0mm4nd/network-dismantling/blob/
   title={Network Dismantling Framework},
   author={Command Mao},
   year={2026},
-  version={0.1.0},
+  version={0.2.0b1},
   url={https://github.com/c0mm4nd/network-dismantling}
 }
 ```
