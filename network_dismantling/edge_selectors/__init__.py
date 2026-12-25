@@ -25,41 +25,21 @@ Call ``select(graph, budget=k)`` for a sequence of endpoint pairs. Use
     assert nx.number_connected_components(residual) == 2
 """
 
-from .bpdh import BPDH, BPDHAccurate, HigherOrderMetrics
-from .cep import CEP
+from .. import registry as _registry
 from .edge_selector import EdgeSelector
-from .eigen_score import EigenScoreCut
-from .girvan_newman import GirvanNewman
-from .greedy_core_cut import GreedyCoreCut
-from .laplacian_edge import LaplacianEdgeDismantling
-from .naive import NaiveEdgeCut
-from .pathattack import PathAttackGreedy, PathAttackLP
-from .shapley_core_cut import ShapleyCoreCut
-from .shear import SHEAR
-from .tile_damage import TileDamage
 
-# v0.1.0 aliases stay importable without duplicating catalog entries.
-BPDH_Accurate = BPDHAccurate
-EigenScoreCutSelector = EigenScoreCut
-NaiveEdgeCutSelector = NaiveEdgeCut
-PathAttackLPSelector = PathAttackLP
-PathAttackGreedySelector = PathAttackGreedy
-SHEARSelector = SHEAR
+__all__ = ["EdgeSelector", "HigherOrderMetrics"] + _registry._names("edge_selectors")
 
-__all__ = [
-    "ShapleyCoreCut",
-    "GreedyCoreCut",
-    "TileDamage",
-    "LaplacianEdgeDismantling",
-    "EdgeSelector",
-    "GirvanNewman",
-    "SHEAR",
-    "PathAttackLP",
-    "PathAttackGreedy",
-    "NaiveEdgeCut",
-    "EigenScoreCut",
-    "BPDH",
-    "BPDHAccurate",
-    "HigherOrderMetrics",
-    "CEP",
-]
+
+def __getattr__(name: str):
+    if name == "HigherOrderMetrics":
+        from .bpdh import HigherOrderMetrics
+
+        return HigherOrderMetrics
+    value = _registry._export("edge_selectors", name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()).union(__all__))

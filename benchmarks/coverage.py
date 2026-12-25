@@ -5,7 +5,6 @@ These are diagnostic objectives, separate from literature comparisons.
 
 import argparse
 import csv
-import inspect
 import random
 import sys
 from contextlib import redirect_stdout
@@ -20,6 +19,7 @@ import torch
 
 from network_dismantling import (
     directed,
+    registry,
     spatial,
 )
 from network_dismantling import edge_selectors as edge
@@ -43,12 +43,9 @@ def nirm_checkpoint(cache):
 
 
 def selectors():
-    return {
-        selector_id(getattr(m, k)): getattr(m, k)
-        for m in (node, edge, directed, spatial)
-        for k in m.__all__
-        if hasattr(getattr(m, k), "select") and not inspect.isabstract(getattr(m, k))
-    }
+    """Keep historical result keys independent of exports and user plugins."""
+    classes = (registry.resolve(name) for name in registry.list(builtins_only=True))
+    return {selector_id(cls): cls for cls in classes}
 
 
 def largest(g):

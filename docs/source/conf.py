@@ -49,6 +49,8 @@ coverage_show_missing_items = True
 coverage_statistics_to_report = True
 coverage_statistics_to_stdout = True
 
+# Selector packages expose static imports in type stubs and lazy imports at runtime.
+autoapi_file_patterns = ["*.pyi", "*.py"]
 autoapi_dirs = ["../../network_dismantling"]
 autodoc_typehints = "both"
 autoapi_python_use_implicit_namespaces = True

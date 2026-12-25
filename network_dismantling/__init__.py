@@ -20,6 +20,7 @@ The base classes ``EvaluationMetric`` and ``EvaluationStrategy`` are also
 available directly from this package.
 """
 
+from . import registry
 from .dismantler import DismantlingStrategy, NetworkDismantler
 
 # Import key evaluator components for convenience
@@ -32,6 +33,7 @@ __author__ = "Command"
 __email__ = "me@c0mm4nd.com"
 
 __all__ = [
+    "registry",
     "DismantlingStrategy",
     "NetworkDismantler",
     "DismantlingOperator",

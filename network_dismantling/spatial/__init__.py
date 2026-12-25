@@ -21,17 +21,17 @@ interval. Set radii in the same units as the resulting coordinates.
     nodes = SpatialUtils.get_nodes_in_circle(normalized, (0.5, 0.5), 0.2)
 """
 
+from .. import registry as _registry
 from .utils import SpatialUtils, Circle, Region
-from .circle_model import DisintegrationCircleModel
-from .region_centrality import RegionCentralityRSD, RegionCentralityRSE
-from .ga_sndhc import GA_SNDHC
 
-__all__ = [
-    "SpatialUtils",
-    "Circle",
-    "Region",
-    "DisintegrationCircleModel",
-    "RegionCentralityRSD",
-    "RegionCentralityRSE",
-    "GA_SNDHC",
-]
+__all__ = ["SpatialUtils", "Circle", "Region"] + _registry._names("spatial")
+
+
+def __getattr__(name: str):
+    value = _registry._export("spatial", name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()).union(__all__))

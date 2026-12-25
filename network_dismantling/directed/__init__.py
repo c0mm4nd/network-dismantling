@@ -15,13 +15,16 @@ Available Algorithms:
 - DNE (Directed Node Entanglement): Information flow-based dismantling for directed networks
 """
 
-from .dne import DNE, DNE_MF
-from .tad import TAD
-from .strong_pair_greedy import StrongPairGreedy
+from .. import registry as _registry
 
-__all__ = [
-    "StrongPairGreedy",
-    "TAD",
-    "DNE",
-    "DNE_MF",
-]
+__all__ = _registry._names("directed")
+
+
+def __getattr__(name: str):
+    value = _registry._export("directed", name)
+    globals()[name] = value
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()).union(__all__))
