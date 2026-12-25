@@ -1,17 +1,20 @@
 """Run with python -I after installing the release wheel in a clean environment."""
 
+import argparse
+import sys
 from importlib.metadata import distribution
 from pathlib import Path
 
 import networkx as nx
 
 import network_dismantling as nd
-from network_dismantling.edge_selectors import SHEAR, SHEARSelector
-from network_dismantling.node_selectors import MIND, Degree
-from network_dismantling.operators import NodeRemovalOperator
+from network_dismantling.node_selectors import Degree
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--core-only", action="store_true")
+    args = parser.parse_args()
     package = distribution("network-dismantling")
     installed = package.locate_file("network_dismantling/__init__.py")
     assert Path(nd.__file__).samefile(installed), "Imported the source checkout"
@@ -27,9 +30,31 @@ def main() -> None:
     ).is_file()
 
     graph = nx.star_graph(4)
-    dismantler = nd.NetworkDismantler(Degree(), NodeRemovalOperator())
+    dismantler = nd.NetworkDismantler(Degree())
     residual, removed = dismantler.dismantle(graph, budget=1)
     assert removed == [0] and residual.number_of_edges() == 0
+    names = nd.registry.list()
+    assert not {"torch", "torch_geometric", "sklearn"}.intersection(sys.modules)
+    if args.core_only:
+        for name in names:
+            info = nd.registry.describe(name)
+            if "ml" in info.dependencies:
+                try:
+                    nd.registry.resolve(name)
+                except ImportError as exc:
+                    assert "network-dismantling[ml]" in str(exc)
+                else:
+                    raise AssertionError(f"{name} unexpectedly loaded without ML")
+            else:
+                nd.registry.resolve(name)
+        print(
+            f"Verified core imports and optional dependency errors for {len(names)} selectors"
+        )
+        return
+
+    from network_dismantling.edge_selectors import SHEAR, SHEARSelector
+    from network_dismantling.node_selectors import MIND
+
     assert len(MIND().select(graph, 1)) == 1
     assert SHEAR is SHEARSelector
     for seed in range(3):

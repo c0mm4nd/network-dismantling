@@ -59,10 +59,15 @@ jobs:
         with:
           name: distributions
           path: dist/
+      - name: Check the core wheel before installing optional dependencies
+        run: |
+          python -m pip install dist/*.whl
+          python -I scripts/check_wheel.py --core-only
       - name: Install the wheel with CPU PyTorch
         run: |
           python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install dist/*.whl pytest
+          wheel=(dist/*.whl)
+          python -m pip install "$wheel[ml]" pytest
           python -m pip check
       - name: Test the installed package outside the source tree
         run: |
@@ -85,10 +90,11 @@ jobs:
       - name: Install test and documentation dependencies
         run: |
           python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install ".[llm,docs]" pytest igraph==0.11.9 networkx==3.3 scipy==1.16.0 torch-geometric==2.6.1
+          python -m pip install ".[ml,llm,docs]" pytest igraph==0.11.9 networkx==3.3 scipy==1.16.0 torch-geometric==2.6.1
           python -m pip check
       - name: Check documentation and run API examples
         run: |
+          python -m scripts.generate_exports --check
           python -m sphinx -W --keep-going -b html docs/source docs/build/html
           python -m sphinx -W --keep-going -b doctest docs/source docs/build/doctest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -122,7 +128,7 @@ jobs:
           python-version: "3.12"
       - name: Check fixed SHEAR budgets and report fresh training on macOS
         run: |
-          python -m pip install . pytest torch==2.7.1 torch-geometric==2.6.1 networkx==3.3 scipy==1.16.0
+          python -m pip install ".[ml]" pytest torch==2.7.1 torch-geometric==2.6.1 networkx==3.3 scipy==1.16.0
           python -m pytest -q tests/test_optima.py 'tests/test_coverage_report.py::test_live_small_graph_quality[SHEARSelector]' tests/test_shear_retraining.py
 
   publish:

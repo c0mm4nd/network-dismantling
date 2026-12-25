@@ -28,7 +28,7 @@ from .evaluators.evaluator import EvaluationMetric, EvaluationStrategy
 from .operators.operator import DismantlingOperator
 from .selector import ElementSelector
 
-__version__ = "0.1.0"
+__version__ = "0.2.0.dev0"
 __author__ = "Command"
 __email__ = "me@c0mm4nd.com"
 
