@@ -30,6 +30,7 @@ from an initially empty graph is zero.
 
 from .avg_clustering import AvgClusteringMetric
 from .avg_path_length import AvgPathLengthMetric
+from .curves import RemovalCurve, removal_curve
 from .evaluator import (
     AbsoluteValueStrategy,
     DismantlingEvaluator,
@@ -52,6 +53,8 @@ from .structure import (
 )
 
 __all__ = [
+    "RemovalCurve",
+    "removal_curve",
     "CycleRankMetric",
     "GSCCSizeMetric",
     "GWCCSizeMetric",
