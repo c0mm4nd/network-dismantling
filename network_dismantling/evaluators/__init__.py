@@ -40,6 +40,19 @@ from .evaluator import (
 )
 from .global_efficiency import GlobalEfficiencyMetric
 from .lcc_size import LCCSizeMetric
+from .metrics import available_metrics, evaluate_metrics
+from .objectives import (
+    NodeCountMetric,
+    EdgeCountMetric,
+    NonisolatedNodesMetric,
+    ConnectedPairsMetric,
+    DistancePairsMetric,
+    SpectralRadiusMetric,
+    NumSCCMetric,
+    NumWCCMetric,
+    ReachablePairsMetric,
+    DirectedEfficiencyMetric,
+)
 from .num_components import NumComponentsMetric
 
 from .structure import (
@@ -53,6 +66,18 @@ from .structure import (
 )
 
 __all__ = [
+    "available_metrics",
+    "evaluate_metrics",
+    "NodeCountMetric",
+    "EdgeCountMetric",
+    "NonisolatedNodesMetric",
+    "ConnectedPairsMetric",
+    "DistancePairsMetric",
+    "SpectralRadiusMetric",
+    "NumSCCMetric",
+    "NumWCCMetric",
+    "ReachablePairsMetric",
+    "DirectedEfficiencyMetric",
     "RemovalCurve",
     "removal_curve",
     "CycleRankMetric",
