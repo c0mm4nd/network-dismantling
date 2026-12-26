@@ -21,7 +21,7 @@ def blogs(cache):
     load(
         cache,
         path.name,
-        BASE + "Real/out.moreno_blogs_blogs.graphml",
+        BASE + "Real/out.moreno_blogs_blogs",
         HASH,
         error="Unexpected blog network",
     )
