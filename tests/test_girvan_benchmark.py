@@ -55,9 +55,7 @@ def test_optional_backend():
 
 
 def test_replay_four_way_split():
-    ig = pytest.importorskip("igraph")
-    if ig.__version__ != "0.11.9":
-        pytest.skip("Frozen tie handling uses igraph 0.11.9")
+    pytest.importorskip("igraph")
     row = read(ROOT / "girvan.csv", ["zout", "seed"])["7.5", "0"]
     assert girvan.run((7.5, 0))[2:] == (
         int(row["cuts"]),

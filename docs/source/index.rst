@@ -25,7 +25,9 @@ To work from source, install the development branch in a fresh environment.
 
 The beta provides 47 selectors in the base installation.
 For all 57, install the ``ml`` extra with
-``python -m pip install "network-dismantling[ml]==0.2.0b1"``. The ``benchmark`` extra adds igraph
+``python -m pip install "network-dismantling[ml]==0.2.0b1" "torch>=2.13,<2.16"``.
+The development checkout already specifies this PyTorch range for PyG compatibility.
+The ``benchmark`` extra adds igraph
 to ML. The ``all`` extra also includes the OpenAI integration.
 
 Remove a node

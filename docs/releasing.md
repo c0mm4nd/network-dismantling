@@ -1,8 +1,8 @@
 # Publishing to PyPI
 
-The [Publish to PyPI workflow](https://github.com/c0mm4nd/network-dismantling/actions/workflows/publish.yml) builds a source distribution and builds its wheel from that archive. It tests the installed wheel on Python 3.10, 3.11, 3.12 and 3.13 first with the core dependencies and then with the `ml` extra and CPU PyTorch. The quality job checks the generated selector stubs with `python -m scripts.generate_exports --check`. Only the publish job can request a GitHub OIDC token.
+The [Publish to PyPI workflow](https://github.com/c0mm4nd/network-dismantling/actions/workflows/publish.yml) builds a source distribution and builds its wheel from that archive. It tests the installed wheel on Python 3.10, 3.11, 3.12 and 3.13 first with the core dependencies and then with the `ml` extra and CPU PyTorch. Only the publish job can request a GitHub OIDC token.
 
-Pull requests and manual runs build and test the package without uploading to PyPI. Manual and release runs also repeat the [short SHEAR training](validation.md#shear-training-and-replay) on macOS. The Python 3.12 quality job builds the HTML API guide, executes the documentation examples, checks the README, runs the offline tests and verifies the recorded literature comparisons. It also runs all 57 small-graph objectives using the pinned GDM and NIRM checkpoints. The broader [dataset replays](validation.md#running-the-checks) remain separate.
+Pull requests and manual runs build and test the package without uploading to PyPI. Manual and release runs also repeat the [short SHEAR training](validation.md#shear-training-and-replay) on macOS. The Python 3.12 quality job uses constraints from `uv.lock` with CPU PyTorch. It checks the README, runs the offline tests, verifies the recorded literature comparisons and runs all 57 small-graph objectives using the pinned GDM and NIRM checkpoints. The broader [dataset replays](validation.md#running-the-checks) remain separate.
 
 ## One-time setup
 
@@ -19,7 +19,14 @@ The GitHub environment `pypi` allows deployments from tags matching `v*`. No PyP
 
 ## API documentation
 
-Open the [source guide](source/index.rst) or download the `api-docs` artifact for the candidate commit. To preview the HTML locally, install `.[docs]` and run `python -m sphinx -W -b html docs/source docs/build/html` from the checkout.
+The docs job checks the generated selector stubs, builds the HTML guide and executes its examples. The `docs` extra requires Python 3.13 for Sphinx 9.2 and Docutils 0.23. Open the [source guide](source/index.rst), download the `api-docs` artifact or run the checks in a Python 3.13 environment from the checkout.
+
+```sh
+python -m pip install ".[docs]"
+python -m scripts.generate_exports --check
+python -m sphinx -W -b html docs/source docs/build/html
+python -m sphinx -W -b doctest docs/source docs/build/doctest
+```
 
 Check that the [PyPI project](https://pypi.org/project/network-dismantling/) points to the [current repository](https://github.com/c0mm4nd/network-dismantling) and its API guide. Verify that the downloaded guide shows the same version as the wheel.
 

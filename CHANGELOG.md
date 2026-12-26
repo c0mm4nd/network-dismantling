@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Support NumPy 2 across Python 3.10–3.13 and igraph 1.0 in the
+  benchmark extra. Keep NumPy 1 support on Python 3.10–3.12.
+- Use PyTorch 2.14.1 in the benchmark lock to reproduce the archived
+  CoreGDM and SHEAR removal orders. The wheel also supports PyTorch 2.15.
+- Refresh the dependency lock for Python 3.10–3.13. The `ml` extra now
+  requires PyTorch 2.13–2.15. PyTorch 2.16 removed `torch.jit.script`,
+  which PyG 2.8.1 calls at import time. Use Python 3.11 or later for ML
+  to get the newer `filelock` releases.
+- Build the API guide with Python 3.13, Sphinx 9.2 and Docutils 0.23.
+  The [build instructions](docs/releasing.md#api-documentation) cover
+  the separate documentation environment.
+
 ## [0.2.0b1](https://github.com/c0mm4nd/network-dismantling/releases/tag/v0.2.0b1) · Beta 1
 
 [PyPI beta](https://pypi.org/project/network-dismantling/0.2.0b1/) · [Source code](https://github.com/c0mm4nd/network-dismantling/tree/v0.2.0b1)

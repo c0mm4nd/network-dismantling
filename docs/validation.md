@@ -230,7 +230,7 @@ Start with a [Git checkout](../README.md#installation). The PyPI distributions o
 
 ```sh
 # Include the learning stack, igraph backend and optional OpenAI selectors.
-uv sync --frozen --python 3.12 --extra all
+uv sync --locked --python 3.12 --extra all
 source .venv/bin/activate
 export PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 python -m pytest -q -rx
@@ -306,6 +306,7 @@ for method in BPDH BPDHAccurate
 do
     python -m benchmarks.email_cores "$out/cache" "$method" >> "$out/email_cores.csv"
 done
+# Recreate the original community experiments with their historical tie handling.
 uv pip install --target "$out/extra" igraph==0.11.9 texttable==1.7.6 leidenalg==0.10.2
 PYTHONPATH="$PWD:$out/extra" python -m benchmarks.girvan 3 > "$out/girvan.csv"
 python -m benchmarks.girvan_refined "$out" > "$out/girvan_refined.csv"
@@ -332,6 +333,14 @@ The [runner](../benchmarks/coverage.py) measures one objective for every public 
 **18 of 57** reach the exact minimum on their respective small problems. A short fixed-budget objective can differ from the training or publication objective. These gaps measure performance on the stated examples only and do not contribute to the publication count.
 
 ### SHEAR training and replay
+
+The Python 3.12 lock uses PyTorch 2.14.1 with PyG 2.8.1. On macOS arm64
+this combination reproduced all 18 archived SHEAR orders and all ten CoreGDM
+orders. PyTorch 2.15.0 also ran the models, but changed one CoreGDM tie on
+Karate and 15 SHEAR orders. Sixteen of the 18 raw SHEAR ANC scores stayed
+the same. On Jazz the seed 1 validation checkpoint went from 0.460966 to
+0.460972 and the seed 2 final checkpoint from 0.778362 to 0.769243.
+Lower ANC is better. The checks retain the original orders and tolerances.
 
 The small-graph checks use the original GraphSAGE baseline with seed 42 and ten training episodes. A fresh Linux CPU run gave a one-cut Florentine ANC of 1.0 against the recorded 0.75238. A fresh GitHub macOS run gave 0.74603 at three cuts against 0.68254 on the original Apple M3. Lower ANC is better. The same seed does not guarantee the same learned policy across machines.
 
