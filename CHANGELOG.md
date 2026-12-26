@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## [0.2.0b2](https://github.com/c0mm4nd/network-dismantling/releases/tag/v0.2.0b2) · Beta 2
+
+[PyPI beta](https://pypi.org/project/network-dismantling/0.2.0b2/) · [Source code](https://github.com/c0mm4nd/network-dismantling/tree/v0.2.0b2)
+
+- Fix the pinned BG graph download for the DNE benchmark.
 
 - Support NumPy 2 across Python 3.10–3.13 and igraph 1.0 in the
   benchmark extra. Keep NumPy 1 support on Python 3.10–3.12.

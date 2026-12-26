@@ -17,19 +17,19 @@ Choose nodes, edges or spatial regions to remove from a NetworkX graph, then mea
 
 ## Installation
 
-The examples use **0.2.0b1** or the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. The `dev` checkout supports NumPy 2 on all four versions and still accepts NumPy 1 on Python 3.10–3.12. Beta 1 requires NumPy 1 on Python 3.10–3.12.
+The examples use **0.2.0b2** or the `dev` checkout. With PyPI 0.1.0, pass a positive budget positionally, as in `dismantler.dismantle(G, 5)`. See the [API migration table](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/conventions.md#migrating-existing-names) for earlier spellings. The package requires Python 3.10–3.13. Beta 2 supports NumPy 2 on all four versions and still accepts NumPy 1 on Python 3.10–3.12.
 
 ```bash
 # Beta with all 57 selectors
-python -m pip install "network-dismantling[ml]==0.2.0b1" "torch>=2.13,<2.16"
+python -m pip install "network-dismantling[ml]==0.2.0b2"
 python -c "import network_dismantling as nd; print(nd.__version__)"
 ```
 
-For the core beta use `python -m pip install network-dismantling==0.2.0b1`. For the optional OpenAI selectors add the `llm` extra. For the stable release use `python -m pip install network-dismantling==0.1.0`. See [PyPI](https://pypi.org/project/network-dismantling/) for available versions and [GitHub Releases](https://github.com/c0mm4nd/network-dismantling/releases) for release notes.
+For the core beta use `python -m pip install network-dismantling==0.2.0b2`. For the optional OpenAI selectors add the `llm` extra. For the stable release use `python -m pip install network-dismantling==0.1.0`. See [PyPI](https://pypi.org/project/network-dismantling/) for available versions and [GitHub Releases](https://github.com/c0mm4nd/network-dismantling/releases) for release notes.
 
 To run the tutorials or reproduce the benchmarks, install from a Git checkout. The wheel and source archive contain the library and its bundled weights. The examples, datasets and benchmark scripts live in the repository.
 
-The `dev` checkout selects PyTorch 2.13–2.15 automatically for ML. Beta 1 needs the explicit version range above because PyG 2.8.1 calls `torch.jit.script`, which PyTorch 2.16 removed. We recommend Python 3.11 or later for ML because the Python 3.10 environment locks `filelock` to 4.1.0.
+Beta 2 selects PyTorch 2.13–2.15 automatically for ML. PyG 2.8.1 calls `torch.jit.script`, which PyTorch 2.16 removed. We recommend Python 3.11 or later for ML because the Python 3.10 environment locks `filelock` to 4.1.0.
 
 ```bash
 git clone --branch dev https://github.com/c0mm4nd/network-dismantling.git
@@ -310,7 +310,7 @@ Cite the [software version](https://github.com/c0mm4nd/network-dismantling/blob/
   title={Network Dismantling Framework},
   author={Command Mao},
   year={2026},
-  version={0.2.0b1},
+  version={0.2.0b2},
   url={https://github.com/c0mm4nd/network-dismantling}
 }
 ```

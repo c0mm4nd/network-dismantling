@@ -5,7 +5,7 @@ title: Network Dismantling Framework
 authors:
   - family-names: Mao
     given-names: Command
-version: "0.2.0b1"
+version: "0.2.0b2"
 license: MIT
 repository-code: "https://github.com/c0mm4nd/network-dismantling"
 url: "https://pypi.org/project/network-dismantling/"
