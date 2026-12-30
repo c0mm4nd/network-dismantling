@@ -1,10 +1,15 @@
 # Network Dismantling Framework
 
 [![PyPI](https://img.shields.io/pypi/v/network-dismantling.svg)](https://pypi.org/project/network-dismantling/)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.46288-b31b1b.svg)](https://arxiv.org/abs/2612.46288)
 [![Python Version](https://img.shields.io/badge/python-3.10–3.13-blue.svg)](https://python.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Choose nodes, edges or spatial regions to remove from a NetworkX graph, then measure the effect on connectivity, information flow or higher-order structure.
+
+[![A selector and optional refinements produce a removal order. The removal operator applies it to the graph, and evaluators score the residual graph and the removal curve.](docs/assets/framework.png)](https://arxiv.org/pdf/2612.46288#page=3)
+
+*Figure 1 from [A Unified Framework for Node, Edge, Directed and Spatial Network Dismantling](https://arxiv.org/abs/2612.46288).*
 
 > All 57 selectors have [small-graph checks](https://github.com/c0mm4nd/network-dismantling/blob/dev/benchmarks/results/coverage.csv). For 49 selectors with literature comparisons, 324 of 336 measurements meet their targets. The [validation report](https://github.com/c0mm4nd/network-dismantling/blob/dev/docs/validation.md#reviewed-performance-gaps) explains the 12 shortfalls and the limits of each comparison.
 
@@ -270,6 +275,8 @@ Use `scope="nd"` for observables used in dismantling papers, `"related"` for adj
 
 ## Architecture
 
+The [framework paper](https://arxiv.org/abs/2612.46288) covers 57 methods from 44 papers across 14 objective families. Separating selection from evaluation lets you score the same removal order in several ways. For example, after each removal you can measure both the size of the largest connected component and the number of node pairs that remain connected.
+
 ```
 network_dismantling/
 ├── experiments.py      # Independent trials and reports
@@ -303,7 +310,21 @@ python -m benchmarks.check --literature
 
 ## Citation
 
-Cite the [software version](https://github.com/c0mm4nd/network-dismantling/blob/dev/CITATION.cff) you used and the original paper for each method.
+If you use the framework in your research, please cite the [paper](https://arxiv.org/abs/2612.46288) and the original papers for the methods you use.
+
+```bibtex
+@misc{mao2026unifiedframeworknodeedge,
+  title={A Unified Framework for Node, Edge, Directed and Spatial Network Dismantling},
+  author={Qian'ang Mao},
+  year={2026},
+  eprint={2612.46288},
+  archivePrefix={arXiv},
+  primaryClass={cs.SI},
+  url={https://arxiv.org/abs/2612.46288}
+}
+```
+
+For reproducibility, also cite the [software version](https://github.com/c0mm4nd/network-dismantling/blob/dev/CITATION.cff) you ran.
 
 ```bibtex
 @software{network_dismantling_framework,
